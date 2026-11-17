@@ -5,6 +5,9 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
 
 **Motor:** Godot 4.7.2 (GDScript) · **Platform:** Windows, Web
 
+**Tasarım belgeleri:** [belgeler/TASARIM.md](belgeler/TASARIM.md) (oyun tasarım belgesi), oradan
+mekaniklere, bölümlere, sanat ve sese, plana ve kararlara bağlantı var.
+
 ## Başlarken
 
 1. [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/)'yi indirin (standart sürüm, .NET değil).
