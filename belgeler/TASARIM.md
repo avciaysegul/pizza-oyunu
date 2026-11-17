@@ -64,6 +64,97 @@ Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere g�
 | 10 | Rende, bıçak ve çöp kutusu birlikte (2. mutfağın son bölümü) |
 | 11-15 | Yağlı zemin ve kedi; 15. bölümde bütün mekanikler bir arada |
 
+### Haritalar
+
+Her karakter bir kare: `#` duvar, `.` boş zemin, `@` aşçı, `D` hamur, `F` fırın, `s` sos,
+`p` rendelenmiş peynir, `m` dilimlenmiş mantar, `u` dilimlenmiş sucuk. Her haritanın çözülebildiği ve
+en kısa çözümü bir çözücüyle denendi.
+
+#### 1. Mutfak: Mahalle Pizzacısı
+
+**Bölüm 1** · Tarif: sos · En kısa çözüm: 6 hamle
+
+```
+#######
+#.....#
+#@s.D.#
+#.....#
+#...F.#
+#######
+```
+
+<details><summary>Çözüm</summary>
+
+`→→↑→↓↓`
+</details>
+
+**Bölüm 2** · Tarif: sos, peynir · En kısa çözüm: 15 hamle
+
+```
+#######
+#@....#
+#.p.s.#
+#.....#
+#..D..#
+###F###
+```
+
+<details><summary>Çözüm</summary>
+
+`↓→↑→↓↓→→↑←↑←↓↓↓`
+</details>
+
+**Bölüm 3** · Tarif: sos, peynir · En kısa çözüm: 22 hamle
+
+```
+#########
+#@..#...#
+#.s.#.p.#
+#...D...#
+#.......#
+###.#####
+###F#####
+```
+
+<details><summary>Çözüm</summary>
+
+`→↓←↓→→→→↑↑→↓↓→↓←←←↑←↓↓`
+</details>
+
+**Bölüm 4** · Tarif: sos, mantar · En kısa çözüm: 23 hamle
+
+```
+##########
+#@...#####
+#.s..#####
+#....D...F
+#..#m.####
+#.....####
+##########
+```
+
+<details><summary>Çözüm</summary>
+
+`→↓←↓→→→→↓↓←↑↓←←↑↑→→→→→→`
+</details>
+
+**Bölüm 5** · Tarif: sos, peynir, sucuk · En kısa çözüm: 36 hamle
+
+```
+#########
+#@..#...#
+#.s.#.u.#
+#...D...#
+##.##.###
+#..p....#
+#####F###
+```
+
+<details><summary>Çözüm</summary>
+
+`→↓←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←↓↓→→←←↑↑→→→↓↓`
+</details>
+
 ### İlerleme
 
 - Bölümler sırayla açılır: bir bölüm bitince sonraki açılır.
