@@ -63,6 +63,37 @@ Son bölümde bütün mekanikler bir arada kullanılıyor. O da çözülünce oy
 - **Kedi:** Her hamlede bir kare yürüyen engel. Kedinin olduğu kareye malzeme itilemiyor.
 - **Geri al / yeniden başla ve yıldızlar:** Her hamle geri alınabiliyor. Az hamleyle bitirince daha çok yıldız alınıyor.
 
+### Kuralların Ayrıntıları
+
+**Hamur ve tarif**
+
+- Tarifte olan bir malzemenin ikincisi hamura itilirse pizza bozulur (tarifte olmayan malzeme gibi).
+- Hamur çöp kutusuna, rendeye ya da bıçağa itilemez; bunlar hamur için duvar gibidir.
+
+**Rende, bıçak ve çöp kutusu**
+
+- Aşçı rende, bıçak ve çöp kutusunun üzerinden yürüyemez; etraflarından dolaşır.
+- Rendeye ya da bıçağa uygun olmayan bir malzeme (ör. rendeye mantar, zaten rendelenmiş peynir) itilemez.
+- İşlenen malzeme istasyonun üstünde kalır. Hamura götürmek için oradan bir kez daha itmek gerekir.
+
+**Yağlı zemin**
+
+- Yağlı zemine itilen malzeme bir şeye çarpana kadar kayar; yağlı zemin bitse de kaymaya devam eder.
+- Kayan malzeme yolda hamura, çöp kutusuna ya da istasyona gelirse normal itmedeki gibi olur:
+  hamura eklenir, çöpe düşer ya da istasyonda işlenip orada durur.
+- Yalnızca malzemeler kayar; aşçı ve hamur yağlı zeminde normal hareket eder.
+
+**Kedi**
+
+- Kedi haritada belli bir yol üzerinde ileri-geri yürür; yolun sonuna gelince döner.
+- Önü doluysa (malzeme, hamur, aşçı) o tur bekler.
+
+**Hamle sayımı ve geri alma**
+
+- Duvara yürümek ya da itilemeyen bir şeyi itmeye çalışmak hamle sayılmaz; kedi de o tur yürümez.
+- Geri alınan hamle hamle sayısından düşülür.
+- R ile baştan başlamak da Z ile geri alınabilir.
+
 ## Sanat Tasarımı
 
 Kuşbakışı, 32×32 piksel art. Renkler sıcak olacak: domates kırmızısı, peynir sarısı, fesleğen yeşili. Zemin kırmızı-beyaz damalı pizzacı örtüsü gibi. Yiyecekleri, zemini ve menü düğmelerini hazır paketlerden alacağız. Aşçıyı, hamuru, istasyonları ve kediyi kendimiz Piskel ile çizeceğiz.
