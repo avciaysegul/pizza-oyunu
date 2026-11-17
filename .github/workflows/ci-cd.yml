@@ -1,0 +1,88 @@
+# CI: her push'ta testleri çalıştırır.
+# CD: main'e gelen push testleri geçerse Windows ve Web derlemesini çıkarıp
+#     "son-surum" adlı Release'e koyar (her seferinde bir öncekinin yerini alır).
+name: CI/CD
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_SURUM: 4.7.2
+
+jobs:
+  test:
+    name: Testler
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot'u kur
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_SURUM}-stable/Godot_v${GODOT_SURUM}-stable_linux.x86_64.zip" -O godot.zip
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_SURUM}-stable_linux.x86_64" /usr/local/bin/godot
+          rm godot.zip
+          godot --version
+
+      - name: Projeyi içe aktar
+        run: godot --headless --path . --import
+
+      - name: Testleri çalıştır
+        run: |
+          set -o pipefail
+          godot --headless --path . -s res://testler/calistir.gd 2>&1 | tee test-ciktisi.txt
+          if grep -q "SCRIPT ERROR" test-ciktisi.txt; then
+            echo "::error::Testler sırasında betik hatası oluştu (yukarıdaki SCRIPT ERROR satırlarına bakın)."
+            exit 1
+          fi
+
+  yayinla:
+    name: Derle ve yayınla
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: yayinla
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot'u ve dışa aktarma şablonlarını kur
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_SURUM}-stable"
+          wget -q "$base/Godot_v${GODOT_SURUM}-stable_linux.x86_64.zip" -O godot.zip
+          wget -q "$base/Godot_v${GODOT_SURUM}-stable_export_templates.tpz" -O sablonlar.tpz
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_SURUM}-stable_linux.x86_64" /usr/local/bin/godot
+          hedef="$HOME/.local/share/godot/export_templates/${GODOT_SURUM}.stable"
+          mkdir -p "$hedef"
+          unzip -q sablonlar.tpz
+          mv templates/* "$hedef/"
+          rm -rf godot.zip sablonlar.tpz templates
+
+      - name: Projeyi içe aktar
+        run: godot --headless --path . --import
+
+      - name: Windows ve Web için derle
+        run: |
+          mkdir -p build/windows build/web
+          godot --headless --path . --export-release "Windows" build/windows/PizzaOyunu.exe
+          godot --headless --path . --export-release "Web" build/web/index.html
+          test -f build/windows/PizzaOyunu.exe
+          test -f build/web/index.html
+          (cd build/windows && zip -qr ../../PizzaOyunu-Windows.zip .)
+          (cd build/web && zip -qr ../../PizzaOyunu-Web.zip .)
+
+      - name: Release'i güncelle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete son-surum --cleanup-tag --yes || true
+          gh release create son-surum PizzaOyunu-Windows.zip PizzaOyunu-Web.zip \
+            --target "$GITHUB_SHA" \
+            --title "Son sürüm (derleme #${{ github.run_number }})" \
+            --notes "main dalındaki ${GITHUB_SHA::7} commit'inden otomatik derlendi. Windows: zip'i açıp PizzaOyunu.exe'yi çalıştırın. Web: itch.io'ya HTML oyunu olarak yüklenebilir."
