@@ -122,9 +122,26 @@ Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere g�
 
 Kuşbakışı, 32×32 piksel art. Renkler sıcak olacak: domates kırmızısı, peynir sarısı, fesleğen yeşili. Zemin kırmızı-beyaz damalı pizzacı örtüsü gibi. Yiyecekleri, zemini ve menü düğmelerini hazır paketlerden alacağız. Aşçıyı, hamuru, istasyonları ve kediyi kendimiz Piskel ile çizeceğiz.
 
+### Renk Paleti
+
+| Renk | Kod | Nerede |
+| --- | --- | --- |
+| Domates kırmızısı | `#C8102E` | Sos, damalı zeminin kırmızısı |
+| Un beyazı | `#F5F0E6` | Damalı zeminin beyazı |
+| Peynir sarısı | `#FFD23F` | Peynir, yıldızlar |
+| Fesleğen yeşili | `#2E8B3A` | Fesleğen, tarif kartındaki tikler |
+
+### Canlılık Efektleri
+
+- Malzeme hamura düşünce küçük bir "pof" bulutu çıkar.
+- Aşçı duvara yürüyünce yerinde hafifçe sarsılır.
+- Bölüm sonu ekranında yıldızlar tek tek gelir.
+
 ## Ses Tasarımı
 
 Müzik sakin olacak, mandolin ve akordeonlu İtalyan havasında bir şey. Efektler: adım, itme, duvara çarpma, rendeleme ve doğrama, malzemenin hamura düşmesi, kedi miyavlaması, fırın ve bölüm sonu melodisi, menü tıklamaları. Kısa bip seslerini jsfxr ile kendimiz yapacağız.
+
+Ek efektler: geri alma, çöpe atma, pizzanın bozulması, malzemenin yağlı zeminde kayması.
 
 ## Kullanacağımız Hazır Asset ve Sesler
 
@@ -143,6 +160,8 @@ Müzik sakin olacak, mandolin ve akordeonlu İtalyan havasında bir şey. Efektl
 ## Arayüz ve Kontroller
 
 Ekranlar: ana menü, bölüm seçme (yıldızlarla), oyun ekranı, duraklatma menüsü, bölüm sonu ekranı. Oyun ekranında sol üstte tarif kartı, sağ üstte hamle sayısı olacak.
+
+Ayarlar ekranı: müzik ve efekt sesi ayrı ayrı ayarlanır, tam ekran açılıp kapanır.
 
 - **Ok tuşları / WASD:** yürüme ve itme
 - **Z:** geri al
