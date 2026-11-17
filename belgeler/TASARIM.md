@@ -1,161 +1,109 @@
-# Pizza Oyunu: Oyun Tasarım Belgesi
+# Pizza Oyunu
 
-Oyun Programlama, Kısa Sınav 1 · Ayşegül Avcı · Aylin Öztürk
+Game Design Document
 
-Bu belge Word'deki ilk tasarım belgesinin genişletilmiş hâlidir. Ayrıntılar ayrı dosyalarda:
+Oyun Programlama – Kısa Sınav 1
 
-| Belge | İçinde ne var |
-| --- | --- |
-| [MEKANIKLER.md](MEKANIKLER.md) | Her mekaniğin kesin kuralları ve özel durumlar ("şu olursa ne olur?") |
-| [BOLUMLER.md](BOLUMLER.md) | 15 bölümün planı, harita gösterimi, 1-5. bölümlerin haritaları ve çözümleri |
-| [SANAT_VE_SES.md](SANAT_VE_SES.md) | Görsel stil, renk paleti, sesler, kullanılacak hazır asset'ler ve lisansları |
-| [PLAN.md](PLAN.md) | 6 haftalık çalışma planı ve iş bölümü |
-| [KARARLAR.md](KARARLAR.md) | Verilen ve onay bekleyen tasarım kararları |
+Ayşegül Avcı
+Aylin Öztürk
 
-> ✨ ile işaretli maddeler Word belgesinde olmayan, sonradan eklenen **önerilerdir**. Birlikte bakıp
-> beğenmediklerimizi çıkarırız; hepsi [KARARLAR.md](KARARLAR.md)'de "onay bekliyor" olarak duruyor.
+## Oyunun Özeti
 
-## Oyunun özeti
+Küçük bir aşçıyı mutfakta kare kare yürütüp malzemeleri hamurun üstüne ittiğimiz, tarifi tamamlayıp pizzayı fırına götürmeye çalıştığımız bir bulmaca oyunu.
 
-Küçük bir aşçıyı mutfakta kare kare yürütüp malzemeleri hamurun üstüne ittiğimiz, tarifi tamamlayıp
-pizzayı fırına götürmeye çalıştığımız bir bulmaca oyunu.
+## İlham Aldığımız Oyunlar
 
-**Tek cümleyle:** Sokoban gibi düşündüren, ama itilen kutuların yerine malzemelerin olduğu ve bölümü
-çözmenin aslında bir pizzayı adım adım yapmak anlamına geldiği bir oyun.
+- **Sokoban:** kutuları sadece itebilme, çekememe. Yanlış itilen kutu köşede sıkışıyor, o yüzden düşünerek oynamak gerekiyor.
+- **Baba Is You:** küçük, tek ekranlık bölümler ve her hamleyi geri alabilme.
+- **Overcooked:** mutfak teması ve malzemeyi değiştiren istasyonlar (doğrama, rendeleme).
 
-## Hikâye ✨
+Bizim oyunda farklı olan şu: itilen şeyler soyut kutular değil, malzemeler. Bir peyniri rendeden geçirince rendelenmiş peynire dönüşüyor. Yani bölümü çözmek aslında bir pizzayı adım adım yapmak oluyor.
 
-Mahalle pizzacısında ilk gününe başlayan küçük bir çırak aşçıyız. Usta her bölümde bir sipariş fişi
-uzatıyor: "Bir sade sos, bir mantarlı!" Her mutfak çırağın bir sonraki ustalık basamağı:
+## Oyuncu Deneyimi ve Amaç
 
-1. **Mahalle Pizzacısı:** İlk gün. Malzemeler hazır, yalnızca hamura taşımak gerekiyor.
-2. **Usta Mutfağı:** Usta artık malzemeleri hazırlamayı da öğretiyor: rende, bıçak, çöp.
-3. **Kalabalık Akşam:** Cuma akşamı. Zemine yağ dökülmüş, dükkânın kedisi ayak altında dolaşıyor.
+Her bölüm tek ekranlık bir mutfak. Köşede bir tarif kartı var (mesela "rendelenmiş peynir + dilimlenmiş mantar"). Oyuncunun amacı malzemeleri hazırlayıp hamura itmek, sonra hamuru fırına götürmek. Süre yok, oyuncu istediği kadar düşünebiliyor. Çözümü bulunca o "aha!" hissini yaşatmak istiyoruz.
 
-Son bölümü bitirince usta önlüğünü çırağa veriyor ve kısa bir kapanış ekranı çıkıyor. Hikâye
-yalnızca bölüm başlarındaki sipariş fişleriyle ve mutfak geçişlerindeki birer cümleyle anlatılır;
-oyunu yavaşlatan ara sahne yok.
+Toplam 15 bölüm olacak, 3 mutfağa ayrılmış. Her mutfak yeni bir mekanik getiriyor.
 
-## İlham aldığımız oyunlar
+## Platform, Tür ve Hedef Kitle
 
-- **Sokoban:** Kutuları yalnızca itebilmek, çekememek. Yanlış itilen kutu köşede sıkışıyor, bu
-  yüzden düşünerek oynamak gerekiyor.
-- **Baba Is You:** Küçük, tek ekranlık bölümler ve her hamleyi geri alabilmek.
-- **Overcooked:** Mutfak teması ve malzemeyi değiştiren istasyonlar (doğrama, rendeleme).
+- **Platform:** Windows PC. Godot web çıktısı da verdiği için itch.io'ya da koyabiliriz.
+- **Motor:** Godot 4 (GDScript). 2D için kolay ve ücretsiz olduğu için seçtik.
+- **Tür:** Tek oyunculu, bulmaca, sıra tabanlı.
+- **Hedef kitle:** Kısa ama düşündüren bulmacaları seven, 10 yaş üstü herkes. Son bölümler bulmaca oyunlarına alışık olanlar için daha zor olacak.
 
-**Bizim farkımız:** İtilen şeyler soyut kutular değil, malzemeler. Bir peyniri rendeden geçirince
-rendelenmiş peynire dönüşüyor. Bölümü çözmek bir pizzayı adım adım yapmak oluyor.
+Oyun hyper casual değil çünkü her bölümde plan yapmak ve birkaç mekaniği birlikte düşünmek gerekiyor.
 
-## Tasarım ilkeleri ✨
+## Oynanış
 
-Bir mekanik ya da bölüm hakkında karar verirken bu dört soruya bakıyoruz:
-
-1. **Her şey ekranda görünür.** Gizli kural ya da şans yok. Kedi bile her zaman aynı yolda yürür.
-   Oyuncu kaybederse bunun nedenini görebilmeli.
-2. **Hata cezalandırılmaz.** Her hamle geri alınabilir, süre yok. Hata yapmak keşfetmenin parçası.
-3. **Bir bölüm, bir fikir.** Her bölümün öğrettiği ya da sınadığı tek bir "aha!" anı olmalı.
-   Bölümü tasarlarken önce o anı yazarız, haritayı sonra çizeriz.
-4. **Mekanik az, birleşimi çok.** Yeni mekanik eklemek yerine var olanları yeni biçimde birleştiririz.
-
-## Oyuncu deneyimi ve amaç
-
-Her bölüm tek ekranlık bir mutfak. Sol üstte bir tarif kartı (sipariş fişi) var, mesela
-"rendelenmiş peynir + dilimlenmiş mantar". Oyuncunun amacı malzemeleri hazırlayıp hamura itmek,
-sonra hamuru fırına götürmek. Süre yok, oyuncu istediği kadar düşünebilir. Çözümü bulunca o "aha!"
-hissini yaşatmak istiyoruz.
-
-Toplam **15 bölüm**, **3 mutfağa** ayrılmış. Her mutfak yeni bir mekanik getiriyor.
+Oyuncu menüden oyuna giriyor ve bölüm seçiyor. Bölümde tarif kartına bakıyor, malzemeleri gerekiyorsa rendeden ya da bıçaktan geçiriyor, hamura itiyor ve hamuru fırına sokuyor. Pizza pişince bölüm bitiyor ve hamle sayısına göre 1-3 yıldız veriliyor. Malzeme sıkışırsa ya da yanlış malzeme hamura girerse oyuncu hamlesini geri alıyor veya bölümü baştan başlatıyor.
 
 | Mutfak | Bölüm | Yeni mekanikler |
 | --- | --- | --- |
-| 1. Mahalle Pizzacısı | 1-5 | Yürüme, itme, hamur, fırın |
-| 2. Usta Mutfağı | 6-10 | Rende, bıçak, çöp kutusu |
-| 3. Kalabalık Akşam | 11-15 | Yağlı zemin, kedi |
+| 1. Mahalle Pizzacısı | 1–5 | Yürüme, itme, hamur, fırın |
+| 2. Usta Mutfağı | 6–10 | Rende, bıçak, çöp kutusu |
+| 3. Kalabalık Akşam | 11–15 | Yağlı zemin, kedi |
 
 Son bölümde bütün mekanikler bir arada kullanılıyor. O da çözülünce oyun bitiyor.
 
-## Platform, tür ve hedef kitle
+## Mekanikler
 
-- **Platform:** Windows PC. Godot web çıktısı da verdiği için itch.io'ya da koyabiliriz.
-  CI/CD her `main` push'unda ikisini de derliyor.
-- **Motor:** Godot 4.7.2 (GDScript). 2D için kolay ve ücretsiz olduğu için seçtik.
-- **Tür:** Tek oyunculu, bulmaca, sıra tabanlı.
-- **Hedef kitle:** Kısa ama düşündüren bulmacaları seven, 10 yaş üstü herkes. Son bölümler bulmaca
-  oyunlarına alışık olanlar için daha zor olacak.
-- **Oynama süresi ✨:** Bir bölüm 1-5 dakika, oyunun tamamı yaklaşık 1-1,5 saat.
+### Temel Mekanikler
 
-Oyun hyper casual değil, çünkü her bölümde plan yapmak ve birkaç mekaniği birlikte düşünmek gerekiyor.
+- **Yürüme:** Aşçı her tuşta bir kare ilerliyor, duvardan geçemiyor.
+- **İtme:** Aşçı bir malzemeye yürüyünce onu bir kare itiyor. Arkası doluysa itemiyor, malzemeyi çekemiyor.
+- **Hamur ve tarif:** Tarifteki malzeme hamura itilince ekleniyor. Tarifte olmayan bir şey eklenirse pizza bozuluyor.
+- **Fırın:** Tarifi tamamlanan hamur fırına itilince bölüm bitiyor. Eksik pizza fırına girmiyor.
 
-## Oyun döngüsü
+### Yan Mekanikler
 
-```
-Ana menü → Bölüm seçme → Bölüm
-                            │
-            ┌───────────────┴──────────────┐
-            │ Tarif kartına bak            │
-            │ Malzemeyi hazırla (rende,    │◄── Z: geri al
-            │   bıçak) ve hamura it        │◄── R: baştan başla
-            │ Hamuru fırına it             │
-            └───────────────┬──────────────┘
-                            ▼
-            Pizza pişti → 1-3 yıldız → Sonraki bölüm
-```
+- **Rende ve bıçak:** Üstünden geçen peyniri rendeliyor, mantarı veya sucuğu dilimliyor.
+- **Çöp kutusu:** Fazla malzemeyi atıp yol açmaya yarıyor. Yanlış şeyi atarsan bölüm çözülemez oluyor.
+- **Yağlı zemin:** Buraya itilen malzeme bir yere çarpana kadar kayıyor.
+- **Kedi:** Her hamlede bir kare yürüyen engel. Kedinin olduğu kareye malzeme itilemiyor.
+- **Geri al / yeniden başla ve yıldızlar:** Her hamle geri alınabiliyor. Az hamleyle bitirince daha çok yıldız alınıyor.
 
-Malzeme sıkışırsa ya da yanlış malzeme hamura girerse oyuncu hamlesini geri alıyor ya da bölümü
-baştan başlatıyor.
+## Sanat Tasarımı
 
-## Yıldızlar ve ilerleme
+Kuşbakışı, 32×32 piksel art. Renkler sıcak olacak: domates kırmızısı, peynir sarısı, fesleğen yeşili. Zemin kırmızı-beyaz damalı pizzacı örtüsü gibi. Yiyecekleri, zemini ve menü düğmelerini hazır paketlerden alacağız. Aşçıyı, hamuru, istasyonları ve kediyi kendimiz Piskel ile çizeceğiz.
 
-- **Yıldızlar:** Hamle sayısına göre 1-3 yıldız. Sınırlar her bölüm için ayrı belirlenir.
-  Ayrıntılar [MEKANIKLER.md](MEKANIKLER.md#yıldızlar)'de.
-- **Bölüm kilidi ✨:** Bir bölümü bitirince sonraki iki bölüm açılır. Böylece takılan oyuncu bir
-  bölümü atlayıp sonra dönebilir, ama mutfaklar sırayla açılır.
-- **Kayıt ✨:** Açılan bölümler, en iyi hamle sayıları ve yıldızlar otomatik kaydedilir
-  (Godot'nun `user://` klasörüne). Ayarlarda "ilerlemeyi sıfırla" düğmesi bulunur.
-- **Usta yıldızı ✨:** Bir bölümü olabilecek en az hamleyle bitirene, yıldızların yanında küçük bir
-  usta şapkası gösterilir. Ek ödül değildir, yalnızca meraklılar için.
+## Ses Tasarımı
 
-## Arayüz ve kontroller
+Müzik sakin olacak, mandolin ve akordeonlu İtalyan havasında bir şey. Efektler: adım, itme, duvara çarpma, rendeleme ve doğrama, malzemenin hamura düşmesi, kedi miyavlaması, fırın ve bölüm sonu melodisi, menü tıklamaları. Kısa bip seslerini jsfxr ile kendimiz yapacağız.
 
-**Ekranlar:** ana menü, bölüm seçme (yıldızlarla), oyun ekranı, duraklatma menüsü, bölüm sonu
-ekranı, ✨ ayarlar (ses düzeyleri, tam ekran) ve ✨ emeği geçenler (hazır asset'lerin sahipleri).
+## Kullanacağımız Hazır Asset ve Sesler
 
-**Oyun ekranı:**
-
-```
-┌──────────────────────────────────────────────┐
-│ [Sipariş fişi]                  Hamle: 12     │
-│  ✔ Sos  ☐ Peynir               ★★★ ≤ 19      │
-│                                              │
-│              (mutfak ızgarası)               │
-│                                              │
-│ Z geri al · R baştan · Esc duraklat          │
-└──────────────────────────────────────────────┘
-```
-
-- Sol üstte tarif kartı. Hamura eklenen malzemenin yanına tik düşer ✨.
-- Sağ üstte hamle sayısı ve ✨ üç yıldız için gereken hamle sınırı.
-- ✨ Altta kısa tuş hatırlatıcısı (ilk mutfakta görünür, sonra ayarlardan açılır).
-
-| Tuş | İş |
+| Ne için | Kaynak |
 | --- | --- |
-| Ok tuşları / WASD | Yürüme ve itme |
-| Z | Geri al (basılı tutunca art arda geri alır ✨) |
-| R | Bölümü baştan başlat (bu da geri alınabilir ✨) |
-| Esc | Duraklat |
-| Fare | Menüler |
+| Yiyecek simgeleri | ghostpixxells.itch.io/pixelfood |
+| Ek yiyecek simgeleri | henrysoftware.itch.io/godot-pixel-food |
+| Mutfak zemini ve mobilya | limezu.itch.io/moderninteriors |
+| Menü düğmeleri | kenney.nl/assets/pixel-ui-pack |
+| Arayüz ve çarpma sesleri | kenney.nl/assets/interface-sounds  kenney.nl/assets/impact-sounds |
+| Bölüm sonu melodisi | kenney.nl/assets/music-jingles |
+| Müzik | incompetech.com |
+| Diğer sesler | freesound.org |
+| Kendi efektlerimiz | sfxr.me |
 
-## Erişilebilirlik ✨
+## Arayüz ve Kontroller
 
-- Malzemeler yalnızca renkle değil **biçimle de** ayrılır (domates yuvarlak, peynir üçgen dilim,
-  mantar şapkalı...). Renk körü bir oyuncu da tarif kartını okuyabilmeli.
-- Müzik ve efekt sesi ayrı ayrı kısılabilir.
-- Ekran sarsıntısı gibi efektler ayarlardan kapatılabilir.
-- Süre baskısı yok; oyun tek tuşla oynanabilir, hızlı refleks gerekmez.
+Ekranlar: ana menü, bölüm seçme (yıldızlarla), oyun ekranı, duraklatma menüsü, bölüm sonu ekranı. Oyun ekranında sol üstte tarif kartı, sağ üstte hamle sayısı olacak.
 
-## Vakit kalırsa
+- **Ok tuşları / WASD:** yürüme ve itme
+- **Z:** geri al
+- **R:** bölümü baştan başlat
+- **Esc:** duraklat
+- **Fare:** menüler
 
-- Ekstra bölümler
-- İpucu sistemi: bir bölümde çok uzun süre takılan oyuncuya bir sonraki doğru itişi gösterme
-- Telefon için dokunmatik kontroller (kaydırarak yürüme)
-- ✨ Bölüm düzenleyici: oyuncunun kendi mutfağını çizip arkadaşına göndermesi
+## Çalışma Planı
+
+| Hafta | Yapılacaklar |
+| --- | --- |
+| 1 | Godot projesini kurmak, ızgara ve aşçının hareketi, ilk çizimler |
+| 2 | İtme, geri alma, hamur-tarif-fırın; 1-5. bölümler |
+| 3 | Rende, bıçak, çöp kutusu, menüler; 6-10. bölümler |
+| 4 | Yağlı zemin, kedi, son çizimler; 11-15. bölümler |
+| 5 | Sesler, yıldız sistemi, arkadaşlara oynatıp test etmek |
+| 6 | Hata düzeltme, derleme ve teslim |
+
+Vakit kalırsa: ekstra bölümler, ipucu sistemi, telefon için dokunmatik kontroller.
