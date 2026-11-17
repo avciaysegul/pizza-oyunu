@@ -64,6 +64,12 @@ Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere g�
 | 10 | Rende, bıçak ve çöp kutusu birlikte (2. mutfağın son bölümü) |
 | 11-15 | Yağlı zemin ve kedi; 15. bölümde bütün mekanikler bir arada |
 
+### İlerleme
+
+- Bölümler sırayla açılır: bir bölüm bitince sonraki açılır.
+- İlerleme otomatik kaydedilir: açılan bölümler, yıldızlar ve her bölümdeki en iyi hamle sayısı.
+  Oyunu kapatıp açınca kalınan yerden devam edilir.
+
 ## Mekanikler
 
 ### Temel Mekanikler
