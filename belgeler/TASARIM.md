@@ -46,6 +46,24 @@ Oyuncu menüden oyuna giriyor ve bölüm seçiyor. Bölümde tarif kartına bak�
 
 Son bölümde bütün mekanikler bir arada kullanılıyor. O da çözülünce oyun bitiyor.
 
+### Bölümlerin Fikirleri
+
+Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere göre çizilecek.
+
+| Bölüm | Öğrettiği fikir |
+| --- | --- |
+| 1 | Tanıtım: yürü, it, hamura ekle, fırına götür |
+| 2 | Bir şeyi başka yöne itmek için etrafından dolaşıp öbür tarafına geçmek |
+| 3 | Malzemeleri iterken hamurun fırına gideceği yolu kapatmamak |
+| 4 | Dar koridor: hamuru erken itersen arkasına geçemezsin; önce malzemeler, sonra hamur |
+| 5 | Hamura farklı yönlerden gelen üç malzemeyi birlikte planlamak (1. mutfağın son bölümü) |
+| 6 | Rende tanıtımı: işlenen malzeme istasyonda kalır, bir kez daha itmek gerekir |
+| 7 | Malzemeyi bıçağa sokabilmek için doğru taraftan yaklaşmak |
+| 8 | Tek yolu kapatan, tarifte olmayan malzemeyi çöpe atmak |
+| 9 | İki benzer malzemeden hangisini atacağını seçmek; yanlışını atan bölümü çözemez |
+| 10 | Rende, bıçak ve çöp kutusu birlikte (2. mutfağın son bölümü) |
+| 11-15 | Yağlı zemin ve kedi; 15. bölümde bütün mekanikler bir arada |
+
 ## Mekanikler
 
 ### Temel Mekanikler
