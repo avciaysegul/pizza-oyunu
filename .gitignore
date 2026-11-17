@@ -1,0 +1,12 @@
+# Godot'nun kendi oluşturduğu önbellek (her bilgisayarda yeniden oluşur)
+.godot/
+*.tmp
+
+# Derleme çıktıları
+build/
+*.zip
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,10 @@
+# Windows ve diğer sistemlerde satır sonları aynı kalsın (Godot LF kullanır).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
