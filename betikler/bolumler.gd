@@ -1,0 +1,94 @@
+extends RefCounted
+## Oyunun bölümleri, sırayla. Haritalar ve en kısa çözümler belgeler/TASARIM.md > Haritalar'dan.
+## Harita karakterleri için betikler/harita.gd'ye bakın.
+##
+##     var bolum := Bolumler.yukle(1)   # 1. bölüm, oynamaya hazır
+
+const Harita := preload("res://betikler/harita.gd")
+const Bolum := preload("res://betikler/bolum.gd")
+
+## Her bölüm: mutfak numarası, tarif, en kısa çözümün hamle sayısı (yıldızlar için) ve harita.
+const LISTE := [
+	{
+		"mutfak": 1,
+		"tarif": ["sos"],
+		"en_kisa": 6,
+		"harita": [
+			"#######",
+			"#.....#",
+			"#@s.D.#",
+			"#.....#",
+			"#...F.#",
+			"#######",
+		],
+	},
+	{
+		"mutfak": 1,
+		"tarif": ["sos", "peynir"],
+		"en_kisa": 15,
+		"harita": [
+			"#######",
+			"#@....#",
+			"#.p.s.#",
+			"#.....#",
+			"#..D..#",
+			"###F###",
+		],
+	},
+	{
+		"mutfak": 1,
+		"tarif": ["sos", "peynir"],
+		"en_kisa": 22,
+		"harita": [
+			"#########",
+			"#@..#...#",
+			"#.s.#.p.#",
+			"#...D...#",
+			"#.......#",
+			"###.#####",
+			"###F#####",
+		],
+	},
+	{
+		"mutfak": 1,
+		"tarif": ["sos", "mantar"],
+		"en_kisa": 23,
+		"harita": [
+			"##########",
+			"#@...#####",
+			"#.s..#####",
+			"#....D...F",
+			"#..#m.####",
+			"#.....####",
+			"##########",
+		],
+	},
+	{
+		"mutfak": 1,
+		"tarif": ["sos", "peynir", "sucuk"],
+		"en_kisa": 36,
+		"harita": [
+			"#########",
+			"#@..#...#",
+			"#.s.#.u.#",
+			"#...D...#",
+			"##.##.###",
+			"#..p....#",
+			"#####F###",
+		],
+	},
+]
+
+
+static func sayi() -> int:
+	return LISTE.size()
+
+
+## no: 1'den başlayan bölüm numarası.
+static func harita_metni(no: int) -> String:
+	return "\n".join(PackedStringArray(LISTE[no - 1]["harita"]))
+
+
+## no: 1'den başlayan bölüm numarası.
+static func yukle(no: int) -> Bolum:
+	return Harita.oku(harita_metni(no), LISTE[no - 1]["tarif"])
