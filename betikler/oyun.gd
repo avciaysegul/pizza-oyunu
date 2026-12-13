@@ -1,7 +1,8 @@
 extends Node2D
 ## Oyun ekranı: Genel.secili_bolum'u yükler, çizer ve tuşları kurallara (betikler/bolum.gd) iletir.
 ## Kurallar burada değil bolum.gd'de; bu dosya yalnızca girdi, çizim ve menüler
-## (Esc ile duraklatma, bölüm sonu). Çizimler hazır olunca renkli şekiller sprite'larla değişecek.
+## (Esc ile duraklatma, bölüm sonu). Çizimler varliklar/cizimler/ klasöründen gelir; bir çizim
+## yoksa onun yerine renkli bir şekil çizilir (klasördeki BENIOKU.md'ye bakın).
 
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Bolum := preload("res://betikler/bolum.gd")
@@ -9,6 +10,7 @@ const Tema := preload("res://betikler/tema.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
 
 const KARE := 32
+const CIZIMLER := "res://varliklar/cizimler/%s.png"
 const EKRAN := Vector2(480, 270)
 const YAZI_BOYU := 10
 
@@ -56,12 +58,14 @@ var bolum_no := 1
 var bolum: Bolum
 var _ofset := Vector2.ZERO
 var _yazi: Font
+var _cizimler := {}  # ad -> Texture2D; klasörde olmayan çizimler burada yok
 var _duraklatma: ColorRect  # Esc menüsü
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 
 
 func _ready() -> void:
 	_yazi = ThemeDB.fallback_font
+	_cizimleri_yukle()
 	# Menüler oyun alanının üstünde, ayrı bir katmanda.
 	var katman := CanvasLayer.new()
 	add_child(katman)
@@ -190,6 +194,27 @@ func _bolum_sonunu_goster() -> void:
 
 # --- Çizim ---
 
+func _cizimleri_yukle() -> void:
+	var adlar := ["zemin_kirmizi", "zemin_beyaz", "duvar", "yagli", "firin", "asci", "hamur", "kedi",
+			Bolum.RENDE, Bolum.BICAK, Bolum.COP]
+	adlar.append_array(MALZEME_RENKLERI.keys())
+	adlar.append_array(HAMLAR.keys())
+	for ad in adlar:
+		var yol: String = CIZIMLER % ad
+		if ResourceLoader.exists(yol):
+			_cizimler[ad] = load(yol)
+
+
+## Çizim varsa karenin ortasına (olcek: 1 = bir kare) çizer ve true döner; yoksa false.
+func _cizim(ad: String, merkez: Vector2, olcek := 1.0, renk := Color.WHITE) -> bool:
+	var doku: Texture2D = _cizimler.get(ad)
+	if doku == null:
+		return false
+	var boy := Vector2(KARE, KARE) * olcek
+	draw_texture_rect(doku, Rect2((merkez - boy / 2).round(), boy), false, renk)
+	return true
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, EKRAN), ARKA_PLAN)
 	_zemini_ciz()
@@ -220,19 +245,26 @@ func _zemini_ciz() -> void:
 		for y in bolum.izgara.yukseklik:
 			var kare := Vector2i(x, y)
 			var alan := _kare(kare)
+			var merkez := alan.get_center()
 			if bolum.izgara.duvar_mi(kare):
-				draw_rect(alan, DUVAR)
+				if not _cizim("duvar", merkez):
+					draw_rect(alan, DUVAR)
 			elif bolum.firin_mi(kare):
+				if _cizim("firin", merkez):
+					continue
 				draw_rect(alan, FIRIN)
 				draw_rect(alan.grow(-6), FIRIN.darkened(0.4))
 				var agiz := Rect2(alan.position + Vector2(9, 16), Vector2(14, 9))
 				draw_rect(agiz, FIRIN_AGZI)
 			else:
 				if bolum.yagli_mi(kare):
-					_yagi_ciz(alan)
-				else:
+					if not _cizim("yagli", merkez):
+						_yagi_ciz(alan)
+				elif not _cizim("zemin_kirmizi" if (x + y) % 2 == 0 else "zemin_beyaz", merkez):
 					draw_rect(alan, KIRMIZI if (x + y) % 2 == 0 else UN_BEYAZI)
-				_istasyonu_ciz(alan, bolum.istasyon(kare))
+				var istasyon := bolum.istasyon(kare)
+				if istasyon != "" and not _cizim(istasyon, merkez):
+					_istasyonu_ciz(alan, istasyon)
 
 
 ## Yağlı zemin damalı değil, tek renk: hangi karelerin kaygan olduğu bir bakışta görünsün.
@@ -256,6 +288,8 @@ func _kedi_yollarini_ciz() -> void:
 
 
 func _kediyi_ciz(merkez: Vector2) -> void:
+	if _cizim("kedi", merkez):
+		return
 	# Kulaklar
 	for yan in [-1, 1]:
 		var kulak := PackedVector2Array([
@@ -302,6 +336,9 @@ func _yuvarlak(merkez: Vector2, yaricap: float, renk: Color) -> void:
 
 
 func _malzeme_ciz(merkez: Vector2, ad: String, yaricap: float, tabak: bool) -> void:
+	# Çizimler kendi kenar çizgileriyle zeminden ayrılır; tabak ve harf gerekmez.
+	if _cizim(ad, merkez, 0.95 if tabak else 0.6):
+		return
 	# Beyaz tabak: kırmızı karedeki sos zeminle karışmasın diye.
 	if tabak:
 		_yuvarlak(merkez, yaricap + 3.0, UN_BEYAZI)
@@ -323,21 +360,26 @@ func _malzeme_ciz(merkez: Vector2, ad: String, yaricap: float, tabak: bool) -> v
 
 func _hamuru_ciz() -> void:
 	var merkez := _merkez(bolum.hamur)
-	_yuvarlak(merkez, 13.0, BOZUK_HAMUR if bolum.bozuk else HAMUR)
-	# Eklenen malzemeler hamurun üstünde küçük toplar olarak.
+	var bozuk_renk := Color("a8a070")  # bozuk hamur küflü, yeşilimsi görünür
+	if not _cizim("hamur", merkez, 1.0, bozuk_renk if bolum.bozuk else Color.WHITE):
+		_yuvarlak(merkez, 13.0, BOZUK_HAMUR if bolum.bozuk else HAMUR)
+	# Eklenen malzemeler hamurun üstünde küçük hâlleriyle.
 	var adet := bolum.hamurdakiler.size()
 	for i in adet:
 		var aci := TAU * i / adet - PI / 2
 		var yer := merkez + (Vector2.from_angle(aci) * 6.0 if adet > 1 else Vector2.ZERO)
-		var ad: String = HAMLAR.get(bolum.hamurdakiler[i], bolum.hamurdakiler[i])
-		var renk: Color = MALZEME_RENKLERI.get(ad, Color.MAGENTA)
-		draw_circle(yer, 3.5, renk)
+		var ad: String = bolum.hamurdakiler[i]
+		if not _cizim(ad, yer, 0.45):
+			var renk: Color = MALZEME_RENKLERI.get(HAMLAR.get(ad, ad), Color.MAGENTA)
+			draw_circle(yer, 3.5, renk)
 	if bolum.bozuk:
 		draw_line(merkez + Vector2(-7, -7), merkez + Vector2(7, 7), KONTUR, 2.0)
 		draw_line(merkez + Vector2(7, -7), merkez + Vector2(-7, 7), KONTUR, 2.0)
 
 
 func _asciyi_ciz() -> void:
+	if _cizim("asci", _merkez(bolum.asci)):
+		return
 	var merkez := _merkez(bolum.asci) + Vector2(0, 3)
 	_yuvarlak(merkez, 9.0, Color.WHITE)
 	# Aşçı şapkası

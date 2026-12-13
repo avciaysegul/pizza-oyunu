@@ -418,6 +418,10 @@ her bölümün en iyi hamlesiyle kazanılan yıldızlar ve toplam yıldız gör�
 
 Kuşbakışı, 32×32 piksel art. Renkler sıcak olacak: domates kırmızısı, peynir sarısı, fesleğen yeşili. Zemin kırmızı-beyaz damalı pizzacı örtüsü gibi. Yiyecekleri, zemini ve menü düğmelerini hazır paketlerden alacağız. Aşçıyı, hamuru, istasyonları ve kediyi kendimiz Piskel ile çizeceğiz.
 
+Şimdilik oyundaki bütün çizimler (yiyecekler dahil) Claude ile üretilmiş 32×32 piksel çizimler;
+`varliklar/cizimler/` klasöründe, dosya adları ve ölçüleri oradaki BENIOKU.md'de. Bir çizim silinirse
+oyun onun yerine renkli bir şekil gösterir, böylece Piskel'de yaptıklarımızı birer birer koyabiliriz.
+
 ### Renk Paleti
 
 | Renk | Kod | Nerede |
