@@ -3,7 +3,10 @@ extends RefCounted
 ##   # duvar   . boş zemin   @ aşçı   D hamur   F fırın
 ##   s sos   p rendelenmiş peynir   m dilimlenmiş mantar   u dilimlenmiş sucuk
 ##   P blok peynir   M bütün mantar   U bütün sucuk   (rende ya da bıçaktan geçmesi gerekenler)
-##   R rende   B bıçak   C çöp kutusu
+##   R rende   B bıçak   C çöp kutusu   ~ yağlı zemin
+##   K kedi   : kedinin yolu (boş zemin). Kedinin karesi ve ona bağlı : kareleri dallanmayan bir yol
+##   olmalı; kedi önce yolun okuma sırasında (yukarıdan aşağı, soldan sağa) ilk gelen ucundan
+##   uzaklaşan yöne yürür: düz bir yolda sağa ya da aşağıya.
 ## Kısa satırların sağında kalan kareler duvar sayılır.
 ##
 ##     var hata := Harita.denetle(metin)     # "" ise harita geçerli
@@ -40,7 +43,7 @@ static func denetle(metin: String) -> String:
 			var c: String = satir[x]
 			if sayilar.has(c):
 				sayilar[c] += 1
-			elif c not in "#." and not MALZEMELER.has(c) and not ISTASYONLAR.has(c):
+			elif c not in "#.~K:" and not MALZEMELER.has(c) and not ISTASYONLAR.has(c):
 				return "bilinmeyen karakter '%s' (%d. satır, %d. sütun)" % [c, y + 1, x + 1]
 	if sayilar["@"] != 1:
 		return "tam bir aşçı (@) olmalı, %d tane var" % sayilar["@"]
@@ -48,6 +51,9 @@ static func denetle(metin: String) -> String:
 		return "tam bir hamur (D) olmalı, %d tane var" % sayilar["D"]
 	if sayilar["F"] == 0:
 		return "fırın (F) yok"
+	var kediler = _kediler(satirlar)
+	if kediler is String:
+		return kediler
 	return ""
 
 
@@ -78,7 +84,78 @@ static func oku(metin: String, tarif: Array) -> Bolum:
 						bolum.malzeme_ekle(kare, MALZEMELER[c])
 					elif ISTASYONLAR.has(c):
 						bolum.istasyon_ekle(kare, ISTASYONLAR[c])
+					elif c == "~":
+						bolum.yagli_ekle(kare)
+	for kedi in _kediler(satirlar):
+		var yol: Array = kedi["yol"]
+		var sira: int = kedi["sira"]
+		bolum.kedi_ekle(yol, sira, -1 if sira == yol.size() - 1 and sira > 0 else 1)
 	return bolum
+
+
+## Kedileri ve yollarını bulur: [{"yol": [...], "sira": kedinin yoldaki yeri}, ...] ya da hata metni.
+static func _kediler(satirlar: Array) -> Variant:
+	var yol_kareleri := {}  # Vector2i -> true (K ve : kareleri)
+	for y in satirlar.size():
+		var satir: String = satirlar[y]
+		for x in satir.length():
+			if satir[x] in "K:":
+				yol_kareleri[Vector2i(x, y)] = true
+	var sonuc := []
+	var gorulen := {}
+	# Okuma sırasıyla gezilir; böylece her yol okuma sırasında ilk gelen karesinden bulunur.
+	for y in satirlar.size():
+		var satir: String = satirlar[y]
+		for x in satir.length():
+			var bas := Vector2i(x, y)
+			if not yol_kareleri.has(bas) or gorulen.has(bas):
+				continue
+			# Bu yola bağlı bütün kareler
+			var parca := [bas]
+			gorulen[bas] = true
+			var i := 0
+			while i < parca.size():
+				for k in _komsular(parca[i], yol_kareleri):
+					if not gorulen.has(k):
+						gorulen[k] = true
+						parca.append(k)
+				i += 1
+			var uclar := []
+			for k in parca:
+				var n := _komsular(k, yol_kareleri).size()
+				if n > 2:
+					return "kedi yolu dallanıyor (%d. satır, %d. sütun)" % [k.y + 1, k.x + 1]
+				if n <= 1:
+					uclar.append(k)
+			if uclar.is_empty():
+				return "kedi yolu kapalı bir halka (%d. satır)" % [bas.y + 1]
+			# Okuma sırasında ilk gelen uçtan başlayıp yolu sırala.
+			uclar.sort_custom(func(a, b): return a.y < b.y or (a.y == b.y and a.x < b.x))
+			var yol := [uclar[0]]
+			while yol.size() < parca.size():
+				for k in _komsular(yol[-1], yol_kareleri):
+					if k not in yol:
+						yol.append(k)
+						break
+			var kedi_sirasi := -1
+			for j in yol.size():
+				var kare: Vector2i = yol[j]
+				if satirlar[kare.y][kare.x] == "K":
+					if kedi_sirasi != -1:
+						return "bir kedi yolunda iki kedi var (%d. satır)" % [kare.y + 1]
+					kedi_sirasi = j
+			if kedi_sirasi == -1:
+				return "kedisiz kedi yolu (%d. satır)" % [bas.y + 1]
+			sonuc.append({"yol": yol, "sira": kedi_sirasi})
+	return sonuc
+
+
+static func _komsular(kare: Vector2i, kareler: Dictionary) -> Array:
+	var sonuc := []
+	for yon in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		if kareler.has(kare + yon):
+			sonuc.append(kare + yon)
+	return sonuc
 
 
 ## Baştaki ve sondaki boş satırları atar; satır sonlarındaki boşlukları ve \r'leri kırpar.

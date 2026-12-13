@@ -69,7 +69,7 @@ Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere g�
 Her karakter bir kare: `#` duvar, `.` boş zemin, `@` aşçı, `D` hamur, `F` fırın, `s` sos,
 `p` rendelenmiş peynir, `m` dilimlenmiş mantar, `u` dilimlenmiş sucuk; rendeden ya da bıçaktan
 geçmesi gerekenler büyük harfle: `P` blok peynir, `M` bütün mantar, `U` bütün sucuk; istasyonlar:
-`R` rende, `B` bıçak, `C` çöp kutusu. Her haritanın çözülebildiği ve
+`R` rende, `B` bıçak, `C` çöp kutusu; `~` yağlı zemin; `K` kedi, `:` kedinin yolu. Her haritanın çözülebildiği ve
 en kısa çözümü bir çözücüyle denendi.
 
 #### 1. Mutfak: Mahalle Pizzacısı
@@ -292,11 +292,21 @@ en kısa çözümü bir çözücüyle denendi.
 - Kayan malzeme yolda hamura, çöp kutusuna ya da istasyona gelirse normal itmedeki gibi olur:
   hamura eklenir, çöpe düşer ya da istasyonda işlenip orada durur.
 - Yalnızca malzemeler kayar; aşçı ve hamur yağlı zeminde normal hareket eder.
+- Kayma, malzeme yağlı bir kareye itilince başlar. Yağlı karede duran bir malzeme normal kareye
+  itilirse kaymaz, bir kare ilerler.
+- Kayan malzeme duvarın, fırının, başka bir malzemenin, kedinin ya da onu almayan bir istasyonun
+  (ör. rendeye mantar) önünde durur.
 
 **Kedi**
 
 - Kedi haritada belli bir yol üzerinde ileri-geri yürür; yolun sonuna gelince döner.
 - Önü doluysa (malzeme, hamur, aşçı) o tur bekler.
+- Kedi, aşçının her hamlesinden sonra yürür. Kedinin karesine aşçı giremez; malzeme de hamur da
+  itilemez.
+- Yol haritada `:` ile işaretlenir ve oyunda kesikli çizgiyle görünür. Düz ya da köşeli olabilir ama
+  dallanamaz, halka olamaz; her yolda bir kedi vardır.
+- Kedi önce, yolun haritada okuma sırasında (yukarıdan aşağı, soldan sağa) ilk gelen ucundan
+  uzaklaşan yöne yürür; düz bir yolda bu sağ ya da aşağıdır.
 
 **Hamle sayımı ve geri alma**
 

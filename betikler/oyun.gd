@@ -33,6 +33,9 @@ const FIRIN_AGZI := Color("ff8c1a")
 const METAL := Color("b8bcc2")
 const TAHTA := Color("a0703c")
 const COP_YESILI := Color("3d5a3d")
+const YAG := Color("e9b949")
+const KEDI := Color("e08a2e")
+const KEDI_YOLU := Color(0.17, 0.11, 0.09, 0.45)
 
 const MALZEME_RENKLERI := {
 	"sos": KIRMIZI,
@@ -182,11 +185,14 @@ func _bolum_sonunu_goster() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, EKRAN), ARKA_PLAN)
 	_zemini_ciz()
+	_kedi_yollarini_ciz()
 	for kare in bolum.malzemeler:
 		# İstasyondaki malzeme küçük ve tabaksız çizilir ki istasyon görünsün.
 		var istasyonda: bool = bolum.istasyon(kare) != ""
 		_malzeme_ciz(_merkez(kare), bolum.malzemeler[kare], 6.0 if istasyonda else 9.0, not istasyonda)
 	_hamuru_ciz()
+	for i in bolum.kediler.size():
+		_kediyi_ciz(_merkez(bolum.kedi_konumu(i)))
 	_asciyi_ciz()
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
@@ -214,8 +220,47 @@ func _zemini_ciz() -> void:
 				var agiz := Rect2(alan.position + Vector2(9, 16), Vector2(14, 9))
 				draw_rect(agiz, FIRIN_AGZI)
 			else:
-				draw_rect(alan, KIRMIZI if (x + y) % 2 == 0 else UN_BEYAZI)
+				if bolum.yagli_mi(kare):
+					_yagi_ciz(alan)
+				else:
+					draw_rect(alan, KIRMIZI if (x + y) % 2 == 0 else UN_BEYAZI)
 				_istasyonu_ciz(alan, bolum.istasyon(kare))
+
+
+## Yağlı zemin damalı değil, tek renk: hangi karelerin kaygan olduğu bir bakışta görünsün.
+func _yagi_ciz(alan: Rect2) -> void:
+	draw_rect(alan, YAG)
+	# Parlama çizgileri: kaygan olduğu anlaşılsın.
+	var p := alan.position
+	draw_line(p + Vector2(6, 22), p + Vector2(14, 14), Color(1, 1, 1, 0.7), 1.5)
+	draw_line(p + Vector2(16, 26), p + Vector2(26, 16), Color(1, 1, 1, 0.7), 1.5)
+
+
+## Kedinin gidip geldiği yol, kesikli çizgiyle; oyuncu kedinin nereye gideceğini görsün.
+func _kedi_yollarini_ciz() -> void:
+	for i in bolum.kediler.size():
+		var yol: Array = bolum.kedi_yolu(i)
+		for j in yol.size():
+			var merkez := _merkez(yol[j])
+			draw_circle(merkez, 2.0, KEDI_YOLU)
+			if j > 0:
+				draw_dashed_line(_merkez(yol[j - 1]), merkez, KEDI_YOLU, 1.5, 3.0)
+
+
+func _kediyi_ciz(merkez: Vector2) -> void:
+	# Kulaklar
+	for yan in [-1, 1]:
+		var kulak := PackedVector2Array([
+			merkez + Vector2(yan * 8, -3), merkez + Vector2(yan * 7, -12), merkez + Vector2(yan * 2, -7)])
+		draw_colored_polygon(kulak, KEDI)
+		draw_polyline(kulak + PackedVector2Array([kulak[0]]), KONTUR, 1.0)
+	_yuvarlak(merkez, 8.5, KEDI)
+	# Gözler ve bıyıklar
+	draw_circle(merkez + Vector2(-3, -1), 1.3, KONTUR)
+	draw_circle(merkez + Vector2(3, -1), 1.3, KONTUR)
+	for yan in [-1, 1]:
+		draw_line(merkez + Vector2(yan * 3, 3), merkez + Vector2(yan * 11, 2), KONTUR, 1.0)
+		draw_line(merkez + Vector2(yan * 3, 4), merkez + Vector2(yan * 11, 6), KONTUR, 1.0)
 
 
 func _istasyonu_ciz(alan: Rect2, tur: String) -> void:
