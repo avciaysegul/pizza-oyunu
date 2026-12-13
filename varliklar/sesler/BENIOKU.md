@@ -25,4 +25,24 @@ Her dosyanın nereden geldiği ve lisansı aşağıya yazılmalı.
 
 ## Kaynaklar
 
-Henüz ses dosyası yok.
+Bütün sesler Kenney'nin paketlerinden (www.kenney.nl), **CC0** lisanslı: okulda ve ticari işte
+serbestçe kullanılabilir, isim vermek zorunlu değil. Dosyalar yalnızca yeniden adlandırıldı.
+
+| Dosya | Paket | Asıl adı |
+| --- | --- | --- |
+| `adim.ogg` | Impact Sounds | `footstep_concrete_000.ogg` |
+| `itme.ogg` | Impact Sounds | `impactSoft_medium_000.ogg` |
+| `carpma.ogg` | Impact Sounds | `impactWood_light_000.ogg` |
+| `hamur.ogg` | Interface Sounds | `drop_002.ogg` |
+| `bozuldu.ogg` | Interface Sounds | `error_005.ogg` |
+| `rende.ogg` | Interface Sounds | `scratch_004.ogg` |
+| `bicak.ogg` | Impact Sounds | `impactMetal_light_004.ogg` |
+| `cop.ogg` | Impact Sounds | `impactTin_medium_000.ogg` |
+| `kayma.ogg` | Interface Sounds | `minimize_003.ogg` |
+| `firin.ogg` | Impact Sounds | `impactBell_heavy_004.ogg` |
+| `bitti.ogg` | Music Jingles (Pizzicato) | `jingles_PIZZI07.ogg` |
+| `geri.ogg` | Interface Sounds | `back_002.ogg` |
+| `tik.ogg` | Interface Sounds | `click_001.ogg` |
+
+Henüz olmayanlar: `miyav` (kedi sesi, ör. freesound.org) ve `muzik` (ör. incompetech.com; CC-BY
+lisanslı olduğu için oyunda yazarın adı yazılmalı).

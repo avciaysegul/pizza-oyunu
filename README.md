@@ -19,7 +19,7 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
 
 Şimdilik ana menü, bölüm seçme ekranı ve 1-15. bölümler (üç mutfak) 32×32 piksel çizimlerle oynanabiliyor.
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
-Ses sistemi ve ayarlar ekranı hazır, ama ses dosyaları henüz eklenmedi.
+Kenney paketlerinden 13 efekt sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`); kedi sesi ve müzik henüz yok. Ayarlar ekranından ses düzeyleri ve tam ekran değiştirilebilir.
 
 İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Pizza Oyunu\ilerleme.json`. Baştan başlamak için
 bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
