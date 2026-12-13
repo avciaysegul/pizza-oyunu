@@ -288,6 +288,8 @@ func _cizimleri_yukle() -> void:
 			Bolum.RENDE, Bolum.BICAK, Bolum.COP]
 	adlar.append_array(MALZEME_RENKLERI.keys())
 	adlar.append_array(HAMLAR.keys())
+	for ad in MALZEME_RENKLERI:
+		adlar.append("ustu_" + ad)
 	for ad in adlar:
 		var yol: String = CIZIMLER % ad
 		if ResourceLoader.exists(yol):
@@ -453,12 +455,21 @@ func _hamuru_ciz() -> void:
 	var bozuk_renk := Color("a8a070")  # bozuk hamur küflü, yeşilimsi görünür
 	if not _cizim("hamur", merkez, 1.0, bozuk_renk if bolum.bozuk else Color.WHITE):
 		_yuvarlak(merkez, 13.0, BOZUK_HAMUR if bolum.bozuk else HAMUR)
-	# Eklenen malzemeler hamurun üstünde küçük hâlleriyle.
-	var adet := bolum.hamurdakiler.size()
+	var boya := bozuk_renk if bolum.bozuk else Color.WHITE
+	# Tarif malzemeleri pizzanın katmanları olarak, hep aynı sırayla: önce sos, sonra peynir...
+	var digerleri: Array = []
+	for ad in MALZEME_RENKLERI:
+		if ad in bolum.hamurdakiler and not _cizim("ustu_" + ad, merkez, 1.0, boya):
+			digerleri.append(ad)  # katman çizimi yoksa küçük hâliyle
+	# İşlenmemiş malzemeler (pizzayı bozanlar) küçük hâlleriyle, katmanların üstünde.
+	for ad in bolum.hamurdakiler:
+		if not MALZEME_RENKLERI.has(ad):
+			digerleri.append(ad)
+	var adet := digerleri.size()
 	for i in adet:
 		var aci := TAU * i / adet - PI / 2
 		var yer := merkez + (Vector2.from_angle(aci) * 6.0 if adet > 1 else Vector2.ZERO)
-		var ad: String = bolum.hamurdakiler[i]
+		var ad: String = digerleri[i]
 		if not _cizim(ad, yer, 0.45):
 			var renk: Color = MALZEME_RENKLERI.get(HAMLAR.get(ad, ad), Color.MAGENTA)
 			draw_circle(yer, 3.5, renk)

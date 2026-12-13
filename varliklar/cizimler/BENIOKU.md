@@ -1,6 +1,7 @@
 # Çizimler
 
-Oyunun bütün çizimleri bu klasörde: her biri **32×32 piksel**, saydam arka planlı PNG.
+Oyunun bütün çizimleri bu klasörde: her biri **128×128 piksel**, saydam arka planlı PNG.
+Oyunda bir kare 32 birim; ekranda pencerenin boyuna göre büyür ya da küçülür, çizimler yumuşatılarak gösterilir.
 Oyun (betikler/oyun.gd) çizimi dosya adıyla bulur. Bir dosya silinirse oyun onun yerine renkli
 bir şekil çizer, yani çizimler birer birer değiştirilebilir.
 
@@ -15,8 +16,9 @@ bir şekil çizer, yani çizimler birer birer değiştirilebilir.
 | `firin.png` | Fırın; kareyi tamamen doldurur |
 | `rende.png`, `bicak.png`, `cop.png` | İstasyonlar; zeminin üstüne çizilir, kenarları saydam |
 | `asci.png`, `kedi.png` | Aşçı ve kedi |
-| `hamur.png` | Hamur; bozulunca oyun onu yeşilimsi boyar ve üstüne çarpı çizer |
-| `sos.png`, `peynir.png`, `mantar.png`, `sucuk.png` | İşlenmiş malzemeler. Hamurun üstünde küçültülerek de çizilir |
+| `hamur.png` | Hamur (pizza tabanı); bozulunca oyun onu yeşilimsi boyar ve üstüne çarpı çizer |
+| `ustu_sos.png`, `ustu_peynir.png`, `ustu_mantar.png`, `ustu_sucuk.png` | Hamura eklenen malzemenin pizzadaki görünüşü; hamurla aynı yere, bu sırayla üst üste çizilir. Kenarı açıkta bırakın ki hamur görünsün |
+| `sos.png`, `peynir.png`, `mantar.png`, `sucuk.png` | İşlenmiş malzemeler |
 | `blok_peynir.png`, `butun_mantar.png`, `butun_sucuk.png` | İşlenmemiş malzemeler (rendeye ya da bıçağa gidecek) |
 
 Malzemeler istasyonun üstündeyken %60 büyüklükte çizilir. Kenarlarına koyu bir çizgi

@@ -17,7 +17,7 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
    ```
 3. Godot'yu açın, **İçe Aktar** ile klasördeki `project.godot`'u seçin ve F5 ile çalıştırın.
 
-Şimdilik ana menü, bölüm seçme ekranı ve 1-15. bölümler (üç mutfak) 32×32 piksel çizimlerle oynanabiliyor.
+Şimdilik ana menü, bölüm seçme ekranı ve 1-15. bölümler (üç mutfak) çizimleriyle oynanabiliyor.
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
 Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri ve tam ekran değiştirilebilir.
 
@@ -49,7 +49,7 @@ bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
   - `menu.gd`, `bolum_secme.gd`, `ayarlar_ekrani.gd`: menü ekranları
   - `yildizlar.gd`: bölüm seçme ekranında ve bölüm sonunda gösterilen üç yıldız
   - `oyun.gd`: oyun ekranı; tuşları okur, bölümü çizer, duraklatma ve bölüm sonu pencerelerini gösterir
-- `varliklar/cizimler/`: 32×32 piksel çizimler; dosya adları için oradaki `BENIOKU.md`
+- `varliklar/cizimler/`: 128×128 piksel çizimler; dosya adları için oradaki `BENIOKU.md`
 - `varliklar/sesler/`: sesler; hangi dosya adının ne zaman çaldığı için oradaki `BENIOKU.md`
 - `testler/`: testler. `test_` ile başlayan dosyadaki `test_` ile başlayan her yöntem bir testtir.
 
