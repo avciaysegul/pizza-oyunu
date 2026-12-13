@@ -6,6 +6,7 @@ extends Node2D
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Bolum := preload("res://betikler/bolum.gd")
 const Tema := preload("res://betikler/tema.gd")
+const Yildizlar := preload("res://betikler/yildizlar.gd")
 
 const KARE := 32
 const EKRAN := Vector2(480, 270)
@@ -164,7 +165,14 @@ func _bolum_sonunu_goster() -> void:
 	for eski in icerik.get_children():
 		eski.queue_free()
 	icerik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI))
+	var yildiz := Bolumler.yildiz(bolum_no, bolum.hamle)
+	var yildizlar := Yildizlar.new(yildiz, 9.0)
+	icerik.add_child(yildizlar)
+	yildizlar.tek_tek_goster()
 	icerik.add_child(Tema.yazi("%d hamle (en kısa: %d)" % [bolum.hamle, en_kisa], KONTUR))
+	if yildiz < 3:
+		var hedef := en_kisa if yildiz == 2 else Bolumler.iki_yildiz_siniri(bolum_no)
+		icerik.add_child(Tema.yazi("%d yıldız için en fazla %d hamle" % [yildiz + 1, hedef], KONTUR))
 	if rekor and onceki != -1:
 		icerik.add_child(Tema.yazi("Yeni rekor! (önceki: %d)" % onceki, FESLEGEN_YESILI))
 	if son_bolum:

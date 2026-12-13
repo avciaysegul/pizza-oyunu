@@ -74,3 +74,15 @@ func test_bolum_her_yuklemede_bastan_baslar() -> void:
 	var yeni := Bolumler.yukle(1)
 	esit(yeni.asci, Vector2i(1, 2), "yeni yüklenen bölüm etkilenmez")
 	esit(yeni.malzemeler, {Vector2i(2, 2): "sos"}, "malzemeler")
+
+
+func test_yildizlar() -> void:
+	# 1. bölümün en kısa çözümü 6 hamle: 2 yıldız için en fazla 6 + 3 = 9 hamle.
+	esit(Bolumler.iki_yildiz_siniri(1), 9, "1. bölümde 2 yıldız sınırı")
+	esit(Bolumler.yildiz(1, 6), 3, "en kısa çözüm")
+	esit(Bolumler.yildiz(1, 7), 2, "bir hamle fazla")
+	esit(Bolumler.yildiz(1, 9), 2, "sınırda")
+	esit(Bolumler.yildiz(1, 10), 1, "sınırın üstünde")
+	esit(Bolumler.yildiz(1, 100), 1, "çok fazla hamle")
+	# Tek sayılı en kısa çözümde yarısı yukarı yuvarlanır: 15 + 8 = 23.
+	esit(Bolumler.iki_yildiz_siniri(2), 23, "2. bölümde 2 yıldız sınırı")

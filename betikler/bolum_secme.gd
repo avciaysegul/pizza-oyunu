@@ -1,9 +1,11 @@
 extends Control
-## Bölüm seçme ekranı: mutfaklara göre bölümler, kilitli olanlar ve her bölümdeki en iyi hamle.
+## Bölüm seçme ekranı: mutfaklara göre bölümler, kilitli olanlar ve her bölümde kazanılan yıldızlar.
+## Fare bir bölümün üstüne gelince en iyi hamle sayısı ipucu olarak görünür.
 ## Esc ya da Geri ile ana menüye dönülür.
 
 const Tema := preload("res://betikler/tema.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
+const Yildizlar := preload("res://betikler/yildizlar.gd")
 
 var _dugmeler := {}  # bölüm no -> Button
 
@@ -27,6 +29,17 @@ func _ready() -> void:
 	kutu.add_child(Tema.yazi("Bölüm Seç", Tema.PEYNIR_SARISI, Tema.BASLIK_BOYU))
 
 	var ilerleme = Genel.ilerleme
+	var toplam := 0
+	for no in range(1, Bolumler.sayi() + 1):
+		if ilerleme.bitti_mi(no):
+			toplam += Bolumler.yildiz(no, ilerleme.en_iyi(no))
+	var toplam_sira := HBoxContainer.new()
+	toplam_sira.alignment = BoxContainer.ALIGNMENT_CENTER
+	toplam_sira.add_child(Yildizlar.new(1, 5.0))
+	toplam_sira.get_child(0).custom_minimum_size.x = 12
+	toplam_sira.add_child(Tema.yazi("%d / %d" % [toplam, Bolumler.sayi() * Yildizlar.TOPLAM], Tema.PEYNIR_SARISI))
+	kutu.add_child(toplam_sira)
+
 	var mutfak := 0
 	var sira: HBoxContainer
 	for no in range(1, Bolumler.sayi() + 1):
@@ -43,6 +56,22 @@ func _ready() -> void:
 		d.custom_minimum_size = Vector2(52, 34)
 		d.disabled = not ilerleme.acik_mi(no)
 		sira.add_child(d)
+		if not d.disabled:
+			# Numara üstte dursun, alttaki yıldızlara yer kalsın.
+			for durum in ["normal", "hover", "pressed"]:
+				var stil: StyleBox = d.get_theme_stylebox(durum).duplicate()
+				stil.content_margin_bottom = 13
+				d.add_theme_stylebox_override(durum, stil)
+		if ilerleme.bitti_mi(no):
+			d.tooltip_text = "En iyi: %d hamle" % ilerleme.en_iyi(no)
+			var yildiz := Yildizlar.new(Bolumler.yildiz(no, ilerleme.en_iyi(no)), 4.0)
+			# Düğmenin alt satırı boyunca uzanır; yıldızlar ortaya çizilir.
+			yildiz.anchor_right = 1.0
+			yildiz.anchor_top = 1.0
+			yildiz.anchor_bottom = 1.0
+			yildiz.offset_top = -14
+			yildiz.offset_bottom = -4
+			d.add_child(yildiz)
 		_dugmeler[no] = d
 
 	kutu.add_child(Control.new())  # boşluk
@@ -61,9 +90,7 @@ func _dugme_yazisi(no: int) -> String:
 	var ilerleme = Genel.ilerleme
 	if not ilerleme.acik_mi(no):
 		return "%d\nkilitli" % no
-	if ilerleme.bitti_mi(no):
-		return "%d\n%d hamle" % [no, ilerleme.en_iyi(no)]
-	return "%d\n" % no
+	return str(no)  # altına yıldızlar çizilir
 
 
 func _oyna(no: int) -> void:

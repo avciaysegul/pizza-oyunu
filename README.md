@@ -18,7 +18,7 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
 3. Godot'yu açın, **İçe Aktar** ile klasördeki `project.godot`'u seçin ve F5 ile çalıştırın.
 
 Şimdilik ana menü, bölüm seçme ekranı ve 1-15. bölümler (üç mutfak) renkli şekillerle oynanabiliyor.
-Bölümler sırayla açılır; ilerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
+Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
 Çizimler, sesler, yıldızlar ve ayarlar ekranı henüz yok.
 
 İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Pizza Oyunu\ilerleme.json`. Baştan başlamak için
@@ -40,11 +40,12 @@ bu dosyayı silin.
 - `betikler/`: oyun kodu (`.gd`). Oyun kuralları (ızgara, itme, tarif) çizimden ayrı tutulur ki test edilebilsin.
   - `bolum.gd`: bir bölümün kuralları (itme, hamur ve tarif, fırın, hamle sayısı, geri alma)
   - `harita.gd`: ASCII haritayı bölüme çevirir
-  - `bolumler.gd`: bölümlerin haritaları, tarifleri ve en kısa hamle sayıları. Yeni bölüm buraya eklenir.
+  - `bolumler.gd`: bölümlerin haritaları, tarifleri, en kısa hamle sayıları ve yıldız kuralı. Yeni bölüm buraya eklenir.
   - `ilerleme.gd`: açılan bölümler ve en iyi hamleler; dosyaya kaydeder
   - `genel.gd`: bütün ekranların paylaştığı durum (ilerleme, seçili bölüm). `Genel` adıyla otomatik yüklenir.
   - `tema.gd`: renk paleti ve menülerin görünümü
   - `menu.gd`, `bolum_secme.gd`: menü ekranları
+  - `yildizlar.gd`: bölüm seçme ekranında ve bölüm sonunda gösterilen üç yıldız
   - `oyun.gd`: oyun ekranı; tuşları okur, bölümü çizer, duraklatma ve bölüm sonu pencerelerini gösterir
 - `testler/`: testler. `test_` ile başlayan dosyadaki `test_` ile başlayan her yöntem bir testtir.
 

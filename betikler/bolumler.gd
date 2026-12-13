@@ -235,3 +235,20 @@ static func harita_metni(no: int) -> String:
 ## no: 1'den başlayan bölüm numarası.
 static func yukle(no: int) -> Bolum:
 	return Harita.oku(harita_metni(no), LISTE[no - 1]["tarif"])
+
+
+## Bölüm sonunda verilen yıldız (1-3). En kısa çözüm kadar hamle 3 yıldız; en kısa çözümün
+## yarısından (yukarı yuvarlanır) fazla olmayan fazlalık 2 yıldız; daha fazlası 1 yıldız.
+static func yildiz(no: int, hamle: int) -> int:
+	var en_kisa: int = LISTE[no - 1]["en_kisa"]
+	if hamle <= en_kisa:
+		return 3
+	if hamle <= iki_yildiz_siniri(no):
+		return 2
+	return 1
+
+
+## 2 yıldız için en fazla kaç hamle yapılabilir.
+static func iki_yildiz_siniri(no: int) -> int:
+	var en_kisa: int = LISTE[no - 1]["en_kisa"]
+	return en_kisa + ceili(en_kisa / 2.0)

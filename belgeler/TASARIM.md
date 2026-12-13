@@ -337,6 +337,19 @@ en kısa çözümü bir çözücüyle denendi.
 - İlerleme otomatik kaydedilir: açılan bölümler, yıldızlar ve her bölümdeki en iyi hamle sayısı.
   Oyunu kapatıp açınca kalınan yerden devam edilir.
 
+### Yıldızlar
+
+Yıldızlar, bölümün en kısa çözümüne (yukarıdaki haritalarda yazan hamle sayısı) göre verilir:
+
+| Yıldız | Hamle sayısı | Örnek: en kısa çözüm 15 hamle |
+| --- | --- | --- |
+| 3 | En kısa çözüm kadar | 15 |
+| 2 | En kısa çözümün yarısından (yukarı yuvarlanır) fazla değil | 16–23 |
+| 1 | Daha fazla | 24 ve üstü |
+
+Bölüm sonu penceresi bir sonraki yıldız için kaç hamle gerektiğini söyler. Bölüm seçme ekranında
+her bölümün en iyi hamlesiyle kazanılan yıldızlar ve toplam yıldız görünür.
+
 ## Mekanikler
 
 ### Temel Mekanikler
