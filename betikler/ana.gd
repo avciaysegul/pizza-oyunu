@@ -1,12 +1,15 @@
 extends Node2D
-## İlk deneme sahnesi: damalı mutfak zemini, duvarlar ve ok tuşları / WASD ile yürüyen aşçı.
-## Çizimler hazır olunca buradaki renkli kareler sprite'larla değişecek.
+## Oyun ekranı: bölümü yükler, çizer ve tuşları kurallara (betikler/bolum.gd) iletir.
+## Kurallar burada değil bolum.gd'de; bu dosya yalnızca girdi ve çizim.
+## Çizimler hazır olunca buradaki renkli şekiller sprite'larla değişecek.
 
-const Izgara := preload("res://betikler/izgara.gd")
+const Bolumler := preload("res://betikler/bolumler.gd")
+const Bolum := preload("res://betikler/bolum.gd")
 
 const KARE := 32
-const GENISLIK := 15
-const YUKSEKLIK := 8
+const EKRAN := Vector2(480, 270)
+const YAZI_BOYU := 10
+
 const YONLER := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP,
 	KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
@@ -14,40 +17,194 @@ const YONLER := {
 	KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
 
-var izgara := Izgara.new(GENISLIK, YUKSEKLIK)
-var asci := Vector2i(1, 1)
+# Renkler: belgeler/TASARIM.md > Renk Paleti
+const ARKA_PLAN := Color("2b1d16")
+const DUVAR := Color("4a3428")
+const KIRMIZI := Color("c8102e")
+const UN_BEYAZI := Color("f5f0e6")
+const PEYNIR_SARISI := Color("ffd23f")
+const FESLEGEN_YESILI := Color("2e8b3a")
+const KONTUR := Color("2b1d16")
+const HAMUR := Color("e8c98f")
+const BOZUK_HAMUR := Color("8f8a5c")
+const FIRIN := Color("3a3a3a")
+const FIRIN_AGZI := Color("ff8c1a")
+
+const MALZEME_RENKLERI := {
+	"sos": KIRMIZI,
+	"peynir": PEYNIR_SARISI,
+	"mantar": Color("c9a27e"),
+	"sucuk": Color("7a1f1f"),
+}
+
+var bolum_no := 1
+var bolum: Bolum
+var _ofset := Vector2.ZERO
+var _yazi: Font
 
 
 func _ready() -> void:
-	position = Vector2(0, 7)
-	for x in GENISLIK:
-		izgara.duvar_ekle(Vector2i(x, 0))
-		izgara.duvar_ekle(Vector2i(x, YUKSEKLIK - 1))
-	for y in YUKSEKLIK:
-		izgara.duvar_ekle(Vector2i(0, y))
-		izgara.duvar_ekle(Vector2i(GENISLIK - 1, y))
-	for kare in [Vector2i(5, 2), Vector2i(5, 3), Vector2i(9, 4), Vector2i(9, 5)]:
-		izgara.duvar_ekle(kare)
+	_yazi = ThemeDB.fallback_font
+	_bolumu_yukle(1)
+
+
+func _bolumu_yukle(no: int) -> void:
+	bolum_no = no
+	bolum = Bolumler.yukle(no)
+	var boyut := Vector2(bolum.izgara.genislik, bolum.izgara.yukseklik) * KARE
+	_ofset = ((EKRAN - boyut) / 2).floor()
+	queue_redraw()
 
 
 func _unhandled_input(olay: InputEvent) -> void:
-	if olay is InputEventKey and olay.pressed and not olay.echo:
-		var yon = YONLER.get(olay.physical_keycode)
-		if yon != null:
-			asci = izgara.hareket_et(asci, yon)
-			queue_redraw()
+	var tus_olayi := olay as InputEventKey
+	if tus_olayi == null or not tus_olayi.pressed:
+		return
+	var tus := tus_olayi.physical_keycode
+	var tekrar := tus_olayi.echo  # tuş basılı tutulunca gelen tekrarlar; yalnızca Z'de kullanılır
 
+	if tus == KEY_Z:
+		bolum.geri_al()
+	elif tekrar:
+		return
+	elif bolum.bitti:
+		if tus in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			_bolumu_yukle(bolum_no % Bolumler.sayi() + 1)
+		return
+	elif YONLER.has(tus):
+		bolum.hamle_yap(YONLER[tus])
+	elif tus == KEY_R:
+		bolum.yeniden_basla()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+	queue_redraw()
+
+
+# --- Çizim ---
 
 func _draw() -> void:
-	for x in GENISLIK:
-		for y in YUKSEKLIK:
+	draw_rect(Rect2(Vector2.ZERO, EKRAN), ARKA_PLAN)
+	_zemini_ciz()
+	for kare in bolum.malzemeler:
+		_malzeme_ciz(_merkez(kare), bolum.malzemeler[kare], 9.0)
+	_hamuru_ciz()
+	_asciyi_ciz()
+	_tarif_kartini_ciz()
+	_sag_ustu_ciz()
+	_yazi_ciz(Vector2(6, EKRAN.y - 6), "Z geri al   R baştan", UN_BEYAZI.darkened(0.3))
+	if bolum.bitti:
+		_bolum_sonunu_ciz()
+
+
+func _kare(kare: Vector2i) -> Rect2:
+	return Rect2(_ofset + Vector2(kare * KARE), Vector2(KARE, KARE))
+
+
+func _merkez(kare: Vector2i) -> Vector2:
+	return _kare(kare).get_center()
+
+
+func _zemini_ciz() -> void:
+	for x in bolum.izgara.genislik:
+		for y in bolum.izgara.yukseklik:
 			var kare := Vector2i(x, y)
-			var renk: Color
-			if izgara.duvar_mi(kare):
-				renk = Color("4a3428")
-			elif (x + y) % 2 == 0:
-				renk = Color("c8102e")
+			var alan := _kare(kare)
+			if bolum.izgara.duvar_mi(kare):
+				draw_rect(alan, DUVAR)
+			elif bolum.firin_mi(kare):
+				draw_rect(alan, FIRIN)
+				draw_rect(alan.grow(-6), FIRIN.darkened(0.4))
+				var agiz := Rect2(alan.position + Vector2(9, 16), Vector2(14, 9))
+				draw_rect(agiz, FIRIN_AGZI)
 			else:
-				renk = Color("f5f0e6")
-			draw_rect(Rect2(Vector2(kare * KARE), Vector2(KARE, KARE)), renk)
-	draw_circle(Vector2(asci * KARE) + Vector2(KARE, KARE) / 2, KARE * 0.4, Color("ffd23f"))
+				draw_rect(alan, KIRMIZI if (x + y) % 2 == 0 else UN_BEYAZI)
+
+
+func _yuvarlak(merkez: Vector2, yaricap: float, renk: Color) -> void:
+	draw_circle(merkez, yaricap, renk)
+	draw_arc(merkez, yaricap, 0.0, TAU, 24, KONTUR, 1.5)
+
+
+func _malzeme_ciz(merkez: Vector2, ad: String, yaricap: float) -> void:
+	var renk: Color = MALZEME_RENKLERI.get(ad, Color.MAGENTA)
+	_yuvarlak(merkez, yaricap, renk)
+	# Baş harf: renkleri ayırt etmek zor olursa diye.
+	var harf_rengi := KONTUR if renk.get_luminance() > 0.5 else UN_BEYAZI
+	draw_string(_yazi, merkez + Vector2(-yaricap, YAZI_BOYU * 0.35), ad.left(1).to_upper(),
+			HORIZONTAL_ALIGNMENT_CENTER, yaricap * 2, YAZI_BOYU, harf_rengi)
+
+
+func _hamuru_ciz() -> void:
+	var merkez := _merkez(bolum.hamur)
+	_yuvarlak(merkez, 13.0, BOZUK_HAMUR if bolum.bozuk else HAMUR)
+	# Eklenen malzemeler hamurun üstünde küçük toplar olarak.
+	var adet := bolum.hamurdakiler.size()
+	for i in adet:
+		var aci := TAU * i / adet - PI / 2
+		var yer := merkez + (Vector2.from_angle(aci) * 6.0 if adet > 1 else Vector2.ZERO)
+		var renk: Color = MALZEME_RENKLERI.get(bolum.hamurdakiler[i], Color.MAGENTA)
+		draw_circle(yer, 3.5, renk)
+	if bolum.bozuk:
+		draw_line(merkez + Vector2(-7, -7), merkez + Vector2(7, 7), KONTUR, 2.0)
+		draw_line(merkez + Vector2(7, -7), merkez + Vector2(-7, 7), KONTUR, 2.0)
+
+
+func _asciyi_ciz() -> void:
+	var merkez := _merkez(bolum.asci) + Vector2(0, 3)
+	_yuvarlak(merkez, 9.0, Color.WHITE)
+	# Aşçı şapkası
+	var sapka := Rect2(merkez + Vector2(-6, -17), Vector2(12, 8))
+	draw_rect(sapka, Color.WHITE)
+	draw_rect(sapka, KONTUR, false, 1.5)
+	draw_circle(merkez + Vector2(-3, -1), 1.3, KONTUR)
+	draw_circle(merkez + Vector2(3, -1), 1.3, KONTUR)
+
+
+func _yazi_ciz(konum: Vector2, metin: String, renk := UN_BEYAZI,
+		hiza := HORIZONTAL_ALIGNMENT_LEFT, genislik := -1.0) -> void:
+	draw_string(_yazi, konum, metin, hiza, genislik, YAZI_BOYU, renk)
+
+
+func _tarif_kartini_ciz() -> void:
+	const SATIR := 13
+	var satir_sayisi := bolum.tarif.size() + (2 if bolum.bozuk else 0)
+	var kart := Rect2(4, 4, 72, 20 + SATIR * satir_sayisi)
+	draw_rect(kart, UN_BEYAZI)
+	draw_rect(kart, DUVAR, false, 2.0)
+	_yazi_ciz(Vector2(kart.position.x, 16), "TARİF", KIRMIZI, HORIZONTAL_ALIGNMENT_CENTER, kart.size.x)
+	var y := 20.0
+	for ad in bolum.tarif:
+		var kutu := Rect2(9, y + 3, 8, 8)
+		if ad in bolum.hamurdakiler:
+			draw_rect(kutu, FESLEGEN_YESILI)
+		draw_rect(kutu, KONTUR, false, 1.0)
+		_yazi_ciz(Vector2(21, y + 11), String(ad).capitalize(), KONTUR)
+		y += SATIR
+	if bolum.bozuk:
+		_yazi_ciz(Vector2(9, y + 11), "Bozuldu!", KIRMIZI)
+		_yazi_ciz(Vector2(9, y + 11 + SATIR), "Z: geri al", KONTUR)
+
+
+func _sag_ustu_ciz() -> void:
+	var sag := EKRAN.x - 6
+	_yazi_ciz(Vector2(sag - 100, 16), "Bölüm %d" % bolum_no, UN_BEYAZI, HORIZONTAL_ALIGNMENT_RIGHT, 100)
+	_yazi_ciz(Vector2(sag - 100, 30), "Hamle: %d" % bolum.hamle, PEYNIR_SARISI,
+			HORIZONTAL_ALIGNMENT_RIGHT, 100)
+
+
+func _bolum_sonunu_ciz() -> void:
+	draw_rect(Rect2(Vector2.ZERO, EKRAN), Color(0, 0, 0, 0.55))
+	var kutu := Rect2(EKRAN / 2 - Vector2(110, 42), Vector2(220, 84))
+	draw_rect(kutu, UN_BEYAZI)
+	draw_rect(kutu, DUVAR, false, 2.0)
+	var x := kutu.position.x
+	var w := kutu.size.x
+	var y := kutu.position.y
+	var en_kisa: int = Bolumler.LISTE[bolum_no - 1]["en_kisa"]
+	var son_bolum := bolum_no == Bolumler.sayi()
+	_yazi_ciz(Vector2(x, y + 22), "Pizza pişti!", KIRMIZI, HORIZONTAL_ALIGNMENT_CENTER, w)
+	_yazi_ciz(Vector2(x, y + 42), "%d hamle (en kısa: %d)" % [bolum.hamle, en_kisa], KONTUR,
+			HORIZONTAL_ALIGNMENT_CENTER, w)
+	var devam := "Bütün bölümler bitti! Enter: 1. bölüm" if son_bolum else "Enter: sonraki bölüm"
+	_yazi_ciz(Vector2(x, y + 66), devam, FESLEGEN_YESILI, HORIZONTAL_ALIGNMENT_CENTER, w)

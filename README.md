@@ -17,7 +17,8 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
    ```
 3. Godot'yu açın, **İçe Aktar** ile klasördeki `project.godot`'u seçin ve F5 ile çalıştırın.
 
-Şimdilik ok tuşları ya da WASD ile yürüyen bir aşçı (sarı daire) ve duvarlar var.
+Şimdilik 1-5. bölümler renkli şekillerle oynanabiliyor: malzemeleri hamura itip hamuru fırına götürün,
+bölüm bitince Enter ile sonrakine geçin. Çizimler, menüler, sesler ve yıldızlar henüz yok.
 
 ## Kontroller
 
@@ -32,6 +33,10 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
 
 - `sahneler/`: Godot sahneleri (`.tscn`)
 - `betikler/`: oyun kodu (`.gd`). Oyun kuralları (ızgara, itme, tarif) çizimden ayrı tutulur ki test edilebilsin.
+  - `bolum.gd`: bir bölümün kuralları (itme, hamur ve tarif, fırın, hamle sayısı, geri alma)
+  - `harita.gd`: ASCII haritayı bölüme çevirir
+  - `bolumler.gd`: bölümlerin haritaları, tarifleri ve en kısa hamle sayıları. Yeni bölüm buraya eklenir.
+  - `ana.gd`: oyun ekranı; tuşları okur ve bölümü çizer
 - `testler/`: testler. `test_` ile başlayan dosyadaki `test_` ile başlayan her yöntem bir testtir.
 
 ## Testler
