@@ -25,8 +25,10 @@ Her dosyanın nereden geldiği ve lisansı aşağıya yazılmalı.
 
 ## Kaynaklar
 
-Bütün sesler Kenney'nin paketlerinden (www.kenney.nl), **CC0** lisanslı: okulda ve ticari işte
-serbestçe kullanılabilir, isim vermek zorunlu değil. Dosyalar yalnızca yeniden adlandırıldı.
+Bütün sesler **CC0** lisanslı: okulda ve ticari işte serbestçe kullanılabilir, isim vermek
+zorunlu değil. Dosyalar yalnızca yeniden adlandırıldı.
+
+Efektler Kenney'nin paketlerinden (www.kenney.nl):
 
 | Dosya | Paket | Asıl adı |
 | --- | --- | --- |
@@ -44,5 +46,10 @@ serbestçe kullanılabilir, isim vermek zorunlu değil. Dosyalar yalnızca yenid
 | `geri.ogg` | Interface Sounds | `back_002.ogg` |
 | `tik.ogg` | Interface Sounds | `click_001.ogg` |
 
-Henüz olmayanlar: `miyav` (kedi sesi, ör. freesound.org) ve `muzik` (ör. incompetech.com; CC-BY
-lisanslı olduğu için oyunda yazarın adı yazılmalı).
+Müzik OpenGameArt'tan:
+
+| Dosya | Eser | Yapan | Asıl adı |
+| --- | --- | --- | --- |
+| `muzik.ogg` | [Cozy Puzzle In-Game 1](https://opengameart.org/content/cozy-puzzle-in-game-1) | MintoDog | `cozy_puzzle_in-game_1_bpm118.ogg` |
+
+Henüz olmayan: `miyav` (kedi sesi). Aday: [Meow](https://opengameart.org/content/meow), IgnasD, CC0.
