@@ -45,7 +45,9 @@ func _ready() -> void:
 	uygula()
 	# Bütün düğmeler tıklanınca ses çıkarsın; her ekranda ayrı ayrı bağlamaya gerek kalmasın.
 	get_tree().node_added.connect(_dugmeye_ses_bagla)
-	muzigi_baslat()
+	# Ekransız çalışırken (testler, GitHub Actions) müzik gereksiz; kapanırken uyarı da bırakıyor.
+	if DisplayServer.get_name() != "headless":
+		muzigi_baslat()
 
 
 func cal(ad: String) -> void:

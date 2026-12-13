@@ -10,6 +10,8 @@ const Tema := preload("res://betikler/tema.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
 
 const KARE := 32
+const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
+const SARSINTI_SURESI := 0.18  # saniye: aşçı duvara yürüyünce yerinde sarsılır
 const CIZIMLER := "res://varliklar/cizimler/%s.png"
 const EKRAN := Vector2(480, 270)
 const YAZI_BOYU := 10
@@ -59,6 +61,9 @@ var bolum: Bolum
 var _ofset := Vector2.ZERO
 var _yazi: Font
 var _cizimler := {}  # ad -> Texture2D; klasörde olmayan çizimler burada yok
+var _poflar: Array[Dictionary] = []  # {"kare": Vector2i, "zaman": float}
+var _sarsinti := 0.0  # kalan sarsılma süresi
+var _sarsinti_yonu := Vector2.ZERO
 var _duraklatma: ColorRect  # Esc menüsü
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 
@@ -89,6 +94,7 @@ func _bolumu_yukle(no: int) -> void:
 	_ofset = ((EKRAN - boyut) / 2).floor()
 	_duraklatma.hide()
 	_bolum_sonu.hide()
+	_efektleri_sil()
 	get_viewport().gui_release_focus()
 	queue_redraw()
 
@@ -106,6 +112,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 	var tekrar := tus_olayi.echo  # tuş basılı tutulunca gelen tekrarlar; yalnızca Z'de kullanılır
 
 	if tus == KEY_Z:
+		_efektleri_sil()
 		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
 			Ses.cal("geri")
 	elif tekrar:
@@ -118,6 +125,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 	elif YONLER.has(tus):
 		_hamle_yap(YONLER[tus])
 	elif tus == KEY_R:
+		_efektleri_sil()
 		if bolum.yeniden_basla():
 			Ses.cal("geri")
 	else:
@@ -136,14 +144,18 @@ func _hamle_yap(yon: Vector2i) -> void:
 	match bolum.hamle_yap(yon):
 		Bolum.Sonuc.GECERSIZ:
 			Ses.cal("miyav" if kedi_onunde else "carpma")
+			_sarsinti = SARSINTI_SURESI
+			_sarsinti_yonu = Vector2(yon)
 		Bolum.Sonuc.YURUDU:
 			Ses.cal("adim")
 		Bolum.Sonuc.MALZEME_ITTI, Bolum.Sonuc.HAMUR_ITTI:
 			Ses.cal("itme")
 		Bolum.Sonuc.HAMURA_EKLEDI:
 			Ses.cal("hamur")
+			_poflar.append({"kare": bolum.hamur, "zaman": 0.0})
 		Bolum.Sonuc.PIZZA_BOZULDU:
 			Ses.cal("bozuldu")
+			_poflar.append({"kare": bolum.hamur, "zaman": 0.0})
 		Bolum.Sonuc.ISLENDI:
 			Ses.cal(_isleyen_istasyon(onceki))
 		Bolum.Sonuc.COPE_ATILDI:
@@ -229,6 +241,46 @@ func _bolum_sonunu_goster() -> void:
 	(ilk if ilk else tekrar).grab_focus()
 
 
+# --- Canlılık efektleri ---
+
+func _process(delta: float) -> void:
+	if _poflar.is_empty() and _sarsinti <= 0.0:
+		return
+	for pof in _poflar:
+		pof["zaman"] += delta
+	_poflar = _poflar.filter(func(pof: Dictionary) -> bool: return pof["zaman"] < POF_SURESI)
+	_sarsinti = maxf(_sarsinti - delta, 0.0)
+	queue_redraw()
+
+
+func _efektleri_sil() -> void:
+	_poflar.clear()
+	_sarsinti = 0.0
+
+
+## Hamurun çevresinde dışa doğru açılıp sönen küçük un bulutları.
+func _poflari_ciz() -> void:
+	for pof in _poflar:
+		var t: float = pof["zaman"] / POF_SURESI  # 0'dan 1'e
+		var merkez := _merkez(pof["kare"])
+		var renk := Color(UN_BEYAZI, 1.0 - t)
+		var kenar := Color(KONTUR, 0.6 * (1.0 - t))  # beyaz zeminde de seçilsin
+		for i in 6:
+			var aci := TAU * i / 6.0 + 0.4
+			var yer := merkez + Vector2.from_angle(aci) * (8.0 + 10.0 * t)
+			var yaricap := 4.0 * (1.0 - t) + 1.5
+			draw_circle(yer, yaricap + 1.0, kenar)
+			draw_circle(yer, yaricap, renk)
+
+
+## Aşçının sarsılırken yerinden ne kadar kaydığı: yürümek istediği yöne gidip gelir, giderek söner.
+func _sarsinti_kaymasi() -> Vector2:
+	if _sarsinti <= 0.0:
+		return Vector2.ZERO
+	var kalan := _sarsinti / SARSINTI_SURESI  # 1'den 0'a
+	return _sarsinti_yonu * 3.0 * sin((1.0 - kalan) * PI * 3.0) * kalan
+
+
 # --- Çizim ---
 
 func _cizimleri_yukle() -> void:
@@ -261,6 +313,7 @@ func _draw() -> void:
 		var istasyonda: bool = bolum.istasyon(kare) != ""
 		_malzeme_ciz(_merkez(kare), bolum.malzemeler[kare], 6.0 if istasyonda else 9.0, not istasyonda)
 	_hamuru_ciz()
+	_poflari_ciz()
 	for i in bolum.kediler.size():
 		_kediyi_ciz(_merkez(bolum.kedi_konumu(i)))
 	_asciyi_ciz()
@@ -415,9 +468,10 @@ func _hamuru_ciz() -> void:
 
 
 func _asciyi_ciz() -> void:
-	if _cizim("asci", _merkez(bolum.asci)):
+	var yer := _merkez(bolum.asci) + _sarsinti_kaymasi()
+	if _cizim("asci", yer):
 		return
-	var merkez := _merkez(bolum.asci) + Vector2(0, 3)
+	var merkez := yer + Vector2(0, 3)
 	_yuvarlak(merkez, 9.0, Color.WHITE)
 	# Aşçı şapkası
 	var sapka := Rect2(merkez + Vector2(-6, -17), Vector2(12, 8))
