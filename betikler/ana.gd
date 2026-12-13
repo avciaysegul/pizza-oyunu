@@ -29,12 +29,22 @@ const HAMUR := Color("e8c98f")
 const BOZUK_HAMUR := Color("8f8a5c")
 const FIRIN := Color("3a3a3a")
 const FIRIN_AGZI := Color("ff8c1a")
+const METAL := Color("b8bcc2")
+const TAHTA := Color("a0703c")
+const COP_YESILI := Color("3d5a3d")
 
 const MALZEME_RENKLERI := {
 	"sos": KIRMIZI,
 	"peynir": PEYNIR_SARISI,
 	"mantar": Color("c9a27e"),
 	"sucuk": Color("7a1f1f"),
+}
+
+## İşlenmemiş malzemelerin işlenmiş hâli: rengini ve harfini ondan alır, kare çizilir.
+const HAMLAR := {
+	"blok_peynir": "peynir",
+	"butun_mantar": "mantar",
+	"butun_sucuk": "sucuk",
 }
 
 var bolum_no := 1
@@ -87,7 +97,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, EKRAN), ARKA_PLAN)
 	_zemini_ciz()
 	for kare in bolum.malzemeler:
-		_malzeme_ciz(_merkez(kare), bolum.malzemeler[kare], 9.0)
+		# İstasyondaki malzeme küçük ve tabaksız çizilir ki istasyon görünsün.
+		var istasyonda: bool = bolum.istasyon(kare) != ""
+		_malzeme_ciz(_merkez(kare), bolum.malzemeler[kare], 6.0 if istasyonda else 9.0, not istasyonda)
 	_hamuru_ciz()
 	_asciyi_ciz()
 	_tarif_kartini_ciz()
@@ -119,6 +131,32 @@ func _zemini_ciz() -> void:
 				draw_rect(agiz, FIRIN_AGZI)
 			else:
 				draw_rect(alan, KIRMIZI if (x + y) % 2 == 0 else UN_BEYAZI)
+				_istasyonu_ciz(alan, bolum.istasyon(kare))
+
+
+func _istasyonu_ciz(alan: Rect2, tur: String) -> void:
+	match tur:
+		Bolum.RENDE:
+			var govde := alan.grow(-4)
+			draw_rect(govde, METAL)
+			draw_rect(govde, KONTUR, false, 1.5)
+			for i in 3:
+				for j in 3:
+					draw_circle(govde.position + Vector2(6 + i * 6, 6 + j * 6), 1.3, KONTUR)
+		Bolum.BICAK:
+			var tahta := alan.grow(-3)
+			draw_rect(tahta, TAHTA)
+			draw_rect(tahta, KONTUR, false, 1.5)
+			var orta := alan.get_center()
+			draw_line(orta + Vector2(-9, 7), orta + Vector2(4, -6), METAL, 3.0)
+			draw_line(orta + Vector2(4, -6), orta + Vector2(9, -11), KONTUR, 3.0)
+		Bolum.COP:
+			var kova := Rect2(alan.position + Vector2(7, 9), Vector2(18, 19))
+			draw_rect(kova, COP_YESILI)
+			draw_rect(kova, KONTUR, false, 1.5)
+			var kapak := Rect2(alan.position + Vector2(5, 5), Vector2(22, 4))
+			draw_rect(kapak, COP_YESILI.lightened(0.2))
+			draw_rect(kapak, KONTUR, false, 1.5)
 
 
 func _yuvarlak(merkez: Vector2, yaricap: float, renk: Color) -> void:
@@ -126,11 +164,20 @@ func _yuvarlak(merkez: Vector2, yaricap: float, renk: Color) -> void:
 	draw_arc(merkez, yaricap, 0.0, TAU, 24, KONTUR, 1.5)
 
 
-func _malzeme_ciz(merkez: Vector2, ad: String, yaricap: float) -> void:
+func _malzeme_ciz(merkez: Vector2, ad: String, yaricap: float, tabak: bool) -> void:
 	# Beyaz tabak: kırmızı karedeki sos zeminle karışmasın diye.
-	_yuvarlak(merkez, yaricap + 3.0, UN_BEYAZI)
-	var renk: Color = MALZEME_RENKLERI.get(ad, Color.MAGENTA)
-	draw_circle(merkez, yaricap, renk)
+	if tabak:
+		_yuvarlak(merkez, yaricap + 3.0, UN_BEYAZI)
+	var islenmis: String = HAMLAR.get(ad, ad)
+	var renk: Color = MALZEME_RENKLERI.get(islenmis, Color.MAGENTA)
+	if HAMLAR.has(ad):
+		# İşlenmemiş malzeme kare: rendeden ya da bıçaktan geçmesi gerektiği görünsün.
+		var blok := Rect2(merkez - Vector2(yaricap, yaricap), Vector2(yaricap, yaricap) * 2)
+		draw_rect(blok, renk)
+		draw_rect(blok, KONTUR, false, 1.5)
+	else:
+		_yuvarlak(merkez, yaricap, renk)
+	ad = islenmis
 	# İki harf (So, Pe, Ma, Su): renkleri ayırt etmek zor olursa diye; sos ile sucuk aynı harfle başlıyor.
 	var harf_rengi := KONTUR if renk.get_luminance() > 0.5 else UN_BEYAZI
 	draw_string(_yazi, merkez + Vector2(-yaricap, 3), ad.left(2).capitalize(),
@@ -145,7 +192,8 @@ func _hamuru_ciz() -> void:
 	for i in adet:
 		var aci := TAU * i / adet - PI / 2
 		var yer := merkez + (Vector2.from_angle(aci) * 6.0 if adet > 1 else Vector2.ZERO)
-		var renk: Color = MALZEME_RENKLERI.get(bolum.hamurdakiler[i], Color.MAGENTA)
+		var ad: String = HAMLAR.get(bolum.hamurdakiler[i], bolum.hamurdakiler[i])
+		var renk: Color = MALZEME_RENKLERI.get(ad, Color.MAGENTA)
 		draw_circle(yer, 3.5, renk)
 	if bolum.bozuk:
 		draw_line(merkez + Vector2(-7, -7), merkez + Vector2(7, 7), KONTUR, 2.0)

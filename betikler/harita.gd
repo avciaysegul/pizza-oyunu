@@ -2,6 +2,8 @@ extends RefCounted
 ## Belgedeki ASCII haritaları bölüme çevirir. Her karakter bir kare:
 ##   # duvar   . boş zemin   @ aşçı   D hamur   F fırın
 ##   s sos   p rendelenmiş peynir   m dilimlenmiş mantar   u dilimlenmiş sucuk
+##   P blok peynir   M bütün mantar   U bütün sucuk   (rende ya da bıçaktan geçmesi gerekenler)
+##   R rende   B bıçak   C çöp kutusu
 ## Kısa satırların sağında kalan kareler duvar sayılır.
 ##
 ##     var hata := Harita.denetle(metin)     # "" ise harita geçerli
@@ -14,6 +16,15 @@ const MALZEMELER := {
 	"p": "peynir",
 	"m": "mantar",
 	"u": "sucuk",
+	"P": "blok_peynir",
+	"M": "butun_mantar",
+	"U": "butun_sucuk",
+}
+
+const ISTASYONLAR := {
+	"R": Bolum.RENDE,
+	"B": Bolum.BICAK,
+	"C": Bolum.COP,
 }
 
 
@@ -29,7 +40,7 @@ static func denetle(metin: String) -> String:
 			var c: String = satir[x]
 			if sayilar.has(c):
 				sayilar[c] += 1
-			elif c not in "#." and not MALZEMELER.has(c):
+			elif c not in "#." and not MALZEMELER.has(c) and not ISTASYONLAR.has(c):
 				return "bilinmeyen karakter '%s' (%d. satır, %d. sütun)" % [c, y + 1, x + 1]
 	if sayilar["@"] != 1:
 		return "tam bir aşçı (@) olmalı, %d tane var" % sayilar["@"]
@@ -65,6 +76,8 @@ static func oku(metin: String, tarif: Array) -> Bolum:
 				_:
 					if MALZEMELER.has(c):
 						bolum.malzeme_ekle(kare, MALZEMELER[c])
+					elif ISTASYONLAR.has(c):
+						bolum.istasyon_ekle(kare, ISTASYONLAR[c])
 	return bolum
 
 

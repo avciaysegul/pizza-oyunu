@@ -67,7 +67,9 @@ Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere g�
 ### Haritalar
 
 Her karakter bir kare: `#` duvar, `.` boş zemin, `@` aşçı, `D` hamur, `F` fırın, `s` sos,
-`p` rendelenmiş peynir, `m` dilimlenmiş mantar, `u` dilimlenmiş sucuk. Her haritanın çözülebildiği ve
+`p` rendelenmiş peynir, `m` dilimlenmiş mantar, `u` dilimlenmiş sucuk; rendeden ya da bıçaktan
+geçmesi gerekenler büyük harfle: `P` blok peynir, `M` bütün mantar, `U` bütün sucuk; istasyonlar:
+`R` rende, `B` bıçak, `C` çöp kutusu. Her haritanın çözülebildiği ve
 en kısa çözümü bir çözücüyle denendi.
 
 #### 1. Mutfak: Mahalle Pizzacısı
@@ -184,12 +186,18 @@ en kısa çözümü bir çözücüyle denendi.
 
 - Tarifte olan bir malzemenin ikincisi hamura itilirse pizza bozulur (tarifte olmayan malzeme gibi).
 - Hamur çöp kutusuna, rendeye ya da bıçağa itilemez; bunlar hamur için duvar gibidir.
+- Hamur bir malzemenin üstüne itilemez; malzeme hamura ancak itilerek eklenir.
+- Tariflerde malzemelerin işlenmiş hâli bulunur. Rendelenmemiş peynir ya da dilimlenmemiş mantar
+  hamura girerse pizza bozulur.
 
 **Rende, bıçak ve çöp kutusu**
 
 - Aşçı rende, bıçak ve çöp kutusunun üzerinden yürüyemez; etraflarından dolaşır.
 - Rendeye ya da bıçağa uygun olmayan bir malzeme (ör. rendeye mantar, zaten rendelenmiş peynir) itilemez.
 - İşlenen malzeme istasyonun üstünde kalır. Hamura götürmek için oradan bir kez daha itmek gerekir.
+  Aşçı istasyonun üstüne çıkamadığı için bu itişte yerinde kalır.
+- Üstünde malzeme olan rendeye ya da bıçağa başka malzeme itilemez.
+- Çöp kutusu dolmaz; her malzeme atılabilir, istasyondaki malzeme de.
 
 **Yağlı zemin**
 

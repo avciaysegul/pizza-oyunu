@@ -1,6 +1,7 @@
 extends "res://testler/temel_test.gd"
 
 const Harita := preload("res://betikler/harita.gd")
+const Bolum := preload("res://betikler/bolum.gd")
 
 const ORNEK := """
 #####
@@ -32,6 +33,20 @@ func test_butun_malzeme_harfleri() -> void:
 		Vector2i(3, 0): "mantar",
 		Vector2i(4, 0): "sucuk",
 	}, "malzemeler")
+
+
+func test_islenmemis_malzemeler_ve_istasyonlar() -> void:
+	var b := Harita.oku("@PMURBCDF", [])
+	esit(b.malzemeler, {
+		Vector2i(1, 0): "blok_peynir",
+		Vector2i(2, 0): "butun_mantar",
+		Vector2i(3, 0): "butun_sucuk",
+	}, "işlenmemiş malzemeler")
+	esit(b.istasyon(Vector2i(4, 0)), Bolum.RENDE, "rende")
+	esit(b.istasyon(Vector2i(5, 0)), Bolum.BICAK, "bıçak")
+	esit(b.istasyon(Vector2i(6, 0)), Bolum.COP, "çöp kutusu")
+	esit(b.istasyon(Vector2i(1, 0)), "", "istasyon olmayan kare")
+	esit(Harita.denetle("@PMURBCDF"), "", "yeni harfler geçerli")
 
 
 func test_kisa_satirin_sagi_duvardir() -> void:
