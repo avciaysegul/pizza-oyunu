@@ -31,6 +31,17 @@ static func olustur() -> Theme:
 		t.set_color(ad, "Button", KONTUR)
 	t.set_color("font_disabled_color", "Button", Color("4a3f36"))
 
+	# Kaydıraçlar (ayarlar ekranı): koyu oluk, sarı dolu kısım.
+	var oluk := _kutu(DUVAR.darkened(0.3), DUVAR, 0)
+	oluk.content_margin_top = 3
+	oluk.content_margin_bottom = 3
+	t.set_stylebox("slider", "HSlider", oluk)
+	var dolu := _kutu(PEYNIR_SARISI, DUVAR, 0)
+	dolu.content_margin_top = 3
+	dolu.content_margin_bottom = 3
+	t.set_stylebox("grabber_area", "HSlider", dolu)
+	t.set_stylebox("grabber_area_highlight", "HSlider", dolu)
+
 	t.set_color("font_color", "Label", UN_BEYAZI)
 	t.set_stylebox("panel", "PanelContainer", _kutu(UN_BEYAZI, DUVAR, 10))
 	return t

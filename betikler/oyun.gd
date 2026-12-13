@@ -106,7 +106,8 @@ func _unhandled_input(olay: InputEvent) -> void:
 	var tekrar := tus_olayi.echo  # tuş basılı tutulunca gelen tekrarlar; yalnızca Z'de kullanılır
 
 	if tus == KEY_Z:
-		bolum.geri_al()  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
+		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
+			Ses.cal("geri")
 	elif tekrar:
 		return
 	elif tus == KEY_ESCAPE:
@@ -115,10 +116,10 @@ func _unhandled_input(olay: InputEvent) -> void:
 	elif bolum.bitti:
 		return  # bölüm sonu penceresindeki düğmeler fareyle ya da Enter'la seçilir
 	elif YONLER.has(tus):
-		if bolum.hamle_yap(YONLER[tus]) == Bolum.Sonuc.PISTI:
-			_bolum_sonunu_goster()
+		_hamle_yap(YONLER[tus])
 	elif tus == KEY_R:
-		bolum.yeniden_basla()
+		if bolum.yeniden_basla():
+			Ses.cal("geri")
 	else:
 		return
 	if _bolum_sonu.visible and not bolum.bitti:
@@ -126,6 +127,41 @@ func _unhandled_input(olay: InputEvent) -> void:
 		get_viewport().gui_release_focus()
 	get_viewport().set_input_as_handled()
 	queue_redraw()
+
+
+## Hamleyi kurallara iletir, sonucuna göre ses çalar; pizza piştiyse bölüm sonunu gösterir.
+func _hamle_yap(yon: Vector2i) -> void:
+	var kedi_onunde := bolum.kedi_mi(bolum.asci + yon)
+	var onceki := bolum.malzemeler.duplicate()
+	match bolum.hamle_yap(yon):
+		Bolum.Sonuc.GECERSIZ:
+			Ses.cal("miyav" if kedi_onunde else "carpma")
+		Bolum.Sonuc.YURUDU:
+			Ses.cal("adim")
+		Bolum.Sonuc.MALZEME_ITTI, Bolum.Sonuc.HAMUR_ITTI:
+			Ses.cal("itme")
+		Bolum.Sonuc.HAMURA_EKLEDI:
+			Ses.cal("hamur")
+		Bolum.Sonuc.PIZZA_BOZULDU:
+			Ses.cal("bozuldu")
+		Bolum.Sonuc.ISLENDI:
+			Ses.cal(_isleyen_istasyon(onceki))
+		Bolum.Sonuc.COPE_ATILDI:
+			Ses.cal("cop")
+		Bolum.Sonuc.KAYDI:
+			Ses.cal("kayma")
+		Bolum.Sonuc.PISTI:
+			Ses.cal("firin")
+			_bolum_sonunu_goster()
+
+
+## Az önce malzeme işleyen istasyon (rende ya da bıçak): üstündeki malzeme değişen istasyon.
+func _isleyen_istasyon(onceki: Dictionary) -> String:
+	for kare in bolum.malzemeler:
+		var tur := bolum.istasyon(kare)
+		if tur in [Bolum.RENDE, Bolum.BICAK] and onceki.get(kare) != bolum.malzemeler[kare]:
+			return tur
+	return Bolum.RENDE
 
 
 # --- Menüler ---
@@ -189,6 +225,7 @@ func _bolum_sonunu_goster() -> void:
 	icerik.add_child(tekrar)
 	icerik.add_child(Tema.dugme("Bölüm seçimi", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	_bolum_sonu.show()
+	Ses.cal("bitti")
 	(ilk if ilk else tekrar).grab_focus()
 
 

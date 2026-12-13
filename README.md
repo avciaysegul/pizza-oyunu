@@ -19,10 +19,10 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
 
 Şimdilik ana menü, bölüm seçme ekranı ve 1-15. bölümler (üç mutfak) 32×32 piksel çizimlerle oynanabiliyor.
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
-Çizimler, sesler, yıldızlar ve ayarlar ekranı henüz yok.
+Ses sistemi ve ayarlar ekranı hazır, ama ses dosyaları henüz eklenmedi.
 
 İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Pizza Oyunu\ilerleme.json`. Baştan başlamak için
-bu dosyayı silin.
+bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
 
 ## Kontroller
 
@@ -36,18 +36,21 @@ bu dosyayı silin.
 
 ## Klasörler
 
-- `sahneler/`: Godot sahneleri (`.tscn`): `menu` (ilk açılan), `bolum_secme`, `oyun`
+- `sahneler/`: Godot sahneleri (`.tscn`): `menu` (ilk açılan), `bolum_secme`, `ayarlar`, `oyun`
 - `betikler/`: oyun kodu (`.gd`). Oyun kuralları (ızgara, itme, tarif) çizimden ayrı tutulur ki test edilebilsin.
   - `bolum.gd`: bir bölümün kuralları (itme, hamur ve tarif, fırın, hamle sayısı, geri alma)
   - `harita.gd`: ASCII haritayı bölüme çevirir
   - `bolumler.gd`: bölümlerin haritaları, tarifleri, en kısa hamle sayıları ve yıldız kuralı. Yeni bölüm buraya eklenir.
   - `ilerleme.gd`: açılan bölümler ve en iyi hamleler; dosyaya kaydeder
   - `genel.gd`: bütün ekranların paylaştığı durum (ilerleme, seçili bölüm). `Genel` adıyla otomatik yüklenir.
+  - `ses.gd`: sesler, müzik ve ayarların uygulanması. `Ses` adıyla otomatik yüklenir.
+  - `ayarlar.gd`: müzik ve efekt sesi, tam ekran; dosyaya kaydeder
   - `tema.gd`: renk paleti ve menülerin görünümü
-  - `menu.gd`, `bolum_secme.gd`: menü ekranları
+  - `menu.gd`, `bolum_secme.gd`, `ayarlar_ekrani.gd`: menü ekranları
   - `yildizlar.gd`: bölüm seçme ekranında ve bölüm sonunda gösterilen üç yıldız
   - `oyun.gd`: oyun ekranı; tuşları okur, bölümü çizer, duraklatma ve bölüm sonu pencerelerini gösterir
 - `varliklar/cizimler/`: 32×32 piksel çizimler; dosya adları için oradaki `BENIOKU.md`
+- `varliklar/sesler/`: sesler; hangi dosya adının ne zaman çaldığı için oradaki `BENIOKU.md`
 - `testler/`: testler. `test_` ile başlayan dosyadaki `test_` ile başlayan her yöntem bir testtir.
 
 ## Testler

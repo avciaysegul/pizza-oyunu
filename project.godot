@@ -12,6 +12,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Genel="*res://betikler/genel.gd"
+Ses="*res://betikler/ses.gd"
 
 [display]
 

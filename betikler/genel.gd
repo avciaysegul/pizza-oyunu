@@ -7,6 +7,7 @@ const Ilerleme := preload("res://betikler/ilerleme.gd")
 const ANA_MENU := "res://sahneler/menu.tscn"
 const BOLUM_SECME := "res://sahneler/bolum_secme.tscn"
 const OYUN := "res://sahneler/oyun.tscn"
+const AYARLAR := "res://sahneler/ayarlar.tscn"
 
 var ilerleme := Ilerleme.new()
 var secili_bolum := 1

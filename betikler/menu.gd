@@ -1,5 +1,5 @@
 extends Control
-## Ana menü: oyunun adı, Oyna ve Çıkış. Fare ya da ok tuşları + Enter ile kullanılır.
+## Ana menü: oyunun adı, Oyna, Ayarlar ve Çıkış. Fare ya da ok tuşları + Enter ile kullanılır.
 
 const Tema := preload("res://betikler/tema.gd")
 
@@ -26,6 +26,7 @@ func _ready() -> void:
 
 	var oyna := Tema.dugme("Oyna", func(): Genel.ekrana_git(Genel.BOLUM_SECME))
 	kutu.add_child(oyna)
+	kutu.add_child(Tema.dugme("Ayarlar", func(): Genel.ekrana_git(Genel.AYARLAR)))
 	# Web sürümünde oyunu kapatmak tarayıcı sekmesinin işi.
 	if not OS.has_feature("web"):
 		kutu.add_child(Tema.dugme("Çıkış", func(): get_tree().quit()))
