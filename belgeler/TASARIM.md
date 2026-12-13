@@ -244,6 +244,93 @@ en kısa çözümü bir çözücüyle denendi.
 `→→↓←↓←↓↓→↑↑←↑→→→←↓↓↓→→→↑→→↑↑↑←↓→↓←↑↑←←↓↓↓→→↓←↑←↓`
 </details>
 
+#### 3. Mutfak: Kalabalık Akşam
+
+**Bölüm 11** · Tarif: sos, peynir · En kısa çözüm: 21 hamle
+
+```
+##########
+#@.......#
+#.s~~~~~D#
+#........#
+#..p.....#
+#........#
+########F#
+```
+
+<details><summary>Çözüm</summary>
+
+`↓→↓↓→→→→→↓→↑↑←↑↑→↓↓↓↓`
+</details>
+
+**Bölüm 12** · Tarif: sos, peynir · En kısa çözüm: 32 hamle · Yağlı zemin olmasaydı 20 hamlede çözülürdü: sos durmadan kayar.
+
+```
+#########
+#@....#.#
+#.s~~~~~#
+####.D.##
+#..p....#
+#.......#
+#####F###
+```
+
+<details><summary>Çözüm</summary>
+
+`→→↓→↓↓↓←←↑→→↓→↑↑←↑↑←←←↓→↑→→→↓↓↓↓`
+</details>
+
+**Bölüm 13** · Tarif: sos, peynir · En kısa çözüm: 22 hamle · Kediyi hesaba katmayan en kısa çözüm (20 hamle) yarıda kalır.
+
+```
+###########
+#@..#:#####
+#.s.#:#####
+#..D.::::KF
+#.p.#######
+#...#######
+###########
+```
+
+<details><summary>Çözüm</summary>
+
+`→↓←↓→→→←↓↓←↑←↑→→→→→→→→`
+</details>
+
+**Bölüm 14** · Tarif: sos, peynir · En kısa çözüm: 20 hamle · Kedi olmadan çözülemez: kayan sosu kedi durdurur.
+
+```
+##########
+#@.....K##
+#.s~~~~:~#
+###.p.D:##
+#####.####
+#####.####
+#####F####
+```
+
+<details><summary>Çözüm</summary>
+
+`↓↑↓→→↓→→↑↑→↓→↓←↑←↓↓↓`
+</details>
+
+**Bölüm 15** · Tarif: sos, peynir · En kısa çözüm: 26 hamle · Sucuk çöpe atılmadan çözülemez; kedi olmadan da çözülemez.
+
+```
+##########
+#@.....K##
+#.s~~~~:~#
+###...D:##
+#.P.R#.###
+#...UC.###
+######F###
+```
+
+<details><summary>Çözüm</summary>
+
+`↓→→↓↓↓←←↑→→↓→↑←↑↑→→↑↑→↓↓↓↓`
+</details>
+
 ### İlerleme
 
 - Bölümler sırayla açılır: bir bölüm bitince sonraki açılır.

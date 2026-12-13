@@ -17,7 +17,7 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
    ```
 3. Godot'yu açın, **İçe Aktar** ile klasördeki `project.godot`'u seçin ve F5 ile çalıştırın.
 
-Şimdilik ana menü, bölüm seçme ekranı ve 1-10. bölümler (iki mutfak) renkli şekillerle oynanabiliyor.
+Şimdilik ana menü, bölüm seçme ekranı ve 1-15. bölümler (üç mutfak) renkli şekillerle oynanabiliyor.
 Bölümler sırayla açılır; ilerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
 Çizimler, sesler, yıldızlar ve ayarlar ekranı henüz yok.
 
