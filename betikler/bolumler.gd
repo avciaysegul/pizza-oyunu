@@ -23,7 +23,7 @@ const ETIKETLER := {"R": "rende", "B": "bıçak", "C": "çöp", "~": "yağlı ze
 const LISTE := [
 	{
 		"mutfak": 1,
-		"ad": "İlk Pizza",
+		"ad": "Marinara",
 		"tarif": ["sos"],
 		"en_kisa": 6,
 		"harita": [
@@ -37,7 +37,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 1,
-		"ad": "Peynirli Klasik",
+		"ad": "Margarita",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 15,
 		"harita": [
@@ -51,7 +51,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 1,
-		"ad": "Duvarın Ardında",
+		"ad": "Napoli",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 22,
 		"harita": [
@@ -66,7 +66,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 1,
-		"ad": "Mantarlı Koridor",
+		"ad": "Funghi",
 		"tarif": ["sos", "mantar"],
 		"en_kisa": 23,
 		"harita": [
@@ -81,7 +81,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 1,
-		"ad": "Sucuklu Üçlü",
+		"ad": "Sucuklu",
 		"tarif": ["sos", "peynir", "sucuk"],
 		"en_kisa": 36,
 		"harita": [
@@ -96,7 +96,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
-		"ad": "Taze Rende",
+		"ad": "Romana",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 18,
 		"harita": [
@@ -111,7 +111,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
-		"ad": "İnce Dilim Mantar",
+		"ad": "Boscaiola",
 		"tarif": ["sos", "mantar"],
 		"en_kisa": 29,
 		"harita": [
@@ -126,7 +126,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
-		"ad": "Fazla Sucuk",
+		"ad": "Siciliana",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 26,
 		"harita": [
@@ -141,7 +141,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
-		"ad": "Yanlış Malzeme",
+		"ad": "Diavola",
 		"tarif": ["sos", "sucuk"],
 		"en_kisa": 30,
 		"harita": [
@@ -156,7 +156,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
-		"ad": "Ustanın Üçlüsü",
+		"ad": "Capricciosa",
 		"tarif": ["sos", "peynir", "mantar"],
 		"en_kisa": 48,
 		"harita": [
@@ -171,7 +171,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
-		"ad": "Kaygan Zemin",
+		"ad": "New York",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 21,
 		"harita": [
@@ -186,7 +186,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
-		"ad": "Durmayan Sos",
+		"ad": "Chicago",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 32,
 		"harita": [
@@ -201,7 +201,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
-		"ad": "Kedili Mutfak",
+		"ad": "Detroit",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 22,
 		"harita": [
@@ -216,7 +216,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
-		"ad": "Kedi Usulü",
+		"ad": "Bufala",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 20,
 		"harita": [
@@ -231,7 +231,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
-		"ad": "Her Şeyden Biraz",
+		"ad": "Calzone",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 26,
 		"harita": [
@@ -246,7 +246,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 4,
-		"ad": "Bir Ketçap Bir Mayonez",
+		"ad": "Amerikan",
 		"tarif": ["sos", "mayonez"],
 		"en_kisa": 13,
 		"harita": [
@@ -260,7 +260,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 4,
-		"ad": "Kayan Soslar",
+		"ad": "Ranch",
 		"tarif": ["sos", "mayonez"],
 		"en_kisa": 20,
 		"harita": [
@@ -274,7 +274,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 4,
-		"ad": "Gece Yarısı Pizzası",
+		"ad": "Karışık",
 		"tarif": ["sos", "mayonez", "peynir"],
 		"en_kisa": 31,
 		"harita": [

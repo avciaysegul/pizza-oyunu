@@ -47,8 +47,8 @@ Oyuncu menüden oyuna giriyor ve bölüm seçiyor. Bölümde tarif kartına bak�
 
 Son bölümde bütün mekanikler bir arada kullanılıyor. O da çözülünce oyun bitiyor.
 
-Her bölümün menü kartında görünen bir pizza adı var (ör. "Kedi Usulü"). Ad, bölümün neyle
-ilgili olduğunu anlatır; haritalarda bölüm numarasının yanında yazıyor.
+Her bölümün menü kartında görünen, gerçek pizzacı menülerinden alınmış bir pizza adı var (ör.
+"Margarita", "Diavola"); ad bölümün tarifine uyar. Adlar `betikler/bolumler.gd`'de.
 
 ### Bölümlerin Fikirleri
 
@@ -340,7 +340,7 @@ en kısa çözümü bir çözücüyle denendi.
 Ketçap (`s`) ve mayonez (`y`) aynı tarifte. İki sos birlikteyken pizzanın üstünde şişeden sıkılmış
 kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaşıkla sürülmüş gibi durur.
 
-**Bölüm 16 (Bir Ketçap Bir Mayonez)** · Tarif: sos, mayonez · En kısa çözüm: 13 hamle · İki şişe yan yana; biri ötekinin yolunu kesiyor.
+**Bölüm 16 (Amerikan)** · Tarif: sos, mayonez · En kısa çözüm: 13 hamle · İki şişe yan yana; biri ötekinin yolunu kesiyor.
 
 ```
 ########
@@ -356,7 +356,7 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `→→↓↓→→↑←↑←↓↓↓`
 </details>
 
-**Bölüm 17 (Kayan Soslar)** · Tarif: sos, mayonez · En kısa çözüm: 20 hamle · Yağlı zemin olmasaydı 28 hamlede çözülürdü: ketçap hamura kadar kayar.
+**Bölüm 17 (Ranch)** · Tarif: sos, mayonez · En kısa çözüm: 20 hamle · Yağlı zemin olmasaydı 28 hamlede çözülürdü: ketçap hamura kadar kayar.
 
 ```
 ##########
@@ -372,7 +372,7 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `↓→←↓↓→↑←↑→↑→→→→→→↓↓↓`
 </details>
 
-**Bölüm 18 (Gece Yarısı Pizzası)** · Tarif: sos, mayonez, peynir · En kısa çözüm: 31 hamle · Kedisiz 37, yağlı zemin olmadan 35 hamlede çözülürdü.
+**Bölüm 18 (Karışık)** · Tarif: sos, mayonez, peynir · En kısa çözüm: 31 hamle · Kedisiz 37, yağlı zemin olmadan 35 hamlede çözülürdü.
 
 ```
 ##########
