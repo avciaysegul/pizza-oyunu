@@ -46,10 +46,9 @@ Efektler Kenney'nin paketlerinden (www.kenney.nl):
 | `geri.ogg` | Interface Sounds | `back_002.ogg` |
 | `tik.ogg` | Interface Sounds | `click_001.ogg` |
 
-Müzik OpenGameArt'tan:
+Müzik ve kedi sesi OpenGameArt'tan:
 
 | Dosya | Eser | Yapan | Asıl adı |
 | --- | --- | --- | --- |
 | `muzik.ogg` | [Cozy Puzzle In-Game 1](https://opengameart.org/content/cozy-puzzle-in-game-1) | MintoDog | `cozy_puzzle_in-game_1_bpm118.ogg` |
-
-Henüz olmayan: `miyav` (kedi sesi). Aday: [Meow](https://opengameart.org/content/meow), IgnasD, CC0.
+| `miyav.ogg` | [Meow](https://opengameart.org/content/meow) | IgnasD | `Meow.ogg` |
