@@ -127,12 +127,14 @@ func _yuvarlak(merkez: Vector2, yaricap: float, renk: Color) -> void:
 
 
 func _malzeme_ciz(merkez: Vector2, ad: String, yaricap: float) -> void:
+	# Beyaz tabak: kırmızı karedeki sos zeminle karışmasın diye.
+	_yuvarlak(merkez, yaricap + 3.0, UN_BEYAZI)
 	var renk: Color = MALZEME_RENKLERI.get(ad, Color.MAGENTA)
-	_yuvarlak(merkez, yaricap, renk)
-	# Baş harf: renkleri ayırt etmek zor olursa diye.
+	draw_circle(merkez, yaricap, renk)
+	# İki harf (So, Pe, Ma, Su): renkleri ayırt etmek zor olursa diye; sos ile sucuk aynı harfle başlıyor.
 	var harf_rengi := KONTUR if renk.get_luminance() > 0.5 else UN_BEYAZI
-	draw_string(_yazi, merkez + Vector2(-yaricap, YAZI_BOYU * 0.35), ad.left(1).to_upper(),
-			HORIZONTAL_ALIGNMENT_CENTER, yaricap * 2, YAZI_BOYU, harf_rengi)
+	draw_string(_yazi, merkez + Vector2(-yaricap, 3), ad.left(2).capitalize(),
+			HORIZONTAL_ALIGNMENT_CENTER, yaricap * 2, 8, harf_rengi)
 
 
 func _hamuru_ciz() -> void:
