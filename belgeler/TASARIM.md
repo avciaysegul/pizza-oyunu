@@ -157,6 +157,93 @@ en kısa çözümü bir çözücüyle denendi.
 `→↓←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←↓↓→→←←↑↑→→→↓↓`
 </details>
 
+#### 2. Mutfak: Usta Mutfağı
+
+**Bölüm 6** · Tarif: sos, peynir · En kısa çözüm: 18 hamle
+
+```
+#########
+#.......#
+#@P.RD..#
+#.......#
+#..s....#
+#.......#
+#####F###
+```
+
+<details><summary>Çözüm</summary>
+
+`→→→↑→→↓↓←←←↓→→↑→↓↓`
+</details>
+
+**Bölüm 7** · Tarif: sos, mantar · En kısa çözüm: 29 hamle
+
+```
+#########
+#@..#...#
+#...BD..#
+#...#...#
+#.M.#.s.#
+#.......#
+#####F###
+```
+
+<details><summary>Çözüm</summary>
+
+`↓↓↓↓→↑↑←↑→→→↓↓↓→→→↑↑→↑←↑←↓↓↓↓`
+</details>
+
+**Bölüm 8** · Tarif: sos, peynir · En kısa çözüm: 26 hamle · Sucuk çöpe atılmadan çözülemez.
+
+```
+#########
+#@.u.C###
+####.####
+#.......#
+#.s.P.R.#
+#...D...#
+####F####
+```
+
+<details><summary>Çözüm</summary>
+
+`→→→↓↓←←↓←↓→→↑→→↑→↓→↓↓←←↑←↓`
+</details>
+
+**Bölüm 9** · Tarif: sos, sucuk · En kısa çözüm: 30 hamle · Mantar çöpe atılmadan çözülemez; sucuk çöpe atılırsa da çözülemez.
+
+```
+########
+#@.....#
+#..MB.##
+#..C#s##
+#.U.#D##
+#....F##
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`→→→→↓↓↑↑←←↓←↓←↓↓→↑↑←↑→→→↑→→↓↓↓`
+</details>
+
+**Bölüm 10** · Tarif: sos, peynir, mantar · En kısa çözüm: 48 hamle · Sucuk çöpe atılmadan çözülemez.
+
+```
+#########
+#@..#...#
+#..uB.P.#
+#..C#.R.#
+#.M.#D..#
+#.....s.#
+#####F###
+```
+
+<details><summary>Çözüm</summary>
+
+`→→↓←↓←↓↓→↑↑←↑→→→←↓↓↓→→→↑→→↑↑↑←↓→↓←↑↑←←↓↓↓→→↓←↑←↓`
+</details>
+
 ### İlerleme
 
 - Bölümler sırayla açılır: bir bölüm bitince sonraki açılır.

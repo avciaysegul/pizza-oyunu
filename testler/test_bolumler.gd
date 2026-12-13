@@ -12,6 +12,11 @@ const COZUMLER := [
 	"→↓←↓→→→→↑↑→↓↓→↓←←←↑←↓↓",
 	"→↓←↓→→→→↓↓←↑↓←←↑↑→→→→→→",
 	"→↓←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←↓↓→→←←↑↑→→→↓↓",
+	"→→→↑→→↓↓←←←↓→→↑→↓↓",
+	"↓↓↓↓→↑↑←↑→→→↓↓↓→→→↑↑→↑←↑←↓↓↓↓",
+	"→→→↓↓←←↓←↓→→↑→→↑→↓→↓↓←←↑←↓",
+	"→→→→↓↓↑↑←←↓←↓←↓↓→↑↑←↑→→→↑→→↓↓↓",
+	"→→↓←↓←↓↓→↑↑←↑→→→←↓↓↓→→→↑→→↑↑↑←↓→↓←↑↑←←↓↓↓→→↓←↑←↓",
 ]
 
 const OKLAR := {
@@ -34,7 +39,13 @@ func test_haritalar_gecerli() -> void:
 func test_tarifteki_malzemeler_haritada_var() -> void:
 	for no in range(1, Bolumler.sayi() + 1):
 		var b := Bolumler.yukle(no)
-		var haritadakiler: Array = b.malzemeler.values()
+		# İşlenmemiş malzemeler, rendeden ya da bıçaktan çıkacak hâlleriyle sayılır.
+		var haritadakiler: Array = []
+		for ad in b.malzemeler.values():
+			haritadakiler.append(ad)
+			for islem in Bolum.ISLEMLER.values():
+				if islem.has(ad):
+					haritadakiler.append(islem[ad])
 		for ad in b.tarif:
 			dogru(ad in haritadakiler, "%d. bölüm: %s" % [no, ad])
 
