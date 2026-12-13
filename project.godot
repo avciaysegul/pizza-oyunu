@@ -5,9 +5,13 @@ config_version=5
 [application]
 
 config/name="Pizza Oyunu"
-run/main_scene="res://sahneler/ana.tscn"
+run/main_scene="res://sahneler/menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Genel="*res://betikler/genel.gd"
 
 [display]
 

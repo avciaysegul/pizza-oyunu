@@ -17,8 +17,12 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
    ```
 3. Godot'yu açın, **İçe Aktar** ile klasördeki `project.godot`'u seçin ve F5 ile çalıştırın.
 
-Şimdilik 1-5. bölümler renkli şekillerle oynanabiliyor: malzemeleri hamura itip hamuru fırına götürün,
-bölüm bitince Enter ile sonrakine geçin. Çizimler, menüler, sesler ve yıldızlar henüz yok.
+Şimdilik ana menü, bölüm seçme ekranı ve 1-10. bölümler (iki mutfak) renkli şekillerle oynanabiliyor.
+Bölümler sırayla açılır; ilerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
+Çizimler, sesler, yıldızlar ve ayarlar ekranı henüz yok.
+
+İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Pizza Oyunu\ilerleme.json`. Baştan başlamak için
+bu dosyayı silin.
 
 ## Kontroller
 
@@ -27,16 +31,21 @@ bölüm bitince Enter ile sonrakine geçin. Çizimler, menüler, sesler ve yıld
 | Ok tuşları / WASD | Yürüme ve itme |
 | Z | Geri al |
 | R | Bölümü baştan başlat |
-| Esc | Duraklat |
+| Esc | Duraklat / geri dön |
+| Enter, fare | Menülerde seçim |
 
 ## Klasörler
 
-- `sahneler/`: Godot sahneleri (`.tscn`)
+- `sahneler/`: Godot sahneleri (`.tscn`): `menu` (ilk açılan), `bolum_secme`, `oyun`
 - `betikler/`: oyun kodu (`.gd`). Oyun kuralları (ızgara, itme, tarif) çizimden ayrı tutulur ki test edilebilsin.
   - `bolum.gd`: bir bölümün kuralları (itme, hamur ve tarif, fırın, hamle sayısı, geri alma)
   - `harita.gd`: ASCII haritayı bölüme çevirir
   - `bolumler.gd`: bölümlerin haritaları, tarifleri ve en kısa hamle sayıları. Yeni bölüm buraya eklenir.
-  - `ana.gd`: oyun ekranı; tuşları okur ve bölümü çizer
+  - `ilerleme.gd`: açılan bölümler ve en iyi hamleler; dosyaya kaydeder
+  - `genel.gd`: bütün ekranların paylaştığı durum (ilerleme, seçili bölüm). `Genel` adıyla otomatik yüklenir.
+  - `tema.gd`: renk paleti ve menülerin görünümü
+  - `menu.gd`, `bolum_secme.gd`: menü ekranları
+  - `oyun.gd`: oyun ekranı; tuşları okur, bölümü çizer, duraklatma ve bölüm sonu pencerelerini gösterir
 - `testler/`: testler. `test_` ile başlayan dosyadaki `test_` ile başlayan her yöntem bir testtir.
 
 ## Testler

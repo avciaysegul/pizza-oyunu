@@ -1,0 +1,78 @@
+extends RefCounted
+## Oyuncunun ilerlemesi: hangi bölümler bitti ve her bölümdeki en iyi (en az) hamle sayısı.
+## Bölümler sırayla açılır: 1. bölüm hep açık, sonrakiler bir öncekini bitirince açılır.
+## Dosyaya JSON olarak kaydedilir; oyunu kapatıp açınca kalınan yerden devam edilir.
+
+const DOSYA := "user://ilerleme.json"
+const SURUM := 1
+
+var _en_iyi := {}  # bölüm no (int) -> en az hamle (int)
+
+
+func bitti_mi(no: int) -> bool:
+	return _en_iyi.has(no)
+
+
+func acik_mi(no: int) -> bool:
+	return no == 1 or bitti_mi(no - 1)
+
+
+## Bölümdeki en az hamle; bölüm hiç bitmediyse -1.
+func en_iyi(no: int) -> int:
+	return _en_iyi.get(no, -1)
+
+
+## Bölüm bitince çağrılır. Hamle sayısı öncekinden azsa (ya da ilk kezse) kaydeder ve true döner.
+func bolum_bitti(no: int, hamle: int) -> bool:
+	if bitti_mi(no) and en_iyi(no) <= hamle:
+		return false
+	_en_iyi[no] = hamle
+	return true
+
+
+## 1..bolum_sayisi arasında açık olan en büyük bölüm numarası.
+func son_acik(bolum_sayisi: int) -> int:
+	var no := 1
+	while no < bolum_sayisi and acik_mi(no + 1):
+		no += 1
+	return no
+
+
+func sozluk() -> Dictionary:
+	var en_iyi_metin := {}
+	for no in _en_iyi:
+		en_iyi_metin[str(no)] = _en_iyi[no]
+	return {"surum": SURUM, "en_iyi": en_iyi_metin}
+
+
+## sozluk()'ün tersi. Bozuk ya da eksik değerler atlanır.
+func sozlukten(veri: Variant) -> void:
+	_en_iyi.clear()
+	if not veri is Dictionary or not veri.get("en_iyi") is Dictionary:
+		return
+	var en_iyi_metin: Dictionary = veri["en_iyi"]
+	for anahtar in en_iyi_metin:
+		var deger: Variant = en_iyi_metin[anahtar]
+		if String(anahtar).is_valid_int() and (deger is float or deger is int) and deger > 0:
+			_en_iyi[String(anahtar).to_int()] = int(deger)
+
+
+func kaydet(yol := DOSYA) -> bool:
+	var dosya := FileAccess.open(yol, FileAccess.WRITE)
+	if dosya == null:
+		push_warning("İlerleme kaydedilemedi: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	dosya.store_string(JSON.stringify(sozluk(), "\t"))
+	return true
+
+
+## Dosyadan okur. Dosya yoksa ya da bozuksa ilerleme boş kalır (oyun baştan başlar).
+func yukle(yol := DOSYA) -> void:
+	_en_iyi.clear()
+	if not FileAccess.file_exists(yol):
+		return
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(yol)) != OK:
+		push_warning("İlerleme dosyası bozuk, baştan başlanıyor: %s" % json.get_error_message())
+		return
+	sozlukten(json.data)

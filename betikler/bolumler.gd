@@ -7,6 +7,9 @@ extends RefCounted
 const Harita := preload("res://betikler/harita.gd")
 const Bolum := preload("res://betikler/bolum.gd")
 
+## Mutfakların adları, sırayla (belgeler/TASARIM.md > Oynanış).
+const MUTFAKLAR := ["Mahalle Pizzacısı", "Usta Mutfağı", "Kalabalık Akşam"]
+
 ## Her bölüm: mutfak numarası, tarif, en kısa çözümün hamle sayısı (yıldızlar için) ve harita.
 const LISTE := [
 	{

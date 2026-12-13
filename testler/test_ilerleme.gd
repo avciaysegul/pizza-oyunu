@@ -1,0 +1,87 @@
+extends "res://testler/temel_test.gd"
+
+const Ilerleme := preload("res://betikler/ilerleme.gd")
+
+const TEST_DOSYASI := "user://test_ilerleme.json"
+
+
+func test_basta_yalnizca_ilk_bolum_acik() -> void:
+	var i := Ilerleme.new()
+	dogru(i.acik_mi(1), "1. bölüm")
+	yanlis(i.acik_mi(2), "2. bölüm")
+	yanlis(i.bitti_mi(1), "bitmedi")
+	esit(i.en_iyi(1), -1, "en iyi yok")
+	esit(i.son_acik(10), 1, "son açık")
+
+
+func test_bolum_bitince_sonraki_acilir() -> void:
+	var i := Ilerleme.new()
+	dogru(i.bolum_bitti(1, 8), "ilk kez bitti")
+	dogru(i.acik_mi(2), "2. bölüm açıldı")
+	yanlis(i.acik_mi(3), "3. bölüm kapalı")
+	esit(i.en_iyi(1), 8, "en iyi")
+	esit(i.son_acik(10), 2, "son açık")
+
+
+func test_son_acik_bolum_sayisini_gecmez() -> void:
+	var i := Ilerleme.new()
+	for no in range(1, 4):
+		i.bolum_bitti(no, 10)
+	esit(i.son_acik(3), 3, "son bölüm bitse de bölüm sayısı")
+
+
+func test_yalnizca_daha_iyi_hamle_kaydedilir() -> void:
+	var i := Ilerleme.new()
+	i.bolum_bitti(1, 10)
+	yanlis(i.bolum_bitti(1, 12), "daha kötü")
+	yanlis(i.bolum_bitti(1, 10), "eşit")
+	esit(i.en_iyi(1), 10, "değişmedi")
+	dogru(i.bolum_bitti(1, 7), "daha iyi")
+	esit(i.en_iyi(1), 7, "yeni rekor")
+
+
+func test_sozluge_ve_geri() -> void:
+	var i := Ilerleme.new()
+	i.bolum_bitti(1, 6)
+	i.bolum_bitti(2, 17)
+	var j := Ilerleme.new()
+	j.sozlukten(JSON.parse_string(JSON.stringify(i.sozluk())))
+	esit(j.en_iyi(1), 6, "1. bölüm")
+	esit(j.en_iyi(2), 17, "2. bölüm")
+	dogru(j.acik_mi(3), "3. bölüm açık")
+
+
+func test_bozuk_veri_atlanir() -> void:
+	var i := Ilerleme.new()
+	i.sozlukten({"en_iyi": {"1": 6, "iki": 5, "3": "çok", "4": -2, "5": 9.0}})
+	esit(i.en_iyi(1), 6, "geçerli")
+	esit(i.en_iyi(3), -1, "sayı olmayan hamle")
+	esit(i.en_iyi(4), -1, "eksi hamle")
+	esit(i.en_iyi(5), 9, "JSON'dan gelen ondalıklı sayı")
+	i.sozlukten("bozuk")
+	esit(i.en_iyi(1), -1, "sözlük değilse boşalır")
+	i.sozlukten(null)
+	yanlis(i.bitti_mi(1), "null")
+
+
+func test_dosyaya_kaydet_ve_yukle() -> void:
+	var i := Ilerleme.new()
+	i.bolum_bitti(1, 6)
+	dogru(i.kaydet(TEST_DOSYASI), "kaydedildi")
+	var j := Ilerleme.new()
+	j.yukle(TEST_DOSYASI)
+	esit(j.en_iyi(1), 6, "yüklendi")
+	DirAccess.remove_absolute(TEST_DOSYASI)
+
+
+func test_dosya_yoksa_ya_da_bozuksa_bos_baslar() -> void:
+	var i := Ilerleme.new()
+	i.bolum_bitti(1, 6)
+	i.yukle("user://olmayan_dosya.json")
+	yanlis(i.bitti_mi(1), "dosya yok")
+	var dosya := FileAccess.open(TEST_DOSYASI, FileAccess.WRITE)
+	dosya.store_string("{bu json değil")
+	dosya.close()
+	i.yukle(TEST_DOSYASI)
+	yanlis(i.bitti_mi(1), "bozuk dosya")
+	DirAccess.remove_absolute(TEST_DOSYASI)

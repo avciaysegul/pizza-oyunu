@@ -1,10 +1,11 @@
 extends Node2D
-## Oyun ekranı: bölümü yükler, çizer ve tuşları kurallara (betikler/bolum.gd) iletir.
-## Kurallar burada değil bolum.gd'de; bu dosya yalnızca girdi ve çizim.
-## Çizimler hazır olunca buradaki renkli şekiller sprite'larla değişecek.
+## Oyun ekranı: Genel.secili_bolum'u yükler, çizer ve tuşları kurallara (betikler/bolum.gd) iletir.
+## Kurallar burada değil bolum.gd'de; bu dosya yalnızca girdi, çizim ve menüler
+## (Esc ile duraklatma, bölüm sonu). Çizimler hazır olunca renkli şekiller sprite'larla değişecek.
 
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Bolum := preload("res://betikler/bolum.gd")
+const Tema := preload("res://betikler/tema.gd")
 
 const KARE := 32
 const EKRAN := Vector2(480, 270)
@@ -17,14 +18,14 @@ const YONLER := {
 	KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
 
-# Renkler: belgeler/TASARIM.md > Renk Paleti
-const ARKA_PLAN := Color("2b1d16")
-const DUVAR := Color("4a3428")
-const KIRMIZI := Color("c8102e")
-const UN_BEYAZI := Color("f5f0e6")
-const PEYNIR_SARISI := Color("ffd23f")
-const FESLEGEN_YESILI := Color("2e8b3a")
-const KONTUR := Color("2b1d16")
+# Renkler: paletteki renkler tema.gd'de, burada yalnızca oyun alanına özgü olanlar.
+const ARKA_PLAN := Tema.ARKA_PLAN
+const DUVAR := Tema.DUVAR
+const KIRMIZI := Tema.KIRMIZI
+const UN_BEYAZI := Tema.UN_BEYAZI
+const PEYNIR_SARISI := Tema.PEYNIR_SARISI
+const FESLEGEN_YESILI := Tema.FESLEGEN_YESILI
+const KONTUR := Tema.KONTUR
 const HAMUR := Color("e8c98f")
 const BOZUK_HAMUR := Color("8f8a5c")
 const FIRIN := Color("3a3a3a")
@@ -51,22 +52,45 @@ var bolum_no := 1
 var bolum: Bolum
 var _ofset := Vector2.ZERO
 var _yazi: Font
+var _duraklatma: ColorRect  # Esc menüsü
+var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 
 
 func _ready() -> void:
 	_yazi = ThemeDB.fallback_font
-	_bolumu_yukle(1)
+	# Menüler oyun alanının üstünde, ayrı bir katmanda.
+	var katman := CanvasLayer.new()
+	add_child(katman)
+	var kok := Control.new()
+	kok.theme = Tema.olustur()
+	kok.set_anchors_preset(Control.PRESET_FULL_RECT)
+	kok.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	katman.add_child(kok)
+	_duraklatma = _duraklatma_olustur()
+	kok.add_child(_duraklatma)
+	_bolum_sonu = Tema.pencere()
+	kok.add_child(_bolum_sonu)
+	_bolumu_yukle(Genel.secili_bolum)
 
 
 func _bolumu_yukle(no: int) -> void:
 	bolum_no = no
+	Genel.secili_bolum = no
 	bolum = Bolumler.yukle(no)
 	var boyut := Vector2(bolum.izgara.genislik, bolum.izgara.yukseklik) * KARE
 	_ofset = ((EKRAN - boyut) / 2).floor()
+	_duraklatma.hide()
+	_bolum_sonu.hide()
+	get_viewport().gui_release_focus()
 	queue_redraw()
 
 
 func _unhandled_input(olay: InputEvent) -> void:
+	if _duraklatma.visible:
+		if olay.is_action_pressed("ui_cancel"):
+			_devam()
+			get_viewport().set_input_as_handled()
+		return
 	var tus_olayi := olay as InputEventKey
 	if tus_olayi == null or not tus_olayi.pressed:
 		return
@@ -74,21 +98,83 @@ func _unhandled_input(olay: InputEvent) -> void:
 	var tekrar := tus_olayi.echo  # tuş basılı tutulunca gelen tekrarlar; yalnızca Z'de kullanılır
 
 	if tus == KEY_Z:
-		bolum.geri_al()
+		bolum.geri_al()  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
 	elif tekrar:
 		return
+	elif tus == KEY_ESCAPE:
+		if not bolum.bitti:
+			_duraklat()
 	elif bolum.bitti:
-		if tus in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-			_bolumu_yukle(bolum_no % Bolumler.sayi() + 1)
-		return
+		return  # bölüm sonu penceresindeki düğmeler fareyle ya da Enter'la seçilir
 	elif YONLER.has(tus):
-		bolum.hamle_yap(YONLER[tus])
+		if bolum.hamle_yap(YONLER[tus]) == Bolum.Sonuc.PISTI:
+			_bolum_sonunu_goster()
 	elif tus == KEY_R:
 		bolum.yeniden_basla()
 	else:
 		return
+	if _bolum_sonu.visible and not bolum.bitti:
+		_bolum_sonu.hide()
+		get_viewport().gui_release_focus()
 	get_viewport().set_input_as_handled()
 	queue_redraw()
+
+
+# --- Menüler ---
+
+func _duraklatma_olustur() -> ColorRect:
+	var perde := Tema.pencere()
+	var icerik: VBoxContainer = perde.get_meta("icerik")
+	icerik.add_child(Tema.yazi("Duraklatıldı", KIRMIZI))
+	icerik.add_child(Tema.dugme("Devam", _devam))
+	icerik.add_child(Tema.dugme("Baştan başla", _bastan_basla))
+	icerik.add_child(Tema.dugme("Bölüm seçimi", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	icerik.add_child(Tema.dugme("Ana menü", func(): Genel.ekrana_git(Genel.ANA_MENU)))
+	perde.hide()
+	return perde
+
+
+func _duraklat() -> void:
+	_duraklatma.show()
+	var icerik: VBoxContainer = _duraklatma.get_meta("icerik")
+	(icerik.get_child(1) as Button).grab_focus()
+
+
+func _bastan_basla() -> void:
+	bolum.yeniden_basla()
+	_devam()
+
+
+func _devam() -> void:
+	_duraklatma.hide()
+	get_viewport().gui_release_focus()
+	queue_redraw()
+
+
+func _bolum_sonunu_goster() -> void:
+	var onceki := Genel.ilerleme.en_iyi(bolum_no)
+	var rekor := Genel.bolum_bitti(bolum_no, bolum.hamle)
+	var en_kisa: int = Bolumler.LISTE[bolum_no - 1]["en_kisa"]
+	var son_bolum := bolum_no == Bolumler.sayi()
+
+	var icerik: VBoxContainer = _bolum_sonu.get_meta("icerik")
+	for eski in icerik.get_children():
+		eski.queue_free()
+	icerik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI))
+	icerik.add_child(Tema.yazi("%d hamle (en kısa: %d)" % [bolum.hamle, en_kisa], KONTUR))
+	if rekor and onceki != -1:
+		icerik.add_child(Tema.yazi("Yeni rekor! (önceki: %d)" % onceki, FESLEGEN_YESILI))
+	if son_bolum:
+		icerik.add_child(Tema.yazi("Bütün bölümler bitti!", FESLEGEN_YESILI))
+	var ilk: Button
+	if not son_bolum:
+		ilk = Tema.dugme("Sonraki bölüm", func(): _bolumu_yukle(bolum_no + 1))
+		icerik.add_child(ilk)
+	var tekrar := Tema.dugme("Tekrar oyna", func(): _bolumu_yukle(bolum_no))
+	icerik.add_child(tekrar)
+	icerik.add_child(Tema.dugme("Bölüm seçimi", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	_bolum_sonu.show()
+	(ilk if ilk else tekrar).grab_focus()
 
 
 # --- Çizim ---
@@ -104,9 +190,7 @@ func _draw() -> void:
 	_asciyi_ciz()
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
-	_yazi_ciz(Vector2(6, EKRAN.y - 6), "Z geri al   R baştan", UN_BEYAZI.darkened(0.3))
-	if bolum.bitti:
-		_bolum_sonunu_ciz()
+	_yazi_ciz(Vector2(6, EKRAN.y - 6), "Z geri al   R baştan   Esc menü", UN_BEYAZI.darkened(0.3))
 
 
 func _kare(kare: Vector2i) -> Rect2:
@@ -242,19 +326,3 @@ func _sag_ustu_ciz() -> void:
 	_yazi_ciz(Vector2(sag - 100, 30), "Hamle: %d" % bolum.hamle, PEYNIR_SARISI,
 			HORIZONTAL_ALIGNMENT_RIGHT, 100)
 
-
-func _bolum_sonunu_ciz() -> void:
-	draw_rect(Rect2(Vector2.ZERO, EKRAN), Color(0, 0, 0, 0.55))
-	var kutu := Rect2(EKRAN / 2 - Vector2(110, 42), Vector2(220, 84))
-	draw_rect(kutu, UN_BEYAZI)
-	draw_rect(kutu, DUVAR, false, 2.0)
-	var x := kutu.position.x
-	var w := kutu.size.x
-	var y := kutu.position.y
-	var en_kisa: int = Bolumler.LISTE[bolum_no - 1]["en_kisa"]
-	var son_bolum := bolum_no == Bolumler.sayi()
-	_yazi_ciz(Vector2(x, y + 22), "Pizza pişti!", KIRMIZI, HORIZONTAL_ALIGNMENT_CENTER, w)
-	_yazi_ciz(Vector2(x, y + 42), "%d hamle (en kısa: %d)" % [bolum.hamle, en_kisa], KONTUR,
-			HORIZONTAL_ALIGNMENT_CENTER, w)
-	var devam := "Bütün bölümler bitti! Enter: 1. bölüm" if son_bolum else "Enter: sonraki bölüm"
-	_yazi_ciz(Vector2(x, y + 66), devam, FESLEGEN_YESILI, HORIZONTAL_ALIGNMENT_CENTER, w)
