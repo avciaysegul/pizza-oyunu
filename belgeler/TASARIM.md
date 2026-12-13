@@ -43,8 +43,12 @@ Oyuncu menüden oyuna giriyor ve bölüm seçiyor. Bölümde tarif kartına bak�
 | 1. Mahalle Pizzacısı | 1–5 | Yürüme, itme, hamur, fırın |
 | 2. Usta Mutfağı | 6–10 | Rende, bıçak, çöp kutusu |
 | 3. Kalabalık Akşam | 11–15 | Yağlı zemin, kedi |
+| 4. Gece Vardiyası | 16–18 | Mayonez: ketçapla aynı pizzada ikinci bir sos |
 
 Son bölümde bütün mekanikler bir arada kullanılıyor. O da çözülünce oyun bitiyor.
+
+Her bölümün menü kartında görünen bir pizza adı var (ör. "Kedi Usulü"). Ad, bölümün neyle
+ilgili olduğunu anlatır; haritalarda bölüm numarasının yanında yazıyor.
 
 ### Bölümlerin Fikirleri
 
@@ -331,6 +335,60 @@ en kısa çözümü bir çözücüyle denendi.
 `↓→→↓↓↓←←↑→→↓→↑←↑↑→→↑↑→↓↓↓↓`
 </details>
 
+#### 4. Mutfak: Gece Vardiyası
+
+Ketçap (`s`) ve mayonez (`y`) aynı tarifte. İki sos birlikteyken pizzanın üstünde şişeden sıkılmış
+kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaşıkla sürülmüş gibi durur.
+
+**Bölüm 16 (Bir Ketçap Bir Mayonez)** · Tarif: sos, mayonez · En kısa çözüm: 13 hamle · İki şişe yan yana; biri ötekinin yolunu kesiyor.
+
+```
+########
+#@.....#
+#..sy..#
+#......#
+#..D...#
+###F####
+```
+
+<details><summary>Çözüm</summary>
+
+`→→↓↓→→↑←↑←↓↓↓`
+</details>
+
+**Bölüm 17 (Kayan Soslar)** · Tarif: sos, mayonez · En kısa çözüm: 20 hamle · Yağlı zemin olmasaydı 28 hamlede çözülürdü: ketçap hamura kadar kayar.
+
+```
+##########
+#@.......#
+#.s~~~~~D#
+#.y......#
+#........#
+########F#
+```
+
+<details><summary>Çözüm</summary>
+
+`↓→←↓↓→↑←↑→↑→→→→→→↓↓↓`
+</details>
+
+**Bölüm 18 (Gece Yarısı Pizzası)** · Tarif: sos, mayonez, peynir · En kısa çözüm: 31 hamle · Kedisiz 37, yağlı zemin olmadan 35 hamlede çözülürdü.
+
+```
+##########
+#@.....K##
+#.s~~~~:~#
+#.y...D:##
+#.P.R.####
+#####.####
+#####F####
+```
+
+<details><summary>Çözüm</summary>
+
+`↓→←↓→→→→↑↑→↓→↓←↑←↓←←←←↓→→→↑→→↓↓`
+</details>
+
 ### İlerleme
 
 - Bölümler sırayla açılır: bir bölüm bitince sonraki açılır.
@@ -423,6 +481,18 @@ Kuşbakışı, 32×32 piksel art. Renkler sıcak olacak: domates kırmızısı, 
 `varliklar/cizimler/` klasöründe, dosya adları ve ölçüleri oradaki BENIOKU.md'de. Bir çizim silinirse
 oyun onun yerine renkli bir şekil gösterir, böylece Piskel'de yaptıklarımızı birer birer koyabiliriz.
 
+Sos bir ketçap şişesi, mayonez bir mayonez şişesi olarak çizildi; hamurun üstünde ketçap sürülmüş
+bir tabaka, iki sos birlikteyse sıkılmış zikzaklar olarak görünür.
+
+### Yazı Tipleri
+
+`varliklar/yazitipleri/` klasöründe, ikisi de SIL Open Font License (OFL) ile, lisans dosyaları yanlarında:
+
+| Yazı tipi | Nerede |
+| --- | --- |
+| Baloo 2 | Bütün yazılar; başlık ve düğmelerde en kalın (800), öteki yazılarda yarı kalın (600) hâli |
+| Lilita One | Yalnızca dükkânın tabelası ve kapıdaki "Açık" levhası. Bu yazı tipinde ş, ğ ve İ harfleri olmadığı için başka yerde kullanılmaz. |
+
 ### Renk Paleti
 
 | Renk | Kod | Nerede |
@@ -460,7 +530,19 @@ Ek efektler: geri alma, çöpe atma, pizzanın bozulması, malzemenin yağlı ze
 
 ## Arayüz ve Kontroller
 
-Ekranlar: ana menü, bölüm seçme (yıldızlarla), oyun ekranı, duraklatma menüsü, bölüm sonu ekranı. Oyun ekranında sol üstte tarif kartı, sağ üstte hamle sayısı olacak.
+Ekranlar:
+
+- **Ana menü:** akşam saatinde pizzacının dükkân önü. Tabelada oyunun adı, vitrinde aşçı ve fırın.
+  Ekran açılınca kapı içeri doğru açılır, ardında Oyna, Ayarlar ve Çıkış belirir (bir tuş ya da
+  tıklama kapıyı hemen açar).
+- **Bölüm seçme:** masada açık duran bir menü kartı. Her sayfa bir mutfak, her satır bir pizza
+  (bölüm): adı, tarifteki malzemelerin ve bölümdeki araçların resimleri, yıldızlar ve en iyi hamle.
+  Sıradaki bölümde "Şefin önerisi" etiketi, kilitli bölümlerde "Bugün yok" damgası var. Sayfalar
+  oklarla çevrilir.
+- **Oyun ekranı:** sol üstte tarif kartı; sağ üstte bölümün adı, hamle sayısı ve duraklat düğmesi.
+- **Duraklatma penceresi** (Esc ya da duraklat düğmesi): devam et, baştan başla, bölüm seç, ana menü;
+  altta önceki ve (açıksa) sonraki bölüme tek tuşla geçiş.
+- **Bölüm sonu penceresi:** yıldızlar, hamle sayısı, sonraki bölüm.
 
 Ayarlar ekranı: müzik ve efekt sesi ayrı ayrı ayarlanır, tam ekran açılıp kapanır.
 

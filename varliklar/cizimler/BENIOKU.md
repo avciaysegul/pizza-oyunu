@@ -17,8 +17,9 @@ bir şekil çizer, yani çizimler birer birer değiştirilebilir.
 | `rende.png`, `bicak.png`, `cop.png` | İstasyonlar; zeminin üstüne çizilir, kenarları saydam |
 | `asci.png`, `kedi.png` | Aşçı ve kedi |
 | `hamur.png` | Hamur (pizza tabanı); bozulunca oyun onu yeşilimsi boyar ve üstüne çarpı çizer |
-| `ustu_sos.png`, `ustu_peynir.png`, `ustu_mantar.png`, `ustu_sucuk.png` | Hamura eklenen malzemenin pizzadaki görünüşü; hamurla aynı yere, bu sırayla üst üste çizilir. Kenarı açıkta bırakın ki hamur görünsün |
-| `sos.png`, `peynir.png`, `mantar.png`, `sucuk.png` | İşlenmiş malzemeler |
+| `ustu_sos.png`, `ustu_mayonez.png`, `ustu_peynir.png`, `ustu_mantar.png`, `ustu_sucuk.png` | Hamura eklenen malzemenin pizzadaki görünüşü; hamurla aynı yere, bu sırayla üst üste çizilir. Kenarı açıkta bırakın ki hamur görünsün |
+| `ustu_sos_zikzak.png` | Tarifte mayonez de olan bölümlerde `ustu_sos.png` yerine çizilen ketçap: şişeden sıkılmış zikzaklar (mayonezin zikzaklarıyla iç içe) |
+| `sos.png`, `mayonez.png`, `peynir.png`, `mantar.png`, `sucuk.png` | İşlenmiş malzemeler (sos bir ketçap şişesi, mayonez bir mayonez şişesi) |
 | `blok_peynir.png`, `butun_mantar.png`, `butun_sucuk.png` | İşlenmemiş malzemeler (rendeye ya da bıçağa gidecek) |
 
 Malzemeler istasyonun üstündeyken %60 büyüklükte çizilir. Kenarlarına koyu bir çizgi

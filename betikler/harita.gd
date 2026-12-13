@@ -1,7 +1,7 @@
 extends RefCounted
 ## Belgedeki ASCII haritaları bölüme çevirir. Her karakter bir kare:
 ##   # duvar   . boş zemin   @ aşçı   D hamur   F fırın
-##   s sos   p rendelenmiş peynir   m dilimlenmiş mantar   u dilimlenmiş sucuk
+##   s sos (ketçap)   y mayonez   p rendelenmiş peynir   m dilimlenmiş mantar   u dilimlenmiş sucuk
 ##   P blok peynir   M bütün mantar   U bütün sucuk   (rende ya da bıçaktan geçmesi gerekenler)
 ##   R rende   B bıçak   C çöp kutusu   ~ yağlı zemin
 ##   K kedi   : kedinin yolu (boş zemin). Kedinin karesi ve ona bağlı : kareleri dallanmayan bir yol
@@ -16,6 +16,7 @@ const Bolum := preload("res://betikler/bolum.gd")
 
 const MALZEMELER := {
 	"s": "sos",
+	"y": "mayonez",
 	"p": "peynir",
 	"m": "mantar",
 	"u": "sucuk",

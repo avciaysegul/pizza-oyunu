@@ -17,7 +17,7 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
    ```
 3. Godot'yu açın, **İçe Aktar** ile klasördeki `project.godot`'u seçin ve F5 ile çalıştırın.
 
-Şimdilik ana menü, bölüm seçme ekranı ve 1-15. bölümler (üç mutfak) çizimleriyle oynanabiliyor.
+Şimdilik ana menü (dükkân önü), bölüm seçme ekranı (menü kartı) ve 1-18. bölümler (dört mutfak) çizimleriyle oynanabiliyor. Oyun sırasında Esc ya da sağ üstteki düğme duraklatma penceresini açar; oradan başka bölüme geçilebilir.
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
 Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri ve tam ekran değiştirilebilir.
 
@@ -46,10 +46,11 @@ bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
   - `ses.gd`: sesler, müzik ve ayarların uygulanması. `Ses` adıyla otomatik yüklenir.
   - `ayarlar.gd`: müzik ve efekt sesi, tam ekran; dosyaya kaydeder
   - `tema.gd`: renk paleti ve menülerin görünümü
-  - `menu.gd`, `bolum_secme.gd`, `ayarlar_ekrani.gd`: menü ekranları
+  - `menu.gd` (dükkân önü), `bolum_secme.gd` (menü kartı), `ayarlar_ekrani.gd`: menü ekranları
   - `yildizlar.gd`: bölüm seçme ekranında ve bölüm sonunda gösterilen üç yıldız
   - `oyun.gd`: oyun ekranı; tuşları okur, bölümü çizer, duraklatma ve bölüm sonu pencerelerini gösterir
 - `varliklar/cizimler/`: 128×128 piksel çizimler; dosya adları için oradaki `BENIOKU.md`
+- `varliklar/yazitipleri/`: Baloo 2 ve Lilita One yazı tipleri (OFL lisanslı, lisans dosyaları yanlarında)
 - `varliklar/sesler/`: sesler; hangi dosya adının ne zaman çaldığı için oradaki `BENIOKU.md`
 - `testler/`: testler. `test_` ile başlayan dosyadaki `test_` ile başlayan her yöntem bir testtir.
 

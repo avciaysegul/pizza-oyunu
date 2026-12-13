@@ -42,8 +42,10 @@ const YAG := Color("e9b949")
 const KEDI := Color("e08a2e")
 const KEDI_YOLU := Color(0.17, 0.11, 0.09, 0.45)
 
+## Hamurun üstündeki katmanların sırası da budur: önce soslar, sonra peynir...
 const MALZEME_RENKLERI := {
 	"sos": KIRMIZI,
+	"mayonez": Color("fbf3d4"),
 	"peynir": PEYNIR_SARISI,
 	"mantar": Color("c9a27e"),
 	"sucuk": Color("7a1f1f"),
@@ -64,12 +66,12 @@ var _cizimler := {}  # ad -> Texture2D; klasörde olmayan çizimler burada yok
 var _poflar: Array[Dictionary] = []  # {"kare": Vector2i, "zaman": float}
 var _sarsinti := 0.0  # kalan sarsılma süresi
 var _sarsinti_yonu := Vector2.ZERO
-var _duraklatma: ColorRect  # Esc menüsü
+var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 
 
 func _ready() -> void:
-	_yazi = ThemeDB.fallback_font
+	_yazi = Tema.metin_yazisi()
 	_cizimleri_yukle()
 	# Menüler oyun alanının üstünde, ayrı bir katmanda.
 	var katman := CanvasLayer.new()
@@ -79,7 +81,9 @@ func _ready() -> void:
 	kok.set_anchors_preset(Control.PRESET_FULL_RECT)
 	kok.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	katman.add_child(kok)
-	_duraklatma = _duraklatma_olustur()
+	kok.add_child(_duraklat_dugmesi())
+	_duraklatma = Tema.pencere()
+	_duraklatma.hide()
 	kok.add_child(_duraklatma)
 	_bolum_sonu = Tema.pencere()
 	kok.add_child(_bolum_sonu)
@@ -178,22 +182,56 @@ func _isleyen_istasyon(onceki: Dictionary) -> String:
 
 # --- Menüler ---
 
-func _duraklatma_olustur() -> ColorRect:
-	var perde := Tema.pencere()
-	var icerik: VBoxContainer = perde.get_meta("icerik")
-	icerik.add_child(Tema.yazi("Duraklatıldı", KIRMIZI))
-	icerik.add_child(Tema.dugme("Devam", _devam))
-	icerik.add_child(Tema.dugme("Baştan başla", _bastan_basla))
-	icerik.add_child(Tema.dugme("Bölüm seçimi", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
-	icerik.add_child(Tema.dugme("Ana menü", func(): Genel.ekrana_git(Genel.ANA_MENU)))
-	perde.hide()
-	return perde
+## Sağ üst köşedeki duraklat düğmesi (iki dik çizgi). Tıklanınca duraklatma penceresi açılır.
+## Odak almaz: ok tuşları aşçıyı yürütmeye devam etsin.
+func _duraklat_dugmesi() -> Button:
+	var d := Button.new()
+	d.focus_mode = Control.FOCUS_NONE
+	d.tooltip_text = "Duraklat (Esc)"
+	d.position = Vector2(EKRAN.x - 26, 5)
+	d.size = Vector2(21, 21)
+	d.pressed.connect(func():
+		if not bolum.bitti and not _duraklatma.visible:
+			_duraklat())
+	d.draw.connect(func():
+		for x in [7.0, 12.0]:
+			d.draw_rect(Rect2(x, 5, 3, 11), KONTUR))
+	return d
 
 
+## Duraklatma penceresini bölüme göre yeniden kurar ve açar: devam, baştan, bölüm seçimi,
+## ana menü; altta önceki ve (açıksa) sonraki bölüme tek tuşla geçiş.
 func _duraklat() -> void:
-	_duraklatma.show()
 	var icerik: VBoxContainer = _duraklatma.get_meta("icerik")
-	(icerik.get_child(1) as Button).grab_focus()
+	for eski in icerik.get_children():
+		icerik.remove_child(eski)
+		eski.queue_free()
+	icerik.add_child(Tema.yazi("%d. bölüm" % bolum_no, KIRMIZI, 16, true))
+	icerik.add_child(Tema.yazi(Bolumler.LISTE[bolum_no - 1]["ad"], KONTUR))
+	var devam := Tema.dugme("Devam et", _devam)
+	Tema.birincil_yap(devam)
+	icerik.add_child(devam)
+	icerik.add_child(Tema.dugme("Baştan başla", _bastan_basla))
+	icerik.add_child(Tema.dugme("Bölüm seç", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	icerik.add_child(Tema.dugme("Ana menü", func(): Genel.ekrana_git(Genel.ANA_MENU)))
+	var onceki_var := bolum_no > 1
+	var sonraki_var := bolum_no < Bolumler.sayi() and Genel.ilerleme.acik_mi(bolum_no + 1)
+	if onceki_var or sonraki_var:
+		icerik.add_child(HSeparator.new())
+		var sira := HBoxContainer.new()
+		sira.add_theme_constant_override("separation", 6)
+		icerik.add_child(sira)
+		for yon in [-1, 1]:
+			if (yon == -1 and not onceki_var) or (yon == 1 and not sonraki_var):
+				continue
+			var no: int = bolum_no + yon
+			var d := Tema.dugme("◀ %d. bölüm" % no if yon == -1 else "%d. bölüm ▶" % no,
+					func(): _bolumu_yukle(no))
+			d.add_theme_font_size_override("font_size", 10)
+			d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			sira.add_child(d)
+	_duraklatma.show()
+	devam.grab_focus()
 
 
 func _bastan_basla() -> void:
@@ -216,7 +254,7 @@ func _bolum_sonunu_goster() -> void:
 	var icerik: VBoxContainer = _bolum_sonu.get_meta("icerik")
 	for eski in icerik.get_children():
 		eski.queue_free()
-	icerik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI))
+	icerik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI, 16, true))
 	var yildiz := Bolumler.yildiz(bolum_no, bolum.hamle)
 	var yildizlar := Yildizlar.new(yildiz, 9.0)
 	icerik.add_child(yildizlar)
@@ -232,10 +270,11 @@ func _bolum_sonunu_goster() -> void:
 	var ilk: Button
 	if not son_bolum:
 		ilk = Tema.dugme("Sonraki bölüm", func(): _bolumu_yukle(bolum_no + 1))
+		Tema.birincil_yap(ilk)
 		icerik.add_child(ilk)
 	var tekrar := Tema.dugme("Tekrar oyna", func(): _bolumu_yukle(bolum_no))
 	icerik.add_child(tekrar)
-	icerik.add_child(Tema.dugme("Bölüm seçimi", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	icerik.add_child(Tema.dugme("Bölüm seç", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	_bolum_sonu.show()
 	Ses.cal("bitti")
 	(ilk if ilk else tekrar).grab_focus()
@@ -290,6 +329,7 @@ func _cizimleri_yukle() -> void:
 	adlar.append_array(HAMLAR.keys())
 	for ad in MALZEME_RENKLERI:
 		adlar.append("ustu_" + ad)
+	adlar.append("ustu_sos_zikzak")
 	for ad in adlar:
 		var yol: String = CIZIMLER % ad
 		if ResourceLoader.exists(yol):
@@ -321,7 +361,7 @@ func _draw() -> void:
 	_asciyi_ciz()
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
-	_yazi_ciz(Vector2(6, EKRAN.y - 6), "Z geri al   R baştan   Esc menü", UN_BEYAZI.darkened(0.3))
+	_yazi_ciz(Vector2(6, EKRAN.y - 6), "Z geri al   R baştan   Esc duraklat", UN_BEYAZI.darkened(0.3))
 
 
 func _kare(kare: Vector2i) -> Rect2:
@@ -457,9 +497,12 @@ func _hamuru_ciz() -> void:
 		_yuvarlak(merkez, 13.0, BOZUK_HAMUR if bolum.bozuk else HAMUR)
 	var boya := bozuk_renk if bolum.bozuk else Color.WHITE
 	# Tarif malzemeleri pizzanın katmanları olarak, hep aynı sırayla: önce sos, sonra peynir...
+	# Ketçapla mayonezin birlikte olduğu bölümlerde ketçap da şişeden zikzak sıkılır.
+	var sos_katmani := "ustu_sos_zikzak" if "mayonez" in bolum.tarif else "ustu_sos"
 	var digerleri: Array = []
 	for ad in MALZEME_RENKLERI:
-		if ad in bolum.hamurdakiler and not _cizim("ustu_" + ad, merkez, 1.0, boya):
+		var katman: String = sos_katmani if ad == "sos" else "ustu_" + ad
+		if ad in bolum.hamurdakiler and not _cizim(katman, merkez, 1.0, boya):
 			digerleri.append(ad)  # katman çizimi yoksa küçük hâliyle
 	# İşlenmemiş malzemeler (pizzayı bozanlar) küçük hâlleriyle, katmanların üstünde.
 	for ad in bolum.hamurdakiler:
@@ -503,7 +546,8 @@ func _tarif_kartini_ciz() -> void:
 	var kart := Rect2(4, 4, 72, 20 + SATIR * satir_sayisi)
 	draw_rect(kart, UN_BEYAZI)
 	draw_rect(kart, DUVAR, false, 2.0)
-	_yazi_ciz(Vector2(kart.position.x, 16), "TARİF", KIRMIZI, HORIZONTAL_ALIGNMENT_CENTER, kart.size.x)
+	draw_string(Tema.baslik_yazisi(), Vector2(kart.position.x, 16), "Tarif", HORIZONTAL_ALIGNMENT_CENTER,
+			kart.size.x, 11, KIRMIZI)
 	var y := 20.0
 	for ad in bolum.tarif:
 		var kutu := Rect2(9, y + 3, 8, 8)
@@ -517,9 +561,11 @@ func _tarif_kartini_ciz() -> void:
 		_yazi_ciz(Vector2(9, y + 11 + SATIR), "Z: geri al", KONTUR)
 
 
+## Sağ üstte, duraklat düğmesinin solunda: bölümün numarası ve adı, altında hamle sayısı.
 func _sag_ustu_ciz() -> void:
-	var sag := EKRAN.x - 6
-	_yazi_ciz(Vector2(sag - 100, 16), "Bölüm %d" % bolum_no, UN_BEYAZI, HORIZONTAL_ALIGNMENT_RIGHT, 100)
-	_yazi_ciz(Vector2(sag - 100, 30), "Hamle: %d" % bolum.hamle, PEYNIR_SARISI,
+	var sag := EKRAN.x - 32
+	draw_string(Tema.baslik_yazisi(), Vector2(sag - 160, 16),
+			"%d. %s" % [bolum_no, Bolumler.LISTE[bolum_no - 1]["ad"]], HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
+	_yazi_ciz(Vector2(sag - 100, 29), "Hamle: %d" % bolum.hamle, PEYNIR_SARISI,
 			HORIZONTAL_ALIGNMENT_RIGHT, 100)
 

@@ -8,12 +8,22 @@ const Harita := preload("res://betikler/harita.gd")
 const Bolum := preload("res://betikler/bolum.gd")
 
 ## Mutfakların adları, sırayla (belgeler/TASARIM.md > Oynanış).
-const MUTFAKLAR := ["Mahalle Pizzacısı", "Usta Mutfağı", "Kalabalık Akşam"]
+const MUTFAKLAR := ["Mahalle Pizzacısı", "Usta Mutfağı", "Kalabalık Akşam", "Gece Vardiyası"]
+## Bölüm seçme ekranındaki menü kartında mutfak adının altında yazar.
+const MUTFAK_NOTLARI := [
+	"Sos, peynir, mantar ve sucukla ilk pizzalar.",
+	"Malzemeler bütün gelir: önce rendele, önce doğra.",
+	"Yağlı zeminde her şey kayar, kedi yolu keser.",
+	"Ketçap ve mayonez aynı pizzada.",
+]
+## Menü kartında bölümün altında yazan araçlar ve engeller: haritadaki karakter -> ad.
+const ETIKETLER := {"R": "rende", "B": "bıçak", "C": "çöp", "~": "yağlı zemin", "K": "kedi"}
 
-## Her bölüm: mutfak numarası, tarif, en kısa çözümün hamle sayısı (yıldızlar için) ve harita.
+## Her bölüm: mutfak numarası, menü kartındaki pizza adı, tarif, en kısa çözümün hamle sayısı (yıldızlar için) ve harita.
 const LISTE := [
 	{
 		"mutfak": 1,
+		"ad": "İlk Pizza",
 		"tarif": ["sos"],
 		"en_kisa": 6,
 		"harita": [
@@ -27,6 +37,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 1,
+		"ad": "Peynirli Klasik",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 15,
 		"harita": [
@@ -40,6 +51,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 1,
+		"ad": "Duvarın Ardında",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 22,
 		"harita": [
@@ -54,6 +66,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 1,
+		"ad": "Mantarlı Koridor",
 		"tarif": ["sos", "mantar"],
 		"en_kisa": 23,
 		"harita": [
@@ -68,6 +81,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 1,
+		"ad": "Sucuklu Üçlü",
 		"tarif": ["sos", "peynir", "sucuk"],
 		"en_kisa": 36,
 		"harita": [
@@ -82,6 +96,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
+		"ad": "Taze Rende",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 18,
 		"harita": [
@@ -96,6 +111,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
+		"ad": "İnce Dilim Mantar",
 		"tarif": ["sos", "mantar"],
 		"en_kisa": 29,
 		"harita": [
@@ -110,6 +126,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
+		"ad": "Fazla Sucuk",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 26,
 		"harita": [
@@ -124,6 +141,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
+		"ad": "Yanlış Malzeme",
 		"tarif": ["sos", "sucuk"],
 		"en_kisa": 30,
 		"harita": [
@@ -138,6 +156,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 2,
+		"ad": "Ustanın Üçlüsü",
 		"tarif": ["sos", "peynir", "mantar"],
 		"en_kisa": 48,
 		"harita": [
@@ -152,6 +171,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
+		"ad": "Kaygan Zemin",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 21,
 		"harita": [
@@ -166,6 +186,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
+		"ad": "Durmayan Sos",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 32,
 		"harita": [
@@ -180,6 +201,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
+		"ad": "Kedili Mutfak",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 22,
 		"harita": [
@@ -194,6 +216,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
+		"ad": "Kedi Usulü",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 20,
 		"harita": [
@@ -208,6 +231,7 @@ const LISTE := [
 	},
 	{
 		"mutfak": 3,
+		"ad": "Her Şeyden Biraz",
 		"tarif": ["sos", "peynir"],
 		"en_kisa": 26,
 		"harita": [
@@ -220,7 +244,60 @@ const LISTE := [
 			"######F###",
 		],
 	},
+	{
+		"mutfak": 4,
+		"ad": "Bir Ketçap Bir Mayonez",
+		"tarif": ["sos", "mayonez"],
+		"en_kisa": 13,
+		"harita": [
+			"########",
+			"#@.....#",
+			"#..sy..#",
+			"#......#",
+			"#..D...#",
+			"###F####",
+		],
+	},
+	{
+		"mutfak": 4,
+		"ad": "Kayan Soslar",
+		"tarif": ["sos", "mayonez"],
+		"en_kisa": 20,
+		"harita": [
+			"##########",
+			"#@.......#",
+			"#.s~~~~~D#",
+			"#.y......#",
+			"#........#",
+			"########F#",
+		],
+	},
+	{
+		"mutfak": 4,
+		"ad": "Gece Yarısı Pizzası",
+		"tarif": ["sos", "mayonez", "peynir"],
+		"en_kisa": 31,
+		"harita": [
+			"##########",
+			"#@.....K##",
+			"#.s~~~~:~#",
+			"#.y...D:##",
+			"#.P.R.####",
+			"#####.####",
+			"#####F####",
+		],
+	},
 ]
+
+
+## Haritada geçen araçlar ve engeller, ETIKETLER sırasıyla: ör. ["rende", "çöp"].
+static func etiketler(no: int) -> Array:
+	var metin := harita_metni(no)
+	var sonuc := []
+	for c in ETIKETLER:
+		if c in metin:
+			sonuc.append(ETIKETLER[c])
+	return sonuc
 
 
 static func sayi() -> int:

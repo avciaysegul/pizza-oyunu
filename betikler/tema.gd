@@ -1,6 +1,7 @@
 extends RefCounted
 ## Renk paleti ve menülerin görünümü (düğmeler, pencereler). Bütün ekranlar buradan alır.
-## Kenney Pixel UI Pack gelince düğme kutuları buradan değiştirilecek.
+## Yazı tipleri varliklar/yazitipleri'nde (OFL lisanslı): yazıların hepsi Baloo 2 (başlık ve
+## düğmelerde en kalın hâli), dükkânın tabelasında Lilita One.
 
 # Renkler: belgeler/TASARIM.md > Renk Paleti
 const ARKA_PLAN := Color("2b1d16")
@@ -14,10 +15,38 @@ const KONTUR := Color("2b1d16")
 const YAZI_BOYU := 10
 const BASLIK_BOYU := 20
 
+## Lilita One'da ş, ğ ve İ yok: yalnızca bu harflerin geçmediği tabela yazılarında kullanılır.
+const LOGO_YAZISI := preload("res://varliklar/yazitipleri/LilitaOne-Regular.ttf")
+const _BALOO := preload("res://varliklar/yazitipleri/Baloo2.ttf")
+const METIN_KALINLIGI := 600
+const BASLIK_KALINLIGI := 800
+static var _yazilar := {}  # kalınlık -> FontVariation
+
+
+## Baloo 2 (değişken kalınlıklı yazı tipi) istenen kalınlıkta.
+static func baloo(kalinlik: int) -> Font:
+	if not _yazilar.has(kalinlik):
+		var f := FontVariation.new()
+		f.base_font = _BALOO
+		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): kalinlik}
+		_yazilar[kalinlik] = f
+	return _yazilar[kalinlik]
+
+
+static func metin_yazisi() -> Font:
+	return baloo(METIN_KALINLIGI)
+
+
+static func baslik_yazisi() -> Font:
+	return baloo(BASLIK_KALINLIGI)
+
 
 static func olustur() -> Theme:
 	var t := Theme.new()
+	t.default_font = metin_yazisi()
 	t.default_font_size = YAZI_BOYU
+	t.set_font("font", "Button", baslik_yazisi())
+	t.set_font_size("font_size", "Button", 12)
 
 	t.set_stylebox("normal", "Button", _kutu(UN_BEYAZI, DUVAR))
 	t.set_stylebox("hover", "Button", _kutu(PEYNIR_SARISI, DUVAR))
@@ -66,9 +95,21 @@ static func dugme(metin: String, tiklaninca: Callable) -> Button:
 	return d
 
 
-static func yazi(metin: String, renk := UN_BEYAZI, boy := YAZI_BOYU) -> Label:
+## Ekranın asıl düğmesi (Oyna, Devam et): domates kırmızısı, krem yazılı.
+static func birincil_yap(d: Button) -> void:
+	d.add_theme_stylebox_override("normal", _kutu(KIRMIZI, KONTUR))
+	d.add_theme_stylebox_override("hover", _kutu(KIRMIZI.lightened(0.12), KONTUR))
+	d.add_theme_stylebox_override("pressed", _kutu(KIRMIZI.darkened(0.2), KONTUR))
+	for ad in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color",
+			"font_hover_pressed_color"]:
+		d.add_theme_color_override(ad, UN_BEYAZI)
+
+
+static func yazi(metin: String, renk := UN_BEYAZI, boy := YAZI_BOYU, baslik := false) -> Label:
 	var y := Label.new()
 	y.text = metin
+	if baslik:
+		y.add_theme_font_override("font", baslik_yazisi())
 	y.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	y.add_theme_color_override("font_color", renk)
 	y.add_theme_font_size_override("font_size", boy)
