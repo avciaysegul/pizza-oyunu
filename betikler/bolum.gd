@@ -40,7 +40,10 @@ const COP := "cop"
 ## Her istasyonun hangi malzemeyi neye çevirdiği. Tariflerde yalnızca işlenmiş hâller bulunur.
 const ISLEMLER := {
 	RENDE: {"blok_peynir": "peynir"},
-	BICAK: {"butun_mantar": "mantar", "butun_sucuk": "sucuk"},
+	BICAK: {
+		"butun_mantar": "mantar", "butun_sucuk": "sucuk", "butun_zeytin": "zeytin",
+		"butun_biber": "biber", "butun_domates": "domates",
+	},
 }
 
 const YOK := Vector2i(-1, -1)

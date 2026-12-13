@@ -2,7 +2,9 @@ extends RefCounted
 ## Belgedeki ASCII haritaları bölüme çevirir. Her karakter bir kare:
 ##   # duvar   . boş zemin   @ aşçı   D hamur   F fırın
 ##   s sos (ketçap)   y mayonez   p rendelenmiş peynir   m dilimlenmiş mantar   u dilimlenmiş sucuk
-##   P blok peynir   M bütün mantar   U bütün sucuk   (rende ya da bıçaktan geçmesi gerekenler)
+##   z dilimlenmiş zeytin   b doğranmış biber   t dilimlenmiş domates   i mısır   l fesleğen
+##   P blok peynir   M bütün mantar   U bütün sucuk   Z bütün zeytin   G bütün biber
+##   T bütün domates   (rende ya da bıçaktan geçmesi gerekenler)
 ##   R rende   B bıçak   C çöp kutusu   ~ yağlı zemin
 ##   K kedi   : kedinin yolu (boş zemin). Kedinin karesi ve ona bağlı : kareleri dallanmayan bir yol
 ##   olmalı; kedi önce yolun okuma sırasında (yukarıdan aşağı, soldan sağa) ilk gelen ucundan
@@ -23,6 +25,14 @@ const MALZEMELER := {
 	"P": "blok_peynir",
 	"M": "butun_mantar",
 	"U": "butun_sucuk",
+	"z": "zeytin",
+	"b": "biber",
+	"t": "domates",
+	"i": "misir",
+	"l": "feslegen",
+	"Z": "butun_zeytin",
+	"G": "butun_biber",
+	"T": "butun_domates",
 }
 
 const ISTASYONLAR := {

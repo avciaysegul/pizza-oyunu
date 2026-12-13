@@ -7,24 +7,24 @@ const Bolum := preload("res://betikler/bolum.gd")
 
 ## belgeler/TASARIM.md > Haritalar'daki çözümler, bölüm sırasıyla.
 const COZUMLER := [
-	"→→↑→↓↓",
-	"↓→↑→↓↓→→↑←↑←↓↓↓",
-	"→↓←↓→→→→↑↑→↓↓→↓←←←↑←↓↓",
-	"→↓←↓→→→→↓↓←↑↓←←↑↑→→→→→→",
-	"→↓←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←↓↓→→←←↑↑→→→↓↓",
-	"→→→↑→→↓↓←←←↓→→↑→↓↓",
-	"↓↓↓↓→↑↑←↑→→→↓↓↓→→→↑↑→↑←↑←↓↓↓↓",
-	"→→→↓↓←←↓←↓→→↑→→↑→↓→↓↓←←↑←↓",
-	"→→→→↓↓↑↑←←↓←↓←↓↓→↑↑←↑→→→↑→→↓↓↓",
-	"→→↓←↓←↓↓→↑↑←↑→→→←↓↓↓→→→↑→→↑↑↑←↓→↓←↑↑←←↓↓↓→→↓←↑←↓",
-	"↓→↓↓→→→→→↓→↑↑←↑↑→↓↓↓↓",
-	"→→↓→↓↓↓←←↑→→↓→↑↑←↑↑←←←↓→↑→→→↓↓↓↓",
-	"→↓←↓→→→←↓↓←↑←↑→→→→→→→→",
-	"↓↑↓→→↓→→↑↑→↓→↓←↑←↓↓↓",
-	"↓→→↓↓↓←←↑→→↓→↑←↑↑→→↑↑→↓↓↓↓",
-	"→→↓↓→→↑←↑←↓↓↓",
-	"↓→←↓↓→↑←↑→↑→→→→→→↓↓↓",
-	"↓→←↓→→→→↑↑→↓→↓←↑←↓←←←←↓→→→↑→→↓↓",
+	"↓→↑→↓↓←←↓→↑→→→→↓←←↑→→↑←←↑←↓↓↓",
+	"↓→↑→↓↓↓↑←↓←↓→↑↑→→↓→↓←↑↑→↑←↑←↓↓↓↓",
+	"→↓←↓→→→↓→↑→→↑←↑←↓↓→→↓←←←↑←←←↓→↑→↓↓",
+	"↓→↓→→↑↑←↓←↓→→←←↓↓↓→→→↑↑↓←↑↓←←↑↑→→→→→→",
+	"→↓←↓→→→←←↓↓→→↓→↑↑↓↓→→↑←↓←↑↑↑→→↑←↑←↓↓↓↓←←←←↓→→→↑→↓",
+	"→→→↑→→↓→↓↓↓←↑→↑↑←↓↓←←↓→←←←↑→→→↑→↓→↓←↑←↓",
+	"↓↓↓→↑←↑→→→↓←↓↓→↑↑←↑→→↓↓↓→→→→↑←↑↓↓←↑↑→→↑←↑←↓↓↓↓",
+	"→→→↓↓→↓↑→→↓↓←←←→↑↑←←↓↑←↓←↓→→↑→→↑→↓→↓↓←←↑←↓",
+	"→→→→↓↓↑↑←←↓←↓←↓↓→↑↑←↑→→→↑→→↓↓→→↓←↑→↑←←↑←←↓→↑→→↓↓↓",
+	"→→↓←↓←↓↓→→→→↑→→↑↑↑←↓↑←↓→→↓↓←←↓←←←↑↑←↑→→→←↓↓↓→→→↑→→↑←↑↑←←↓↓↓→→↓←↑←↓",
+	"↓→↓↓←↓→→→→↑→→↓→↑↑←↑↑→↓↓↓←←←↓→→←←←←←↑→→→→→↑→↓↓",
+	"→→↓→↓↓→↑←↑↑←←←↓→↑→→→↓↓↓↑→↓→↓←↑←←←↓→←←←↑→→→↑→↓↓",
+	"↓↑↓↑↓→↑→↓↓↓↑←←↓↓→↑↓↓↓→↑↑↑←←↑→→→→→→→→",
+	"↓↑↓→→↓→→↑↑→↓→↓←←←↑←←←↓→↑→↓←←↓→→→↑→↓↓",
+	"↓→↓→→→←←←←↓↓→→↑↓←←↑→↑→→→←←←↓→↓→↑←↑↑→→↑↑→↓↓↓↓",
+	"→→↓↑→↓↓→→→↓←←←↑↑←↓←←↓→→↑→↓↓",
+	"↓→←↓↓→↑←↑→↑→→→→→→↓↓←←←↓→→↑←←←←←↓→→→→→↑→↓",
+	"↓→←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←←↓→→↓→←↑←←↓→→→←↑→↑→→↓↓",
 ]
 
 const OKLAR := {
@@ -75,17 +75,19 @@ func test_bolum_her_yuklemede_bastan_baslar() -> void:
 	var b := Bolumler.yukle(1)
 	b.hamle_yap(Vector2i.RIGHT)
 	var yeni := Bolumler.yukle(1)
-	esit(yeni.asci, Vector2i(1, 2), "yeni yüklenen bölüm etkilenmez")
-	esit(yeni.malzemeler, {Vector2i(2, 2): "sos"}, "malzemeler")
+	esit(yeni.asci, Vector2i(1, 1), "yeni yüklenen bölüm etkilenmez")
+	esit(yeni.malzemeler, {
+		Vector2i(2, 2): "sos", Vector2i(5, 2): "misir", Vector2i(2, 4): "zeytin", Vector2i(5, 4): "peynir",
+	}, "malzemeler")
 
 
 func test_yildizlar() -> void:
-	# 1. bölümün en kısa çözümü 6 hamle: 2 yıldız için en fazla 6 + 3 = 9 hamle.
-	esit(Bolumler.iki_yildiz_siniri(1), 9, "1. bölümde 2 yıldız sınırı")
-	esit(Bolumler.yildiz(1, 6), 3, "en kısa çözüm")
-	esit(Bolumler.yildiz(1, 7), 2, "bir hamle fazla")
-	esit(Bolumler.yildiz(1, 9), 2, "sınırda")
-	esit(Bolumler.yildiz(1, 10), 1, "sınırın üstünde")
-	esit(Bolumler.yildiz(1, 100), 1, "çok fazla hamle")
-	# Tek sayılı en kısa çözümde yarısı yukarı yuvarlanır: 15 + 8 = 23.
-	esit(Bolumler.iki_yildiz_siniri(2), 23, "2. bölümde 2 yıldız sınırı")
+	# 2. bölümün en kısa çözümü 32 hamle: 2 yıldız için en fazla 32 + 16 = 48 hamle.
+	esit(Bolumler.iki_yildiz_siniri(2), 48, "2. bölümde 2 yıldız sınırı")
+	esit(Bolumler.yildiz(2, 32), 3, "en kısa çözüm")
+	esit(Bolumler.yildiz(2, 33), 2, "bir hamle fazla")
+	esit(Bolumler.yildiz(2, 48), 2, "sınırda")
+	esit(Bolumler.yildiz(2, 49), 1, "sınırın üstünde")
+	esit(Bolumler.yildiz(2, 200), 1, "çok fazla hamle")
+	# Tek sayılı en kısa çözümde yarısı yukarı yuvarlanır: 29 + 15 = 44.
+	esit(Bolumler.iki_yildiz_siniri(1), 44, "1. bölümde 2 yıldız sınırı")

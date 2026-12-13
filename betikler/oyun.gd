@@ -47,8 +47,13 @@ const MALZEME_RENKLERI := {
 	"sos": KIRMIZI,
 	"mayonez": Color("fbf3d4"),
 	"peynir": PEYNIR_SARISI,
+	"domates": Color("e0412f"),
 	"mantar": Color("c9a27e"),
 	"sucuk": Color("7a1f1f"),
+	"biber": Color("3f9a3a"),
+	"zeytin": Color("2f2a2a"),
+	"misir": Color("f5c518"),
+	"feslegen": Color("2e8b3a"),
 }
 
 ## İşlenmemiş malzemelerin işlenmiş hâli: rengini ve harfini ondan alır, kare çizilir.
@@ -56,6 +61,9 @@ const HAMLAR := {
 	"blok_peynir": "peynir",
 	"butun_mantar": "mantar",
 	"butun_sucuk": "sucuk",
+	"butun_zeytin": "zeytin",
+	"butun_biber": "biber",
+	"butun_domates": "domates",
 }
 
 var bolum_no := 1
@@ -554,7 +562,7 @@ func _tarif_kartini_ciz() -> void:
 		if ad in bolum.hamurdakiler:
 			draw_rect(kutu, FESLEGEN_YESILI)
 		draw_rect(kutu, KONTUR, false, 1.0)
-		_yazi_ciz(Vector2(21, y + 11), String(ad).capitalize(), KONTUR)
+		_yazi_ciz(Vector2(21, y + 11), Bolumler.malzeme_adi(ad), KONTUR)
 		y += SATIR
 	if bolum.bozuk:
 		_yazi_ciz(Vector2(9, y + 11), "Bozuldu!", KIRMIZI)

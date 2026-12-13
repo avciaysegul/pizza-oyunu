@@ -53,7 +53,7 @@ func test_sozluge_ve_geri() -> void:
 
 func test_bozuk_veri_atlanir() -> void:
 	var i := Ilerleme.new()
-	i.sozlukten({"en_iyi": {"1": 6, "iki": 5, "3": "çok", "4": -2, "5": 9.0}})
+	i.sozlukten({"surum": Ilerleme.SURUM, "en_iyi": {"1": 6, "iki": 5, "3": "çok", "4": -2, "5": 9.0}})
 	esit(i.en_iyi(1), 6, "geçerli")
 	esit(i.en_iyi(3), -1, "sayı olmayan hamle")
 	esit(i.en_iyi(4), -1, "eksi hamle")
@@ -62,6 +62,15 @@ func test_bozuk_veri_atlanir() -> void:
 	esit(i.en_iyi(1), -1, "sözlük değilse boşalır")
 	i.sozlukten(null)
 	yanlis(i.bitti_mi(1), "null")
+
+
+func test_eski_surumun_kayitlari_yok_sayilir() -> void:
+	var i := Ilerleme.new()
+	i.sozlukten({"surum": 1, "en_iyi": {"1": 6, "2": 19}})
+	yanlis(i.bitti_mi(1), "eski haritaların kaydı")
+	esit(i.son_acik(18), 1, "yalnızca 1. bölüm açık")
+	i.sozlukten({"en_iyi": {"1": 6}})
+	yanlis(i.bitti_mi(1), "sürümü yazmayan kayıt")
 
 
 func test_dosyaya_kaydet_ve_yukle() -> void:

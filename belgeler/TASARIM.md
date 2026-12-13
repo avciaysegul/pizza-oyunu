@@ -56,95 +56,100 @@ Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere g�
 
 | Bölüm | Öğrettiği fikir |
 | --- | --- |
-| 1 | Tanıtım: yürü, it, hamura ekle, fırına götür |
+| 1 | Tanıtım: dört malzemeyi sırayla hamura itmek, sonra hamuru fırına götürmek |
 | 2 | Bir şeyi başka yöne itmek için etrafından dolaşıp öbür tarafına geçmek |
-| 3 | Malzemeleri iterken hamurun fırına gideceği yolu kapatmamak |
+| 3 | Duvarın iki yanındaki malzemeleri toplarken hamurun fırın yolunu kapatmamak |
 | 4 | Dar koridor: hamuru erken itersen arkasına geçemezsin; önce malzemeler, sonra hamur |
-| 5 | Hamura farklı yönlerden gelen üç malzemeyi birlikte planlamak (1. mutfağın son bölümü) |
+| 5 | Beş malzemeli ilk pizza: farklı yönlerden gelen malzemeleri birlikte planlamak |
 | 6 | Rende tanıtımı: işlenen malzeme istasyonda kalır, bir kez daha itmek gerekir |
-| 7 | Malzemeyi bıçağa sokabilmek için doğru taraftan yaklaşmak |
+| 7 | Malzemeleri bıçağa sokabilmek için doğru taraftan yaklaşmak |
 | 8 | Tek yolu kapatan, tarifte olmayan malzemeyi çöpe atmak |
-| 9 | İki benzer malzemeden hangisini atacağını seçmek; yanlışını atan bölümü çözemez |
+| 9 | İki bütün malzemeden hangisini atacağını seçmek |
 | 10 | Rende, bıçak ve çöp kutusu birlikte (2. mutfağın son bölümü) |
 | 11-15 | Yağlı zemin ve kedi; 15. bölümde bütün mekanikler bir arada |
+| 16-18 | Ketçap ve mayonez aynı pizzada; 18. bölümde beş malzeme, kedi ve yağlı zemin |
 
 ### Haritalar
 
-Her karakter bir kare: `#` duvar, `.` boş zemin, `@` aşçı, `D` hamur, `F` fırın, `s` sos,
-`p` rendelenmiş peynir, `m` dilimlenmiş mantar, `u` dilimlenmiş sucuk; rendeden ya da bıçaktan
-geçmesi gerekenler büyük harfle: `P` blok peynir, `M` bütün mantar, `U` bütün sucuk; istasyonlar:
+Her karakter bir kare: `#` duvar, `.` boş zemin, `@` aşçı, `D` hamur, `F` fırın, `s` sos (ketçap),
+`y` mayonez, `p` rendelenmiş peynir, `m` dilimlenmiş mantar, `u` dilimlenmiş sucuk, `z` dilimlenmiş
+zeytin, `b` doğranmış biber, `t` dilimlenmiş domates, `i` mısır, `l` fesleğen; rendeden ya da bıçaktan
+geçmesi gerekenler büyük harfle: `P` blok peynir, `M` bütün mantar, `U` bütün sucuk, `Z` bütün zeytin,
+`G` bütün biber, `T` bütün domates; istasyonlar:
 `R` rende, `B` bıçak, `C` çöp kutusu; `~` yağlı zemin; `K` kedi, `:` kedinin yolu. Her haritanın çözülebildiği ve
-en kısa çözümü bir çözücüyle denendi.
+en kısa çözümü bir çözücüyle denendi. Her pizzada en az dört malzeme var (sos dahil).
 
 #### 1. Mutfak: Mahalle Pizzacısı
 
-**Bölüm 1** · Tarif: sos · En kısa çözüm: 6 hamle
+**Bölüm 1 (Vejetaryen)** · Tarif: sos, peynir, zeytin, mısır · En kısa çözüm: 29 hamle
 
 ```
-#######
-#.....#
-#@s.D.#
-#.....#
-#...F.#
-#######
+########
+#@.....#
+#.s..i.#
+#..D...#
+#.z..p.#
+###F####
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→↑→↓↓`
+`↓→↑→↓↓←←↓→↑→→→→↓←←↑→→↑←←↑←↓↓↓`
 </details>
 
-**Bölüm 2** · Tarif: sos, peynir · En kısa çözüm: 15 hamle
+**Bölüm 2 (Margarita)** · Tarif: sos, peynir, domates, fesleğen · En kısa çözüm: 32 hamle
 
 ```
 #######
 #@....#
 #.p.s.#
 #.....#
+#.t.l.#
 #..D..#
 ###F###
 ```
 
 <details><summary>Çözüm</summary>
 
-`↓→↑→↓↓→→↑←↑←↓↓↓`
+`↓→↑→↓↓↓↑←↓←↓→↑↑→→↓→↓←↑↑→↑←↑←↓↓↓↓`
 </details>
 
-**Bölüm 3** · Tarif: sos, peynir · En kısa çözüm: 22 hamle
+**Bölüm 3 (Funghi)** · Tarif: sos, peynir, mantar, zeytin · En kısa çözüm: 34 hamle
 
 ```
 #########
 #@..#...#
 #.s.#.p.#
 #...D...#
-#.......#
+#.m...z.#
 ###.#####
 ###F#####
 ```
 
 <details><summary>Çözüm</summary>
 
-`→↓←↓→→→→↑↑→↓↓→↓←←←↑←↓↓`
+`→↓←↓→→→↓→↑→→↑←↑←↓↓→→↓←←←↑←←←↓→↑→↓↓`
 </details>
 
-**Bölüm 4** · Tarif: sos, mantar · En kısa çözüm: 23 hamle
+**Bölüm 4 (Ortolana)** · Tarif: sos, mantar, biber, mısır · En kısa çözüm: 37 hamle
 
 ```
 ##########
 #@...#####
 #.s..#####
-#....D...F
+#..b.D...F
 #..#m.####
+#....i####
 #.....####
 ##########
 ```
 
 <details><summary>Çözüm</summary>
 
-`→↓←↓→→→→↓↓←↑↓←←↑↑→→→→→→`
+`↓→↓→→↑↑←↓←↓→→←←↓↓↓→→→↑↑↓←↑↓←←↑↑→→→→→→`
 </details>
 
-**Bölüm 5** · Tarif: sos, peynir, sucuk · En kısa çözüm: 36 hamle
+**Bölüm 5 (Karışık)** · Tarif: sos, peynir, sucuk, biber, zeytin · En kısa çözüm: 49 hamle
 
 ```
 #########
@@ -152,41 +157,42 @@ en kısa çözümü bir çözücüyle denendi.
 #.s.#.u.#
 #...D...#
 ##.##.###
-#..p....#
+#..p..b.#
+#.z.....#
 #####F###
 ```
 
 <details><summary>Çözüm</summary>
 
-`→↓←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←↓↓→→←←↑↑→→→↓↓`
+`→↓←↓→→→←←↓↓→→↓→↑↑↓↓→→↑←↓←↑↑↑→→↑←↑←↓↓↓↓←←←←↓→→→↑→↓`
 </details>
 
 #### 2. Mutfak: Usta Mutfağı
 
-**Bölüm 6** · Tarif: sos, peynir · En kısa çözüm: 18 hamle
+**Bölüm 6 (Akdeniz)** · Tarif: sos, peynir, domates, zeytin · En kısa çözüm: 39 hamle
 
 ```
-#########
-#.......#
-#@P.RD..#
-#.......#
-#..s....#
-#.......#
-#####F###
+########
+#......#
+#@P.RD.#
+#......#
+#.s..t.#
+#...z..#
+####F###
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→→↑→→↓↓←←←↓→→↑→↓↓`
+`→→→↑→→↓→↓↓↓←↑→↑↑←↓↓←←↓→←←←↑→→→↑→↓→↓←↑←↓`
 </details>
 
-**Bölüm 7** · Tarif: sos, mantar · En kısa çözüm: 29 hamle
+**Bölüm 7 (Vegana)** · Tarif: sos, mantar, biber, mısır · En kısa çözüm: 46 hamle
 
 ```
 #########
 #@..#...#
 #...BD..#
-#...#...#
+#.G.#.i.#
 #.M.#.s.#
 #.......#
 #####F###
@@ -194,49 +200,49 @@ en kısa çözümü bir çözücüyle denendi.
 
 <details><summary>Çözüm</summary>
 
-`↓↓↓↓→↑↑←↑→→→↓↓↓→→→↑↑→↑←↑←↓↓↓↓`
+`↓↓↓→↑←↑→→→↓←↓↓→↑↑←↑→→↓↓↓→→→→↑←↑↓↓←↑↑→→↑←↑←↓↓↓↓`
 </details>
 
-**Bölüm 8** · Tarif: sos, peynir · En kısa çözüm: 26 hamle · Sucuk çöpe atılmadan çözülemez.
+**Bölüm 8 (Siciliana)** · Tarif: sos, peynir, zeytin, fesleğen · En kısa çözüm: 42 hamle · Yolu kapatan sucuk çöpe atılmadan çözülemez.
 
 ```
 #########
 #@.u.C###
 ####.####
 #.......#
-#.s.P.R.#
+#.szPlR.#
 #...D...#
 ####F####
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→→↓↓←←↓←↓→→↑→→↑→↓→↓↓←←↑←↓`
+`→→→↓↓→↓↑→→↓↓←←←→↑↑←←↓↑←↓←↓→→↑→→↑→↓→↓↓←←↑←↓`
 </details>
 
-**Bölüm 9** · Tarif: sos, sucuk · En kısa çözüm: 30 hamle · Mantar çöpe atılmadan çözülemez; sucuk çöpe atılırsa da çözülemez.
+**Bölüm 9 (Diavola)** · Tarif: sos, sucuk, biber, domates · En kısa çözüm: 49 hamle · Bütün mantar çöpe atılmadan 52 hamlede çözülürdü.
 
 ```
-########
-#@.....#
-#..MB.##
-#..C#s##
-#.U.#D##
-#....F##
-########
+#########
+#@......#
+#..MB.G.#
+#..C#s..#
+#.U.#Dt.#
+#....F###
+#########
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→→→↓↓↑↑←←↓←↓←↓↓→↑↑←↑→→→↑→→↓↓↓`
+`→→→→↓↓↑↑←←↓←↓←↓↓→↑↑←↑→→→↑→→↓↓→→↓←↑→↑←←↑←←↓→↑→→↓↓↓`
 </details>
 
-**Bölüm 10** · Tarif: sos, peynir, mantar · En kısa çözüm: 48 hamle · Sucuk çöpe atılmadan çözülemez.
+**Bölüm 10 (Capricciosa)** · Tarif: sos, peynir, mantar, biber · En kısa çözüm: 66 hamle
 
 ```
 #########
 #@..#...#
-#..uB.P.#
+#..uBbP.#
 #..C#.R.#
 #.M.#D..#
 #.....s.#
@@ -245,46 +251,46 @@ en kısa çözümü bir çözücüyle denendi.
 
 <details><summary>Çözüm</summary>
 
-`→→↓←↓←↓↓→↑↑←↑→→→←↓↓↓→→→↑→→↑↑↑←↓→↓←↑↑←←↓↓↓→→↓←↑←↓`
+`→→↓←↓←↓↓→→→→↑→→↑↑↑←↓↑←↓→→↓↓←←↓←←←↑↑←↑→→→←↓↓↓→→→↑→→↑←↑↑←←↓↓↓→→↓←↑←↓`
 </details>
 
 #### 3. Mutfak: Kalabalık Akşam
 
-**Bölüm 11** · Tarif: sos, peynir · En kısa çözüm: 21 hamle
+**Bölüm 11 (New York)** · Tarif: sos, peynir, zeytin, domates · En kısa çözüm: 45 hamle
 
 ```
 ##########
 #@.......#
 #.s~~~~~D#
 #........#
-#..p.....#
-#........#
+#..p..z..#
+#.t......#
 ########F#
 ```
 
 <details><summary>Çözüm</summary>
 
-`↓→↓↓→→→→→↓→↑↑←↑↑→↓↓↓↓`
+`↓→↓↓←↓→→→→↑→→↓→↑↑←↑↑→↓↓↓←←←↓→→←←←←←↑→→→→→↑→↓↓`
 </details>
 
-**Bölüm 12** · Tarif: sos, peynir · En kısa çözüm: 32 hamle · Yağlı zemin olmasaydı 20 hamlede çözülürdü: sos durmadan kayar.
+**Bölüm 12 (Chicago)** · Tarif: sos, peynir, mısır, fesleğen · En kısa çözüm: 46 hamle · Yağlı zemin olmasaydı 34 hamlede çözülürdü: kayan sosu durduracak yeri bulmak gerekiyor.
 
 ```
 #########
 #@....#.#
 #.s~~~~~#
-####.D.##
-#..p....#
+####lD.##
+#..p..i.#
 #.......#
 #####F###
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→↓→↓↓↓←←↑→→↓→↑↑←↑↑←←←↓→↑→→→↓↓↓↓`
+`→→↓→↓↓→↑←↑↑←←←↓→↑→→→↓↓↓↑→↓→↓←↑←←←↓→←←←↑→→→↑→↓↓`
 </details>
 
-**Bölüm 13** · Tarif: sos, peynir · En kısa çözüm: 22 hamle · Kediyi hesaba katmayan en kısa çözüm (20 hamle) yarıda kalır.
+**Bölüm 13 (Detroit)** · Tarif: sos, peynir, zeytin, biber · En kısa çözüm: 36 hamle · Kedi olmasaydı 32 hamlede çözülürdü.
 
 ```
 ###########
@@ -292,47 +298,49 @@ en kısa çözümü bir çözücüyle denendi.
 #.s.#:#####
 #..D.::::KF
 #.p.#######
+#.z.#######
+#..b#######
 #...#######
 ###########
 ```
 
 <details><summary>Çözüm</summary>
 
-`→↓←↓→→→←↓↓←↑←↑→→→→→→→→`
+`↓↑↓↑↓→↑→↓↓↓↑←←↓↓→↑↓↓↓→↑↑↑←←↑→→→→→→→→`
 </details>
 
-**Bölüm 14** · Tarif: sos, peynir · En kısa çözüm: 20 hamle · Kedi olmadan çözülemez: kayan sosu kedi durdurur.
+**Bölüm 14 (Bufala)** · Tarif: sos, peynir, domates, zeytin · En kısa çözüm: 36 hamle · Kedi olmasaydı 42 hamlede çözülürdü: kayan sos kedide durur.
 
 ```
 ##########
 #@.....K##
 #.s~~~~:~#
-###.p.D:##
-#####.####
+#.t.p.D:##
+#.z...####
 #####.####
 #####F####
 ```
 
 <details><summary>Çözüm</summary>
 
-`↓↑↓→→↓→→↑↑→↓→↓←↑←↓↓↓`
+`↓↑↓→→↓→→↑↑→↓→↓←←←↑←←←↓→↑→↓←←↓→→→↑→↓↓`
 </details>
 
-**Bölüm 15** · Tarif: sos, peynir · En kısa çözüm: 26 hamle · Sucuk çöpe atılmadan çözülemez; kedi olmadan da çözülemez.
+**Bölüm 15 (Calzone)** · Tarif: sos, peynir, zeytin, biber · En kısa çözüm: 44 hamle · Kedi olmasaydı 50 hamlede çözülürdü: kayan sos kedide durur.
 
 ```
 ##########
 #@.....K##
 #.s~~~~:~#
-###...D:##
-#.P.R#.###
+#..b..D:##
+#.PzR#.###
 #...UC.###
 ######F###
 ```
 
 <details><summary>Çözüm</summary>
 
-`↓→→↓↓↓←←↑→→↓→↑←↑↑→→↑↑→↓↓↓↓`
+`↓→↓→→→←←←←↓↓→→↑↓←←↑→↑→→→←←←↓→↓→↑←↑↑→→↑↑→↓↓↓↓`
 </details>
 
 #### 4. Mutfak: Gece Vardiyası
@@ -340,39 +348,40 @@ en kısa çözümü bir çözücüyle denendi.
 Ketçap (`s`) ve mayonez (`y`) aynı tarifte. İki sos birlikteyken pizzanın üstünde şişeden sıkılmış
 kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaşıkla sürülmüş gibi durur.
 
-**Bölüm 16 (Amerikan)** · Tarif: sos, mayonez · En kısa çözüm: 13 hamle · İki şişe yan yana; biri ötekinin yolunu kesiyor.
+**Bölüm 16 (Amerikan)** · Tarif: sos, mayonez, peynir, mısır · En kısa çözüm: 27 hamle
 
 ```
-########
-#@.....#
-#..sy..#
-#......#
-#..D...#
-###F####
+#########
+#@......#
+#..sy...#
+#.......#
+#.p.D.i.#
+#.......#
+####F####
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→↓↓→→↑←↑←↓↓↓`
+`→→↓↑→↓↓→→→↓←←←↑↑←↓←←↓→→↑→↓↓`
 </details>
 
-**Bölüm 17 (Ranch)** · Tarif: sos, mayonez · En kısa çözüm: 20 hamle · Yağlı zemin olmasaydı 28 hamlede çözülürdü: ketçap hamura kadar kayar.
+**Bölüm 17 (Ranch)** · Tarif: sos, mayonez, fesleğen, domates · En kısa çözüm: 40 hamle · Yağlı zemin olmasaydı 48 hamlede çözülürdü: ketçap hamura kadar kayar.
 
 ```
 ##########
 #@.......#
 #.s~~~~~D#
 #.y......#
-#........#
+#..l..t..#
 ########F#
 ```
 
 <details><summary>Çözüm</summary>
 
-`↓→←↓↓→↑←↑→↑→→→→→→↓↓↓`
+`↓→←↓↓→↑←↑→↑→→→→→→↓↓←←←↓→→↑←←←←←↓→→→→→↑→↓`
 </details>
 
-**Bölüm 18 (Karışık)** · Tarif: sos, mayonez, peynir · En kısa çözüm: 31 hamle · Kedisiz 37, yağlı zemin olmadan 35 hamlede çözülürdü.
+**Bölüm 18 (Gurme)** · Tarif: sos, mayonez, peynir, zeytin, biber · En kısa çözüm: 45 hamle · Kedisiz 53, yağlı zemin olmadan 51 hamlede çözülürdü.
 
 ```
 ##########
@@ -380,13 +389,13 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 #.s~~~~:~#
 #.y...D:##
 #.P.R.####
-#####.####
+#.z.b.####
 #####F####
 ```
 
 <details><summary>Çözüm</summary>
 
-`↓→←↓→→→→↑↑→↓→↓←↑←↓←←←←↓→→→↑→→↓↓`
+`↓→←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←←↓→→↓→←↑←←↓→→→←↑→↑→→↓↓`
 </details>
 
 ### İlerleme
@@ -394,6 +403,8 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 - Bölümler sırayla açılır: bir bölüm bitince sonraki açılır.
 - İlerleme otomatik kaydedilir: açılan bölümler, yıldızlar ve her bölümdeki en iyi hamle sayısı.
   Oyunu kapatıp açınca kalınan yerden devam edilir.
+- Kayıt dosyasında haritaların sürümü yazar. Haritalar değişince sürüm artırılır ve eski
+  kayıtlar yok sayılır, çünkü eski bölümlerin hamle sayıları yeni haritalara uymaz.
 
 ### Yıldızlar
 

@@ -276,6 +276,7 @@ class MenuSatiri extends Button:
 			if ResourceLoader.exists(yol):
 				_araclar.append(load(yol))
 		if _bitti:
+			tooltip_text = "En iyi: %d hamle" % ilerleme.en_iyi(no)
 			# Sağ üst köşede
 			var yildizlar := Yildizlar.new(Bolumler.yildiz(no, ilerleme.en_iyi(no)), 4.5)
 			yildizlar.anchor_left = 1.0
@@ -307,13 +308,16 @@ class MenuSatiri extends Button:
 					draw_texture_rect(resim, Rect2(x, 17, 13, 13), false)
 					x += 14.0
 		else:
-			draw_string(metin, Vector2(30, 27), ", ".join(PackedStringArray(bolum["tarif"])),
+			var adlar := PackedStringArray()
+			for ad in bolum["tarif"]:
+				adlar.append(Bolumler.malzeme_adi(ad).to_lower())
+			draw_string(metin, Vector2(30, 27), ", ".join(adlar),
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 8, koyu)
 		# Sağda: yıldızlar ve en iyi hamle; sıradaki bölümde öneri; kilitlide damga
 		var sag := size.x - 6
 		if _bitti:
-			draw_string(metin, Vector2(sag - 80, 27), "en iyi %d hamle" % Genel.ilerleme.en_iyi(no),
-					HORIZONTAL_ALIGNMENT_RIGHT, 80, 8, Color("8a7a6a"))
+			draw_string(metin, Vector2(sag - 60, 27), "%d hamle" % Genel.ilerleme.en_iyi(no),
+					HORIZONTAL_ALIGNMENT_RIGHT, 60, 8, Color("8a7a6a"))
 		elif _acik:
 			_egik_etiket(Vector2(sag - 32, 23), "Şefin önerisi", Tema.FESLEGEN_YESILI, Tema.UN_BEYAZI, true)
 		else:

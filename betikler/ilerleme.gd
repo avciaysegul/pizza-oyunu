@@ -4,7 +4,9 @@ extends RefCounted
 ## Dosyaya JSON olarak kaydedilir; oyunu kapatıp açınca kalınan yerden devam edilir.
 
 const DOSYA := "user://ilerleme.json"
-const SURUM := 1
+## Haritalar değişince artırılır: eski sürümün kayıtları yeni haritalara uymaz, yok sayılır.
+## 2: her pizzada en az 4 malzeme olan yeni haritalar.
+const SURUM := 2
 
 var _en_iyi := {}  # bölüm no (int) -> en az hamle (int)
 
@@ -45,10 +47,13 @@ func sozluk() -> Dictionary:
 	return {"surum": SURUM, "en_iyi": en_iyi_metin}
 
 
-## sozluk()'ün tersi. Bozuk ya da eksik değerler atlanır.
+## sozluk()'ün tersi. Bozuk ya da eksik değerler atlanır; başka sürümün kayıtları yok sayılır.
 func sozlukten(veri: Variant) -> void:
 	_en_iyi.clear()
 	if not veri is Dictionary or not veri.get("en_iyi") is Dictionary:
+		return
+	var surum: Variant = veri.get("surum")
+	if not (surum is float or surum is int) or int(surum) != SURUM:
 		return
 	var en_iyi_metin: Dictionary = veri["en_iyi"]
 	for anahtar in en_iyi_metin:
