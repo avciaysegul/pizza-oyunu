@@ -14,6 +14,8 @@ const YumusakHareket := preload("res://betikler/yumusak_hareket.gd")
 const KARE := 32
 const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
 const SARSINTI_SURESI := 0.18  # saniye: aşçı duvara yürüyünce yerinde sarsılır
+const PISME_SURESI := 0.9  # saniye: pizza fırına girince ateş parlar, sonra bölüm sonu penceresi açılır
+const PISMIS_HAMUR := Color("ffd9a8")  # pişmiş pizzanın kabuğu: hamur çiziminin üstüne bu renk
 const CIZIMLER := "res://varliklar/cizimler/%s.png"
 const EKRAN := Vector2(480, 270)
 const YAZI_BOYU := 10
@@ -78,6 +80,7 @@ var _sarsinti := 0.0  # kalan sarsılma süresi
 var _sarsinti_yonu := Vector2.ZERO
 var _zaman := 0.0  # fırınların ateşi için
 var _yerler := YumusakHareket.new(_merkez)  # her şeyin ekranda göründüğü, kayarak ilerleyen yer
+var _pisme := -1.0  # pizza fırına gireli geçen süre; fırında pizza yoksa eksi
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 
@@ -185,7 +188,7 @@ func _hamle_yap(yon: Vector2i) -> void:
 			Ses.cal("kayma")
 		Bolum.Sonuc.PISTI:
 			Ses.cal("firin")
-			_bolum_sonunu_goster()
+			_pisme = 0.0  # pencere, ateş parlayıp söndükten sonra _process'te açılır
 
 
 ## Az önce malzeme işleyen istasyon (rende ya da bıçak): üstündeki malzeme değişen istasyon.
@@ -272,7 +275,12 @@ func _bolum_sonunu_goster() -> void:
 	var icerik: VBoxContainer = _bolum_sonu.get_meta("icerik")
 	for eski in icerik.get_children():
 		eski.queue_free()
-	icerik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI, 16, true))
+	var baslik := HBoxContainer.new()
+	baslik.alignment = BoxContainer.ALIGNMENT_CENTER
+	baslik.add_theme_constant_override("separation", 6)
+	baslik.add_child(_pismis_pizza())
+	baslik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI, 16, true))
+	icerik.add_child(baslik)
 	var yildiz := Bolumler.yildiz(bolum_no, bolum.hamle)
 	var yildizlar := Yildizlar.new(yildiz, 9.0)
 	icerik.add_child(yildizlar)
@@ -298,6 +306,37 @@ func _bolum_sonunu_goster() -> void:
 	(ilk if ilk else tekrar).grab_focus()
 
 
+## Bölüm sonu penceresindeki pişmiş pizza: altın rengi kabuk, üstünde bu bölümün malzemeleri.
+## Fırından çıkar gibi küçükten büyüyerek gelir.
+func _pismis_pizza() -> Control:
+	var pizza := Control.new()
+	pizza.custom_minimum_size = Vector2(40, 40)
+	pizza.pivot_offset = Vector2(20, 20)
+	pizza.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var katmanlar: Array[Texture2D] = []
+	for ad in ["hamur"] + _pizza_katmanlari():
+		if _cizimler.has(ad):
+			katmanlar.append(_cizimler[ad])
+	pizza.draw.connect(func():
+		for i in katmanlar.size():
+			pizza.draw_texture_rect(katmanlar[i], Rect2(Vector2.ZERO, pizza.size), false,
+					PISMIS_HAMUR if i == 0 else Color.WHITE))
+	pizza.scale = Vector2(0.3, 0.3)
+	pizza.create_tween().tween_property(pizza, "scale", Vector2.ONE, 0.45) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return pizza
+
+
+## Hamurdaki malzemelerin pizza katmanı çizimleri, sos en altta olacak sırayla.
+func _pizza_katmanlari() -> Array:
+	var sos_katmani := "ustu_sos_zikzak" if "mayonez" in bolum.tarif else "ustu_sos"
+	var liste := []
+	for ad in MALZEME_RENKLERI:
+		if ad in bolum.hamurdakiler:
+			liste.append(sos_katmani if ad == "sos" else "ustu_" + ad)
+	return liste
+
+
 # --- Canlılık efektleri ---
 
 ## Fırının ateşi sürekli yandığı için ekran her karede yeniden çizilir.
@@ -308,12 +347,25 @@ func _process(delta: float) -> void:
 	_poflar = _poflar.filter(func(pof: Dictionary) -> bool: return pof["zaman"] < POF_SURESI)
 	_sarsinti = maxf(_sarsinti - delta, 0.0)
 	_yerler.ilerlet(bolum, delta)
+	if _pisme >= 0.0:
+		var onceki := _pisme
+		_pisme += delta
+		if onceki < PISME_SURESI and _pisme >= PISME_SURESI and bolum.bitti:
+			_bolum_sonunu_goster()
 	queue_redraw()
 
 
 func _efektleri_sil() -> void:
 	_poflar.clear()
 	_sarsinti = 0.0
+	_pisme = -1.0  # pişerken geri alınırsa pencere açılmaz
+
+
+## Pizza fırına girince ateşin parlaması: 0'dan yükselir, PISME_SURESI sonunda yeniden 0.
+func _parlama() -> float:
+	if _pisme < 0.0:
+		return 0.0
+	return sin(clampf(_pisme / PISME_SURESI, 0.0, 1.0) * PI)
 
 
 ## Hamurun çevresinde dışa doğru açılıp sönen küçük un bulutları.
@@ -378,6 +430,7 @@ func _draw() -> void:
 	for giden in _yerler.kaybolanlar:  # hamura ya da çöpe giderken
 		_malzeme_ciz(giden["yer"], giden["ad"], 9.0, true)
 	_poflari_ciz()
+	_firin_isigini_ciz()
 	for i in bolum.kediler.size():
 		_kediyi_ciz(_yerler.kediler[i] if i < _yerler.kediler.size() else _merkez(bolum.kedi_konumu(i)))
 	_asciyi_ciz()
@@ -410,7 +463,10 @@ func _zemini_ciz() -> void:
 					var agiz := Rect2(alan.position + Vector2(9, 16), Vector2(14, 9))
 					draw_rect(agiz, FIRIN_AGZI)
 				# Fırın çiziminin ağzındaki korun üstünde canlı ateş; her fırın kendi ritminde yanar.
-				Alev.ciz(self, alan.position + Vector2(16.25, 28), 15, 17, _zaman, x * 3.1 + y * 1.7)
+				# Pizza bu fırına girince ateş bir an harlanır.
+				var harl := _parlama() if bolum.bitti and kare == bolum.hamur else 0.0
+				Alev.ciz(self, alan.position + Vector2(16.25, 28), 15 * (1.0 + 0.3 * harl),
+						17 * (1.0 + 0.8 * harl), _zaman * (1.0 + harl), x * 3.1 + y * 1.7)
 			else:
 				if bolum.yagli_mi(kare):
 					if not _cizim("yagli", merkez):
@@ -513,19 +569,38 @@ func _malzeme_ciz(merkez: Vector2, ad: String, yaricap: float, tabak: bool) -> v
 			HORIZONTAL_ALIGNMENT_CENTER, yaricap * 2, 8, harf_rengi)
 
 
+## Pizza fırına girince fırının çevresine yayılıp sönen sıcak ışık.
+func _firin_isigini_ciz() -> void:
+	var harl := _parlama()
+	if harl <= 0.0 or not bolum.bitti:
+		return
+	var merkez := _merkez(bolum.hamur)
+	for i in 4:
+		draw_circle(merkez, 14.0 + i * 9.0, Color(1.0, 0.62, 0.2, 0.13 * harl))
+
+
 func _hamuru_ciz() -> void:
 	var merkez := _yerler.hamur
+	# Pişerken pizza fırının ağzında küçülüp kaybolur.
+	var olcek := 1.0
+	var gorunur := 1.0
+	if bolum.bitti and _pisme >= 0.0:
+		var t := clampf((_pisme - 0.08) / 0.3, 0.0, 1.0)
+		if t >= 1.0:
+			return
+		olcek = 1.0 - 0.45 * t
+		gorunur = 1.0 - t
 	var bozuk_renk := Color("a8a070")  # bozuk hamur küflü, yeşilimsi görünür
-	if not _cizim("hamur", merkez, 1.0, bozuk_renk if bolum.bozuk else Color.WHITE):
+	var boya := Color(bozuk_renk if bolum.bozuk else Color.WHITE, gorunur)
+	if not _cizim("hamur", merkez, olcek, boya):
 		_yuvarlak(merkez, 13.0, BOZUK_HAMUR if bolum.bozuk else HAMUR)
-	var boya := bozuk_renk if bolum.bozuk else Color.WHITE
 	# Tarif malzemeleri pizzanın katmanları olarak, hep aynı sırayla: önce sos, sonra peynir...
 	# Ketçapla mayonezin birlikte olduğu bölümlerde ketçap da şişeden zikzak sıkılır.
 	var sos_katmani := "ustu_sos_zikzak" if "mayonez" in bolum.tarif else "ustu_sos"
 	var digerleri: Array = []
 	for ad in MALZEME_RENKLERI:
 		var katman: String = sos_katmani if ad == "sos" else "ustu_" + ad
-		if ad in bolum.hamurdakiler and not _cizim(katman, merkez, 1.0, boya):
+		if ad in bolum.hamurdakiler and not _cizim(katman, merkez, olcek, boya):
 			digerleri.append(ad)  # katman çizimi yoksa küçük hâliyle
 	# İşlenmemiş malzemeler (pizzayı bozanlar) küçük hâlleriyle, katmanların üstünde.
 	for ad in bolum.hamurdakiler:
