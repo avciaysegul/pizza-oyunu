@@ -61,18 +61,6 @@ const INGILIZCE := {
 	"Tam ekran": "Fullscreen",
 	"Dil": "Language",
 	"Geri": "Back",
-	"Yapımcılar": "Credits",
-	# Yapımcılar (adisyon)
-	"Aşçılar": "Cooks",
-	"Kedi sesi": "Cat sound",
-	"Yazı tipleri": "Fonts",
-	"Çizimler": "Art",
-	"Claude ile, Python'da çizildi": "Drawn in Python with Claude",
-	"Motor": "Engine",
-	"TOPLAM": "TOTAL",
-	"%d pizza": "%d pizzas",
-	"Afiyet olsun!": "Enjoy your meal!",
-	"Yine bekleriz!": "Come again!",
 	# Oyun
 	"Geri al": "Undo",
 	"Baştan": "Restart",

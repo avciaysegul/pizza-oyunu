@@ -8,7 +8,6 @@ const ANA_MENU := "res://sahneler/menu.tscn"
 const BOLUM_SECME := "res://sahneler/bolum_secme.tscn"
 const OYUN := "res://sahneler/oyun.tscn"
 const AYARLAR := "res://sahneler/ayarlar.tscn"
-const JENERIK := "res://sahneler/jenerik.tscn"
 const SIPARISLER := "res://sahneler/siparis_tahtasi.tscn"
 
 var ilerleme := Ilerleme.new()

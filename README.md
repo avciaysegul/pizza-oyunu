@@ -22,7 +22,7 @@ fırına götürdüğümüz bir bulmaca oyunu.
 Şimdilik ana menü (dükkân önü), bölüm seçme ekranı (menü kartı) ve 1-18. bölümler (dört mutfak) çizimleriyle oynanabiliyor. Oyun sırasında Esc ya da sağ üstteki düğme duraklatma penceresini açar; oradan başka bölüme geçilebilir ya da en kısa çözüm izlenebilir (çözüm izlenen denemede yıldız verilmez).
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
 Ana menüdeki (ve bölüm seçme ekranındaki) **Siparişler** düğmesi sipariş tahtasını açar; düğmedeki kırmızı yuvarlak bekleyen müşteri sayısını gösterir. Tezgâhta en çok üç müşteri, açılmış bölümlerden birinin pizzasını bir hamle sınırıyla ister (normal müşteri 2 yıldızın sınırını, "Acelesi var!" diyen müşteri en kısa çözüme yakın bir sınırı). Pizza sınırı aşmadan fırına girerse müşteri bahşiş bırakır; sınır dolarsa müşteri gider. İstenmeyen bir sipariş balonun köşesindeki × ile geçilebilir. Her durumda gidenin yerine başka bir pizza isteyen yeni bir müşteri gelir. Siparişler ve bahşiş ilerlemeyle birlikte kaydedilir.
-Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri, dil (Türkçe ya da İngilizce) ve tam ekran değiştirilebilir. İlk açılışta dil, bilgisayarın diline göre seçilir. Ayarlar'daki "Yapımcılar" düğmesi, yapanları ve kullanılan seslerin, müziğin ve yazı tiplerinin kaynaklarını bir pizzacı adisyonu olarak gösterir.
+Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri, dil (Türkçe ya da İngilizce) ve tam ekran değiştirilebilir. İlk açılışta dil, bilgisayarın diline göre seçilir.
 
 İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Taş Fırın Pizzacısı\ilerleme.json`. Baştan başlamak için
 bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
@@ -58,7 +58,6 @@ sağ üstteki düğme duraklatır.
   - `alev.gd`: menüdeki ve oyundaki fırınlarda kıpırdayan, kıvılcım saçan canlı ateş
   - `ceviri.gd`: oyunun İngilizcesi; kodda Türkçe metinler `tr()` içinden geçer
   - `siparisler.gd`: sipariş tahtasının kuralları (müşteriler, hamle sınırı, bahşiş); `siparis_tahtasi.gd`: tahta ekranı
-  - `jenerik.gd`: Yapımcılar ekranı (yazar kasadan çıkan adisyon)
   - `dokunma.gd`: dokunarak ve kaydırarak yürüme yönü
   - `yumusak_hareket.gd`: aşçı, hamur, kedi ve malzemelerin yeni karelerine kayarak gitmesi (yalnızca çizim)
   - `oyun.gd`: oyun ekranı; tuşları okur, bölümü çizer, duraklatma ve bölüm sonu pencerelerini gösterir
