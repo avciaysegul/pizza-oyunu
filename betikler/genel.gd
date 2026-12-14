@@ -14,6 +14,8 @@ var ilerleme := Ilerleme.new()
 var secili_bolum := 1
 ## Oynanan siparişin ilerleme.siparisler'deki sırası; sipariş oynanmıyorsa -1.
 var aktif_siparis := -1
+## Son sipariş bittiğinde sabrı tükenip tezgâhtan giden müşterilerin adları; tahta bir kez gösterir.
+var sabri_bitenler: Array = []
 ## Sipariş tahtasından Geri ile dönülecek ekran: tahtaya nereden gelindiyse.
 var tahtadan_donus := ANA_MENU
 

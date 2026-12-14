@@ -1,5 +1,5 @@
 extends "res://testler/temel_test.gd"
-## Sipariş tahtası (betikler/siparisler.gd) ve siparişlerin kaydı (betikler/ilerleme.gd).
+## Sipariş tahtası (betikler/siparisler.gd): iş günü, sabır, teslim, kaçırma ve kayıt.
 
 const Siparisler := preload("res://betikler/siparisler.gd")
 const Ilerleme := preload("res://betikler/ilerleme.gd")
@@ -20,21 +20,38 @@ func _ilerleme(bitenler: int) -> Ilerleme:
 	return i
 
 
-func test_yalnizca_acik_bolum_kadar_musteri_gelir() -> void:
-	var i := _ilerleme(0)
+## Gün açılmış, tezgâhı dolu bir ilerleme.
+func _acilmis(bitenler := 6, tohum := 1) -> Ilerleme:
+	var i := _ilerleme(bitenler)
+	Siparisler.tahtayi_doldur(i, _rng(tohum))
+	return i
+
+
+func test_ilk_gun_acilir() -> void:
+	var i := _ilerleme(5)
 	dogru(Siparisler.tahtayi_doldur(i, _rng()), "tahta değişti")
-	esit(i.siparisler.size(), 1, "yalnızca 1. bölüm açık: tek müşteri")
+	esit(i.gun["no"], 1, "1. gün")
+	esit(i.siparisler.size(), Siparisler.MASA, "tezgâh dolu")
+	esit(i.gun["kuyruk"], Siparisler.GUNLUK_MUSTERI - Siparisler.MASA, "gerisi kapıda")
+	esit(Siparisler.bekleyen(i), Siparisler.GUNLUK_MUSTERI, "bugünün bütün müşterileri bekliyor")
+	for s in i.siparisler:
+		esit(s["sabir"], Siparisler.SABIR, "sabır dolu")
+		dogru(s["yeni"], "yeni gelen")
+	yanlis(Siparisler.tahtayi_doldur(i, _rng(2)), "dolu tahtaya dokunulmaz")
+
+
+func test_tek_bolum_acikken_tek_musteri() -> void:
+	var i := _ilerleme(0)
+	Siparisler.tahtayi_doldur(i, _rng())
+	esit(i.siparisler.size(), 1, "tek açık bölüm: tezgâhta tek müşteri")
 	esit(i.siparisler[0]["bolum"], 1, "1. bölümün siparişi")
 	yanlis(i.siparisler[0]["aceleci"], "bitirilmemiş bölümde aceleci müşteri yok")
-	i = _ilerleme(5)
-	Siparisler.tahtayi_doldur(i, _rng())
-	esit(i.siparisler.size(), Siparisler.MASA, "yeterince açık bölüm varsa tezgâh dolu")
+	esit(i.gun["kuyruk"], Siparisler.GUNLUK_MUSTERI - 1, "gerisi kapıda")
 
 
 func test_ayni_bolum_musteri_ve_yer_tekrarlanmaz() -> void:
 	for tohum in 20:
-		var i := _ilerleme(4)
-		Siparisler.tahtayi_doldur(i, _rng(tohum))
+		var i := _acilmis(4, tohum)
 		var bolumler := {}
 		var musteriler := {}
 		var yerler := {}
@@ -46,13 +63,6 @@ func test_ayni_bolum_musteri_ve_yer_tekrarlanmaz() -> void:
 		esit(bolumler.size(), Siparisler.MASA, "farklı bölümler (tohum %d)" % tohum)
 		esit(musteriler.size(), Siparisler.MASA, "farklı müşteriler (tohum %d)" % tohum)
 		esit(yerler.size(), Siparisler.MASA, "farklı yerler (tohum %d)" % tohum)
-	yanlis(Siparisler.tahtayi_doldur(_doldurulmus(), _rng(99)), "dolu tahtaya dokunulmaz")
-
-
-func _doldurulmus() -> Ilerleme:
-	var i := _ilerleme(6)
-	Siparisler.tahtayi_doldur(i, _rng())
-	return i
 
 
 func test_hamle_siniri() -> void:
@@ -64,63 +74,105 @@ func test_hamle_siniri() -> void:
 				"%d. bölümün aceleci siparişi yapılabilir" % no)
 
 
-func test_teslim() -> void:
-	var i := _doldurulmus()
-	var siparis: Dictionary = i.siparisler[1]
-	var sinir := Siparisler.sinir(siparis)
-	esit(Siparisler.teslim_et(i, 1, sinir + 1, _rng()), 0, "sınır aşıldı: bahşiş yok")
-	esit(i.siparisler[1], siparis, "sipariş yerinde")
-	esit(Siparisler.teslim_et(i, 1, sinir, _rng()), Siparisler.bahsis(siparis), "tam sınırda teslim")
-	esit(i.bahsis, Siparisler.bahsis(siparis), "bahşiş eklendi")
-	esit(i.teslim_sayisi, 1, "teslim sayıldı")
-	esit(i.siparisler.size(), Siparisler.MASA, "yerine yeni müşteri geldi")
-	esit(i.siparisler[1]["yer"], siparis["yer"], "yeni müşteri aynı yerde")
-	yanlis(i.siparisler[1] == siparis, "başka bir sipariş")
-	esit(Siparisler.teslim_et(i, 9, 1, _rng()), 0, "olmayan sipariş")
+func test_aceleci_gunler_ilerledikce_artar() -> void:
+	dogru(Siparisler.aceleci_olasiligi(1) < Siparisler.aceleci_olasiligi(4), "artar")
+	esit(Siparisler.aceleci_olasiligi(100), Siparisler.ACELECI_EN_COK, "bir sınırda durur")
 
 
-func test_yenile_baska_musteri_ve_pizza_getirir() -> void:
-	for tohum in 20:
-		var i := _doldurulmus()
-		var giden: Dictionary = i.siparisler[0]
-		Siparisler.yenile(i, 0, _rng(tohum))
-		var gelen: Dictionary = i.siparisler[0]
-		esit(gelen["yer"], giden["yer"], "aynı yer")
-		yanlis(gelen["bolum"] == giden["bolum"], "başka pizza (tohum %d)" % tohum)
-		yanlis(gelen["musteri"] == giden["musteri"], "başka müşteri (tohum %d)" % tohum)
-		yanlis(Siparisler.tahtayi_doldur(i, _rng()), "tahta hâlâ geçerli")
-	# Tek bölüm açıkken aynı pizza yine istenebilir, ama müşteri değişir.
-	var tek := _ilerleme(0)
-	Siparisler.tahtayi_doldur(tek, _rng())
-	var ilk: Dictionary = tek.siparisler[0]
-	Siparisler.yenile(tek, 0, _rng(5))
-	esit(tek.siparisler[0]["bolum"], 1, "tek açık bölüm")
-	yanlis(tek.siparisler[0]["musteri"] == ilk["musteri"], "başka müşteri")
+func test_teslim_ve_sabir() -> void:
+	var i := _acilmis()
+	var teslim: Dictionary = i.siparisler[1]
+	var digerleri: Array = [i.siparisler[0], i.siparisler[2]]
+	var sinir := Siparisler.sinir(teslim)
+	var sonuc := Siparisler.teslim_et(i, 1, sinir + 1, _rng())
+	esit(sonuc["bahsis"], 0, "sınır aşıldı: bahşiş yok")
+	esit(i.siparisler[1], teslim, "sipariş yerinde")
+	sonuc = Siparisler.teslim_et(i, 1, sinir, _rng())
+	esit(sonuc["bahsis"], Siparisler.bahsis(teslim), "tam sınırda teslim")
+	esit(i.bahsis, Siparisler.bahsis(teslim), "bahşiş eklendi")
+	esit(i.gun["teslim"], 1, "bugün teslim edilen")
+	esit(i.gun["bahsis"], Siparisler.bahsis(teslim), "bugünün bahşişi")
+	yanlis(teslim in i.siparisler, "müşteri çıktı")
+	for d in digerleri:
+		esit(d["sabir"], Siparisler.SABIR - 1, "bekleyenlerin sabrı azaldı")
+	esit(i.siparisler.size(), Siparisler.MASA, "kapıdan yeni müşteri girdi")
+	esit(i.gun["kuyruk"], Siparisler.GUNLUK_MUSTERI - Siparisler.MASA - 1, "kapıdaki sıra kısaldı")
+	var gelen: Dictionary = i.siparisler.filter(func(s): return not s in digerleri)[0]
+	esit(gelen["yer"], teslim["yer"], "boşalan yere geçti")
+	yanlis(gelen["bolum"] == teslim["bolum"], "az önceki pizzayı istemez")
+
+
+func test_sabri_biten_gider() -> void:
+	var i := _acilmis()
+	i.siparisler[0]["sabir"] = 1
+	var sabirsiz: Dictionary = i.siparisler[0]
+	var ad: String = Siparisler.musteri(sabirsiz)["ad"]
+	var sonuc := Siparisler.teslim_et(i, 1, 1, _rng())
+	esit(sonuc["gidenler"], [ad], "sabrı biten gitti")
+	for s in i.siparisler:
+		yanlis(s["musteri"] == sabirsiz["musteri"] or s["bolum"] == sabirsiz["bolum"], "giden hemen geri gelmez")
+	yanlis(sabirsiz in i.siparisler, "tezgâhtan kalktı")
+	esit(i.gun["kacan"], 1, "kaçan sayıldı")
+	esit(i.siparisler.size(), Siparisler.MASA, "iki yere de kapıdan müşteri girdi")
+	esit(i.gun["kuyruk"], 0, "sıra bitti")
+
+
+func test_kacirilan_musteri_gider_yerine_sira_gelir() -> void:
+	var i := _acilmis()
+	var kacan: Dictionary = i.siparisler[0]
+	var gidenler := Siparisler.kacir(i, 0, _rng())
+	esit(gidenler, [], "kimsenin sabrı bitmedi")
+	esit(i.gun["kacan"], 1, "kaçan sayıldı")
+	esit(i.bahsis, 0, "bahşiş yok")
+	yanlis(kacan in i.siparisler, "müşteri gitti")
+	esit(i.siparisler.size(), Siparisler.MASA, "kapıdan yeni müşteri girdi")
+
+
+func test_gun_biter_ve_yeni_gun_baslar() -> void:
+	var i := _acilmis()
+	var n := 0
+	while not i.siparisler.is_empty() and n < 20:
+		Siparisler.teslim_et(i, 0, 1, _rng(n))
+		n += 1
+	dogru(Siparisler.gun_bitti_mi(i), "gün bitti")
+	esit(i.gun["teslim"] + i.gun["kacan"], Siparisler.GUNLUK_MUSTERI, "bugünün bütün müşterileri")
+	esit(Siparisler.bekleyen(i), 0, "bekleyen yok")
+	yanlis(Siparisler.tahtayi_doldur(i, _rng()), "biten günde kendiliğinden müşteri gelmez")
+	Siparisler.yeni_gun(i, _rng())
+	esit(i.gun["no"], 2, "2. gün")
+	esit(i.gun["teslim"], 0, "günün sayaçları sıfırlandı")
+	esit(Siparisler.bekleyen(i), Siparisler.GUNLUK_MUSTERI, "yeni müşteriler")
+	yanlis(Siparisler.gun_bitti_mi(i), "gün sürüyor")
 
 
 func test_kapanan_bolumun_siparisi_atilir() -> void:
-	var i := _ilerleme(0)
-	i.siparisler = [{"musteri": 0, "bolum": 7, "aceleci": false, "yer": 0},
-			{"musteri": 9, "bolum": 1, "aceleci": false, "yer": 1}]
+	var i := _acilmis(0)
+	i.siparisler = [{"musteri": 0, "bolum": 7, "aceleci": false, "yer": 0, "sabir": 3, "yeni": false},
+			{"musteri": 9, "bolum": 1, "aceleci": false, "yer": 1, "sabir": 3, "yeni": false}]
 	Siparisler.tahtayi_doldur(i, _rng())
-	esit(i.siparisler.size(), 1, "geçersizler atıldı, bir yenisi geldi")
+	esit(i.siparisler.size(), 1, "geçersizler atıldı, sıradan biri geldi")
 	esit(i.siparisler[0]["bolum"], 1, "açık bölüm")
 
 
 func test_kayit_ve_bozuk_veri() -> void:
-	var i := _doldurulmus()
+	var i := _acilmis()
 	i.bahsis = 35
 	i.teslim_sayisi = 2
+	Siparisler.teslim_et(i, 0, 1, _rng())
 	var j := Ilerleme.new()
 	j.sozlukten(JSON.parse_string(JSON.stringify(i.sozluk())))
 	esit(j.siparisler, i.siparisler, "siparişler")
-	esit(j.bahsis, 35, "bahşiş")
-	esit(j.teslim_sayisi, 2, "teslim sayısı")
+	esit(j.gun, i.gun, "gün")
+	esit(j.bahsis, i.bahsis, "bahşiş")
+	esit(j.teslim_sayisi, 3, "teslim sayısı")
 	var veri: Dictionary = i.sozluk()
 	veri["bahsis"] = "çok"
+	veri["gun"] = {"no": "bir"}
 	veri["siparisler"] = [{"musteri": 1}, "bozuk", {"musteri": 0, "bolum": 2, "aceleci": true, "yer": 1}]
 	j.sozlukten(JSON.parse_string(JSON.stringify(veri)))
 	esit(j.bahsis, 0, "bozuk bahşiş sıfır")
+	esit(j.gun["no"], 0, "bozuk gün: hiç açılmamış")
 	esit(j.siparisler.size(), 1, "yalnızca düzgün sipariş okunur")
+	esit(j.siparisler[0]["sabir"], 3, "sabrı yazılmamış eski kayıt: tam sabır")
 	j.sozlukten({"surum": Ilerleme.SURUM, "en_iyi": {}})
 	esit(j.siparisler.size(), 0, "siparişsiz eski kayıt")

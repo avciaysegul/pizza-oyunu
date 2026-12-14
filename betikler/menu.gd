@@ -136,7 +136,7 @@ func _kapiyi_ac() -> void:
 	_tween.tween_callback(_dugmeleri_goster)
 
 
-## Peynir sarısı Siparişler düğmesi; sağ kenarına oturan kırmızı bir yuvarlakta tezgâhta bekleyen müşteri sayısı.
+## Peynir sarısı Siparişler düğmesi; sağ kenarına oturan kırmızı bir yuvarlakta bugün bekleyen müşteri sayısı.
 func _siparisler_dugmesi() -> Button:
 	var ilerleme = Genel.ilerleme
 	if Siparisler.tahtayi_doldur(ilerleme, RandomNumberGenerator.new()):
@@ -155,7 +155,7 @@ func _siparisler_dugmesi() -> Button:
 		d.add_theme_stylebox_override(durum, kutu)
 	for ad in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		d.add_theme_color_override(ad, KONTUR)
-	var sayi: int = ilerleme.siparisler.size()
+	var sayi: int = Siparisler.bekleyen(ilerleme)
 	if sayi > 0:
 		var rozet := Control.new()
 		rozet.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -167,7 +167,7 @@ func _siparisler_dugmesi() -> Button:
 			rozet.draw_string(Tema.baslik_yazisi(), m + Vector2(-6, 3.2), str(sayi), HORIZONTAL_ALIGNMENT_CENTER,
 					12, 9, KREM))
 		d.add_child(rozet)
-		d.tooltip_text = tr("Tezgâhta %d müşteri bekliyor") % sayi
+		d.tooltip_text = tr("Bugün %d müşteri bekliyor") % sayi
 	return d
 
 

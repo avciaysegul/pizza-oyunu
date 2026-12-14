@@ -10,7 +10,13 @@ const DOSYA := "user://ilerleme.json"
 const SURUM := 2
 
 var _en_iyi := {}  # bölüm no (int) -> en az hamle (int)
-var siparisler: Array = []  # {"musteri": int, "bolum": int, "aceleci": bool, "yer": int}
+## Tezgâhtaki siparişler: {"musteri": int, "bolum": int, "aceleci": bool, "yer": int, "sabir": int,
+## "yeni": bool (tahtada geliş animasyonu henüz gösterilmedi)}
+var siparisler: Array = []
+## Dükkânın iş günü: kaçıncı gün (0: hiç açılmadı), kapıda sırada bekleyen, bugün teslim edilen,
+## kaçan ve kazanılan bahşiş; "son_gidenler": az önce gidenlerin bölümleri ve müşterileri (hemen
+## geri gelmesinler).
+var gun := _bos_gun()
 var bahsis := 0
 var teslim_sayisi := 0
 
@@ -49,7 +55,11 @@ func sozluk() -> Dictionary:
 	for no in _en_iyi:
 		en_iyi_metin[str(no)] = _en_iyi[no]
 	return {"surum": SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
-			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi}
+			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "gun": gun.duplicate(true)}
+
+
+static func _bos_gun() -> Dictionary:
+	return {"no": 0, "kuyruk": 0, "teslim": 0, "kacan": 0, "bahsis": 0}
 
 
 ## sozluk()'ün tersi. Bozuk ya da eksik değerler atlanır; başka sürümün kayıtları yok sayılır.
@@ -58,6 +68,7 @@ func sozlukten(veri: Variant) -> void:
 	siparisler.clear()
 	bahsis = 0
 	teslim_sayisi = 0
+	gun = _bos_gun()
 	if not veri is Dictionary or not veri.get("en_iyi") is Dictionary:
 		return
 	var surum: Variant = veri.get("surum")
@@ -75,7 +86,16 @@ func sozlukten(veri: Variant) -> void:
 			if s is Dictionary and s.get("aceleci") is bool and _sayi(s.get("musteri"), -1) >= 0 \
 					and _sayi(s.get("bolum"), -1) >= 1 and _sayi(s.get("yer"), -1) >= 0:
 				siparisler.append({"musteri": _sayi(s["musteri"]), "bolum": _sayi(s["bolum"]),
-						"aceleci": s["aceleci"], "yer": _sayi(s["yer"])})
+						"aceleci": s["aceleci"], "yer": _sayi(s["yer"]), "sabir": maxi(_sayi(s.get("sabir"), 3), 1),
+						"yeni": s.get("yeni") == true})
+	if veri.get("gun") is Dictionary:
+		var g: Dictionary = veri["gun"]
+		for ad in gun:
+			gun[ad] = _sayi(g.get(ad))
+		var son: Variant = g.get("son_gidenler")
+		if son is Dictionary and son.get("bolumler") is Array and son.get("musteriler") is Array:
+			gun["son_gidenler"] = {"bolumler": son["bolumler"].map(func(x): return _sayi(x)),
+					"musteriler": son["musteriler"].map(func(x): return _sayi(x))}
 
 
 ## JSON'dan gelen sayı (JSON'da sayılar float olur); sayı değilse ya da eksiyse yedek.

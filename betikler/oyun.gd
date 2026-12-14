@@ -447,8 +447,10 @@ func _siparisi_teslim_et() -> void:
 	_siparis_bitti = true
 	var sinir := Siparisler.sinir(_siparis)
 	Genel.bolum_bitti(bolum_no, bolum.hamle)  # bölüm de bitmiş sayılır (rekor ve sonraki bölüm)
-	var kazanc := Siparisler.teslim_et(Genel.ilerleme, Genel.aktif_siparis, bolum.hamle,
+	var sonuc := Siparisler.teslim_et(Genel.ilerleme, Genel.aktif_siparis, bolum.hamle,
 			RandomNumberGenerator.new())
+	var kazanc: int = sonuc["bahsis"]
+	Genel.sabri_bitenler = sonuc["gidenler"]
 	Genel.aktif_siparis = -1
 	Genel.ilerleme.kaydet()
 	var icerik := _pencereyi_bosalt()
@@ -470,18 +472,18 @@ func _siparisi_teslim_et() -> void:
 	tahta.grab_focus()
 
 
-## Siparişin hamle sınırı doldu: müşteri gider, tahtada yerine yeni bir müşteri gelir.
+## Siparişin hamle sınırı doldu: müşteri gider (gün sonunda kaçan sayılır); kapıda sıra varsa yerine
+## sıradaki girer.
 ## Bölüm, sipariş olmadan baştan oynanabilir.
 func _musteri_gitti() -> void:
 	if _siparis.is_empty() or bolum.bitti:
 		return
-	Siparisler.yenile(Genel.ilerleme, Genel.aktif_siparis, RandomNumberGenerator.new())
+	Genel.sabri_bitenler = Siparisler.kacir(Genel.ilerleme, Genel.aktif_siparis, RandomNumberGenerator.new())
 	Genel.aktif_siparis = -1
 	Genel.ilerleme.kaydet()
 	var icerik := _pencereyi_bosalt()
 	icerik.add_child(Tema.yazi(tr("Müşteri bekleyemedi!"), KIRMIZI, 16, true))
 	icerik.add_child(_musteri_satiri(tr("%d hamle oldu, daha fazla bekleyemem.") % Siparisler.sinir(_siparis)))
-	icerik.add_child(Tema.yazi(tr("Tezgâhta seni yeni bir müşteri bekliyor."), KONTUR))
 	var tahta := Tema.dugme(tr("Sipariş tahtası"), func(): Genel.ekrana_git(Genel.SIPARISLER))
 	Tema.birincil_yap(tahta)
 	icerik.add_child(tahta)
