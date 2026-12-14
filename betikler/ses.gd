@@ -6,6 +6,7 @@ extends Node
 ## Ayarları (ses düzeyleri, tam ekran) de bu dosya uygular.
 
 const Ayarlar := preload("res://betikler/ayarlar.gd")
+const Ceviri := preload("res://betikler/ceviri.gd")
 
 const SESLER := "res://varliklar/sesler/%s"
 ## Oyunun çaldığı bütün sesler (dosya adları, uzantısız).
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_muzik_calar.bus = MUZIK_KANALI
 	add_child(_muzik_calar)
 
+	Ceviri.yukle()
 	ayarlar.yukle()
 	uygula()
 	# Bütün düğmeler tıklanınca ses çıkarsın; her ekranda ayrı ayrı bağlamaya gerek kalmasın.
@@ -71,10 +73,11 @@ func muzigi_baslat() -> void:
 	_muzik_calar.play()
 
 
-## Ayarlardaki ses düzeylerini ve tam ekranı uygular. Ayarlar değişince çağrılır.
+## Ayarlardaki ses düzeylerini, dili ve tam ekranı uygular. Ayarlar değişince çağrılır.
 func uygula() -> void:
 	_duzey(MUZIK_KANALI, ayarlar.muzik)
 	_duzey(EFEKT_KANALI, ayarlar.efekt)
+	TranslationServer.set_locale(ayarlar.dil)
 	if OS.has_feature("web") or DisplayServer.get_name() == "headless":
 		return
 	var istenen := DisplayServer.WINDOW_MODE_FULLSCREEN if ayarlar.tam_ekran else DisplayServer.WINDOW_MODE_WINDOWED

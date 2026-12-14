@@ -39,7 +39,7 @@ func _ready() -> void:
 	for m in range(1, mutfak_sayisi + 1):
 		_sayfalar.append(_sayfa_olustur(m))
 
-	var geri := Tema.dugme("Ana menü", _geri)
+	var geri := Tema.dugme(tr("Ana menü"), _geri)
 	geri.position = Vector2(KART.position.x, 2)
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
@@ -59,9 +59,9 @@ func _ready() -> void:
 
 	_odak_sirasini_kur()
 
-	_onceki = _ok_dugmesi("◀ önceki sayfa", -1)
+	_onceki = _ok_dugmesi(tr("◀ önceki sayfa"), -1)
 	_onceki.position = Vector2(KART.position.x + 10, KART.end.y - 21)
-	_sonraki = _ok_dugmesi("sonraki sayfa ▶", 1)
+	_sonraki = _ok_dugmesi(tr("sonraki sayfa ▶"), 1)
 	_sonraki.position = Vector2(KART.end.x - 84, KART.end.y - 21)
 
 	# Açılışta son oynanan bölüm (açıksa) ya da açık olan son bölüm seçili gelir.
@@ -94,11 +94,11 @@ func _sayfa_olustur(mutfak: int) -> Control:
 	sayfa.size = Vector2(yari, KART.size.y)
 	sayfa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sayfa)
-	var baslik := Tema.yazi(Bolumler.MUTFAKLAR[mutfak - 1], YESIL, 15, true)
+	var baslik := Tema.yazi(Bolumler.mutfak_adi(mutfak), YESIL, 15, true)
 	baslik.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	baslik.position = Vector2(16, 6)
 	sayfa.add_child(baslik)
-	var not_yazisi := Tema.yazi(Bolumler.MUTFAK_NOTLARI[mutfak - 1], SOLUK.darkened(0.2), 8)
+	var not_yazisi := Tema.yazi(Bolumler.mutfak_notu(mutfak), SOLUK.darkened(0.2), 8)
 	not_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	not_yazisi.position = Vector2(16, 27)
 	sayfa.add_child(not_yazisi)
@@ -231,7 +231,7 @@ func _draw() -> void:
 	draw_polyline(yildiz + PackedVector2Array([yildiz[0]]), Tema.KONTUR, 1.0)
 	if _yaprak_sayisi > 1:
 		draw_string(Tema.metin_yazisi(), Vector2(KART.position.x, KART.end.y - 10),
-				"sayfa %d / %d" % [_yaprak + 1, _yaprak_sayisi], HORIZONTAL_ALIGNMENT_CENTER, KART.size.x, 8, SOLUK)
+				tr("sayfa %d / %d") % [_yaprak + 1, _yaprak_sayisi], HORIZONTAL_ALIGNMENT_CENTER, KART.size.x, 8, SOLUK)
 
 
 ## Menüdeki bir pizza satırı (bir bölüm). İçini kendisi çizer; fareyle ya da odakla sarı yanar.
@@ -276,7 +276,7 @@ class MenuSatiri extends Button:
 			if ResourceLoader.exists(yol):
 				_araclar.append(load(yol))
 		if _bitti:
-			tooltip_text = "En iyi: %d hamle" % ilerleme.en_iyi(no)
+			tooltip_text = tr("En iyi: %d hamle") % ilerleme.en_iyi(no)
 			# Sağ üst köşede
 			var yildizlar := Yildizlar.new(Bolumler.yildiz(no, ilerleme.en_iyi(no)), 4.5)
 			yildizlar.anchor_left = 1.0
@@ -294,7 +294,7 @@ class MenuSatiri extends Button:
 		var koyu := Tema.KONTUR if _acik else SOLUK_YAZI
 		var kirmizi := Tema.KIRMIZI if _acik else Color("d2b2a8")
 		draw_string(kalin, Vector2(2, 23), str(no), HORIZONTAL_ALIGNMENT_CENTER, 24, 16, kirmizi)
-		draw_string(kalin, Vector2(30, 14), bolum["ad"], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, koyu)
+		draw_string(kalin, Vector2(30, 14), Bolumler.bolum_adi(no), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, koyu)
 		# Tarifteki malzemelerin resimleri; ince bir çizgiden sonra araçlar ve engeller
 		var x := 30.0
 		if _acik:
@@ -311,17 +311,25 @@ class MenuSatiri extends Button:
 			var adlar := PackedStringArray()
 			for ad in bolum["tarif"]:
 				adlar.append(Bolumler.malzeme_adi(ad).to_lower())
-			draw_string(metin, Vector2(30, 27), ", ".join(adlar),
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 8, koyu)
+			# Sağdaki damgaya değmesin: sığmazsa küçülür, yine sığmazsa sonu "…" ile kesilir.
+			var yer := size.x - 6 - 58 - 30
+			var boy := 8
+			var yazi := ", ".join(adlar)
+			if metin.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > yer:
+				boy = 7
+			while adlar.size() > 1 and metin.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > yer:
+				adlar.remove_at(adlar.size() - 1)
+				yazi = ", ".join(adlar) + "…"
+			draw_string(metin, Vector2(30, 27), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, koyu)
 		# Sağda: yıldızlar ve en iyi hamle; sıradaki bölümde öneri; kilitlide damga
 		var sag := size.x - 6
 		if _bitti:
-			draw_string(metin, Vector2(sag - 60, 27), "%d hamle" % Genel.ilerleme.en_iyi(no),
+			draw_string(metin, Vector2(sag - 60, 27), tr("%d hamle") % Genel.ilerleme.en_iyi(no),
 					HORIZONTAL_ALIGNMENT_RIGHT, 60, 8, Color("8a7a6a"))
 		elif _acik:
-			_egik_etiket(Vector2(sag - 32, 23), "Şefin önerisi", Tema.FESLEGEN_YESILI, Tema.UN_BEYAZI, true)
+			_egik_etiket(Vector2(sag - 32, 23), tr("Şefin önerisi"), Tema.FESLEGEN_YESILI, Tema.UN_BEYAZI, true)
 		else:
-			_egik_etiket(Vector2(sag - 26, 23), "Bugün yok", Color.TRANSPARENT, Color("b5485a"), false)
+			_egik_etiket(Vector2(sag - 26, 23), tr("Bugün yok"), Color.TRANSPARENT, Color("b5485a"), false)
 
 	## Hafif eğik bir etiket (dolu: zeminli) ya da damga (yalnız çerçeve).
 	func _egik_etiket(merkez: Vector2, yazi: String, zemin: Color, renk: Color, dolu: bool) -> void:

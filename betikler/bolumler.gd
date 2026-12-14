@@ -331,8 +331,22 @@ static func etiketler(no: int) -> Array:
 	return sonuc
 
 
+## Bölümün ekranda görünen adı, seçili dilde.
+static func bolum_adi(no: int) -> String:
+	return TranslationServer.translate(LISTE[no - 1]["ad"])
+
+
+## Mutfağın adı ve menü kartındaki notu, seçili dilde. mutfak: 1'den başlar.
+static func mutfak_adi(mutfak: int) -> String:
+	return TranslationServer.translate(MUTFAKLAR[mutfak - 1])
+
+
+static func mutfak_notu(mutfak: int) -> String:
+	return TranslationServer.translate(MUTFAK_NOTLARI[mutfak - 1])
+
+
 static func malzeme_adi(ad: String) -> String:
-	return MALZEME_ADLARI.get(ad, ad.capitalize())
+	return TranslationServer.translate(MALZEME_ADLARI.get(ad, ad.capitalize()))
 
 
 static func sayi() -> int:

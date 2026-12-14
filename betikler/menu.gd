@@ -52,7 +52,7 @@ var _kapi := 0.0:  # 0 kapalı, 1 açık
 		_kapi = deger
 		queue_redraw()
 var _balon := 0.0  # aşçının konuşma balonu: 0 görünmez, 1 tam
-var _selam: String = SELAMLAR.pick_random()
+var _selam := ""  # _ready'de, dil ayarı uygulandıktan sonra seçilir
 var _dugmeler: VBoxContainer  # kapının ardında: Oyuna başla, Ayarlar, Çıkış
 var _kapi_alani: Control  # kapalı kapının üstünde görünmez alan: fare üstüne gelince kapıyı açar
 var _cizimler := {}
@@ -63,6 +63,7 @@ var _fare_ascida := false
 
 
 func _ready() -> void:
+	_selam = tr(SELAMLAR.pick_random())
 	theme = Tema.olustur()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	for ad in ["asci", "kedi"]:
@@ -78,7 +79,7 @@ func _ready() -> void:
 	_dugmeler.modulate.a = 0.0
 	_dugmeler.visible = false
 	add_child(_dugmeler)
-	var basla := Tema.dugme("Oyuna başla", func(): Genel.ekrana_git(Genel.BOLUM_SECME))
+	var basla := Tema.dugme(tr("Oyuna başla"), func(): Genel.ekrana_git(Genel.BOLUM_SECME))
 	Tema.birincil_yap(basla)
 	basla.add_theme_font_size_override("font_size", 12)
 	for durum in ["normal", "hover", "pressed"]:  # dar kapıya sığsın diye yan boşluklar az
@@ -87,10 +88,10 @@ func _ready() -> void:
 		kutu.content_margin_right = 4
 	basla.custom_minimum_size.y = 30
 	_dugmeler.add_child(basla)
-	_dugmeler.add_child(Tema.dugme("Ayarlar", func(): Genel.ekrana_git(Genel.AYARLAR)))
+	_dugmeler.add_child(Tema.dugme(tr("Ayarlar"), func(): Genel.ekrana_git(Genel.AYARLAR)))
 	# Web sürümünde oyunu kapatmak tarayıcı sekmesinin işi.
 	if not OS.has_feature("web"):
-		_dugmeler.add_child(Tema.dugme("Çıkış", func(): get_tree().quit()))
+		_dugmeler.add_child(Tema.dugme(tr("Çıkış"), func(): get_tree().quit()))
 
 	# Fare kapalı kapının üstüne gelince kapı beklemeden açılır.
 	_kapi_alani = Control.new()
@@ -355,7 +356,7 @@ func _kapi_ciz() -> void:
 		draw_line(ip, levha.position + Vector2(levha.size.x - 6 * oran, 0), KONTUR, 1.0)
 		draw_rect(levha, KIRMIZI)
 		draw_rect(levha, KONTUR, false, 1.0)
-		draw_string(Tema.LOGO_YAZISI, Vector2(levha.position.x, levha.position.y + 16), "Açık",
+		draw_string(Tema.LOGO_YAZISI, Vector2(levha.position.x, levha.position.y + 16), tr("Açık"),
 				HORIZONTAL_ALIGNMENT_CENTER, levha.size.x, 13, KREM)
 
 

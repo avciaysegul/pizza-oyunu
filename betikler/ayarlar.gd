@@ -1,6 +1,8 @@
 extends RefCounted
-## Oyuncunun ayarları: müzik ve efekt sesi (0-1) ve tam ekran. Dosyaya JSON olarak kaydedilir.
+## Oyuncunun ayarları: müzik ve efekt sesi (0-1), tam ekran ve dil. Dosyaya JSON olarak kaydedilir.
 ## Ayarları uygulayan (sesi kısan, pencereyi büyüten) betikler/ses.gd'dir; bu dosya yalnızca değerler.
+
+const Ceviri := preload("res://betikler/ceviri.gd")
 
 const DOSYA := "user://ayarlar.json"
 const MUZIK := 0.6
@@ -9,10 +11,11 @@ const EFEKT := 0.8
 var muzik := MUZIK
 var efekt := EFEKT
 var tam_ekran := false
+var dil := Ceviri.varsayilan_dil()  # "tr" ya da "en"
 
 
 func sozluk() -> Dictionary:
-	return {"muzik": muzik, "efekt": efekt, "tam_ekran": tam_ekran}
+	return {"muzik": muzik, "efekt": efekt, "tam_ekran": tam_ekran, "dil": dil}
 
 
 ## sozluk()'ün tersi. Bozuk ya da eksik değerler varsayılanda kalır; ses 0-1 arasına sıkıştırılır.
@@ -20,6 +23,7 @@ func sozlukten(veri: Variant) -> void:
 	muzik = MUZIK
 	efekt = EFEKT
 	tam_ekran = false
+	dil = Ceviri.varsayilan_dil()
 	if not veri is Dictionary:
 		return
 	if veri.get("muzik") is float or veri.get("muzik") is int:
@@ -28,6 +32,8 @@ func sozlukten(veri: Variant) -> void:
 		efekt = clampf(veri["efekt"], 0.0, 1.0)
 	if veri.get("tam_ekran") is bool:
 		tam_ekran = veri["tam_ekran"]
+	if veri.get("dil") in Ceviri.DILLER:
+		dil = veri["dil"]
 
 
 func kaydet(yol := DOSYA) -> bool:

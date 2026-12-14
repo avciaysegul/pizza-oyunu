@@ -1,8 +1,11 @@
 extends Control
-## Ayarlar ekranı: müzik ve efekt sesi, tam ekran. Değişiklik hemen duyulur ya da görülür;
-## ekrandan çıkarken (Geri ya da Esc) dosyaya kaydedilir.
+## Ayarlar ekranı: müzik ve efekt sesi, dil, tam ekran. Değişiklik hemen duyulur ya da görülür;
+## ekrandan çıkarken (Geri ya da Esc) dosyaya kaydedilir. Dil değişince ekran yeni dilde yeniden kurulur.
 
 const Tema := preload("res://betikler/tema.gd")
+const Ceviri := preload("res://betikler/ceviri.gd")
+
+static var _dil_secili := false  # dil değişip ekran yeniden kurulunca odak dil düğmesinde kalsın
 
 
 func _ready() -> void:
@@ -21,19 +24,30 @@ func _ready() -> void:
 	kutu.add_theme_constant_override("separation", 8)
 	orta.add_child(kutu)
 
-	kutu.add_child(Tema.yazi("Ayarlar", Tema.PEYNIR_SARISI, Tema.BASLIK_BOYU))
+	kutu.add_child(Tema.yazi(tr("Ayarlar"), Tema.PEYNIR_SARISI, Tema.BASLIK_BOYU))
 	var ayarlar = Ses.ayarlar
-	var muzik := _kaydirac(kutu, "Müzik", ayarlar.muzik, func(deger: float):
+	var muzik := _kaydirac(kutu, tr("Müzik"), ayarlar.muzik, func(deger: float):
 		Ses.ayarlar.muzik = deger
 		Ses.uygula())
-	_kaydirac(kutu, "Efektler", ayarlar.efekt, func(deger: float):
+	_kaydirac(kutu, tr("Efektler"), ayarlar.efekt, func(deger: float):
 		Ses.ayarlar.efekt = deger
 		Ses.uygula()
 		Ses.cal("itme"))  # ne kadar yüksek olduğu duyulsun
+	# Dil: basınca öteki dile geçer.
+	var dil_sirasi := HBoxContainer.new()
+	dil_sirasi.add_theme_constant_override("separation", 8)
+	var dil_yazisi := Tema.yazi(tr("Dil"))
+	dil_yazisi.custom_minimum_size.x = 60
+	dil_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	dil_sirasi.add_child(dil_yazisi)
+	var dil := Tema.dugme(Ceviri.DILLER[ayarlar.dil], _dili_degistir)
+	dil.custom_minimum_size.x = 120
+	dil_sirasi.add_child(dil)
+	kutu.add_child(dil_sirasi)
 	# Web sürümünde tam ekranı tarayıcı yönetir.
 	if not OS.has_feature("web"):
 		var tam := CheckButton.new()
-		tam.text = "Tam ekran"
+		tam.text = tr("Tam ekran")
 		tam.button_pressed = ayarlar.tam_ekran
 		# Düğme kutusu beyaz olduğu için yazı koyu.
 		for ad in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
@@ -45,10 +59,22 @@ func _ready() -> void:
 		kutu.add_child(tam)
 
 	kutu.add_child(Control.new())  # boşluk
-	var geri := Tema.dugme("Geri", _geri)
+	var geri := Tema.dugme(tr("Geri"), _geri)
 	geri.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	kutu.add_child(geri)
-	muzik.grab_focus()
+	if _dil_secili:
+		_dil_secili = false
+		dil.grab_focus()
+	else:
+		muzik.grab_focus()
+
+
+func _dili_degistir() -> void:
+	var diller := Ceviri.DILLER.keys()
+	Ses.ayarlar.dil = diller[(diller.find(Ses.ayarlar.dil) + 1) % diller.size()]
+	Ses.uygula()
+	_dil_secili = true
+	Genel.ekrana_git(Genel.AYARLAR)
 
 
 func _kaydirac(kutu: VBoxContainer, ad: String, deger: float, degisince: Callable) -> HSlider:

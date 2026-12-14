@@ -106,8 +106,8 @@ func _ready() -> void:
 	katman.add_child(kok)
 	kok.add_child(_duraklat_dugmesi())
 	# Alt köşelerde, başparmağın yetiştiği yerde: geri al ve baştan başla (Z ve R tuşlarının işi).
-	_kose_dugmesi(kok, "Geri al", "Hamleyi geri al (Z)", KEY_Z, false)
-	_kose_dugmesi(kok, "Baştan", "Bölümü baştan başlat (R)", KEY_R, true)
+	_kose_dugmesi(kok, tr("Geri al"), tr("Hamleyi geri al (Z)"), KEY_Z, false)
+	_kose_dugmesi(kok, tr("Baştan"), tr("Bölümü baştan başlat (R)"), KEY_R, true)
 	_duraklatma = Tema.pencere()
 	_duraklatma.hide()
 	kok.add_child(_duraklatma)
@@ -246,7 +246,7 @@ func _isleyen_istasyon(onceki: Dictionary) -> String:
 func _duraklat_dugmesi() -> Button:
 	var d := Button.new()
 	d.focus_mode = Control.FOCUS_NONE
-	d.tooltip_text = "Duraklat (Esc)"
+	d.tooltip_text = tr("Duraklat (Esc)")
 	d.position = Vector2(EKRAN.x - 26, 5)
 	d.size = Vector2(21, 21)
 	d.pressed.connect(func():
@@ -282,17 +282,17 @@ func _duraklat() -> void:
 		icerik.remove_child(eski)
 		eski.queue_free()
 	icerik.add_theme_constant_override("separation", 4)  # altı düğme ekrana sığsın
-	icerik.add_child(Tema.yazi("%d. %s" % [bolum_no, Bolumler.LISTE[bolum_no - 1]["ad"]], KIRMIZI, 15, true))
-	var devam := Tema.dugme("Devam et", _devam)
+	icerik.add_child(Tema.yazi("%d. %s" % [bolum_no, Bolumler.bolum_adi(bolum_no)], KIRMIZI, 15, true))
+	var devam := Tema.dugme(tr("Devam et"), _devam)
 	Tema.birincil_yap(devam)
 	icerik.add_child(devam)
-	icerik.add_child(Tema.dugme("Baştan başla", _bastan_basla))
+	icerik.add_child(Tema.dugme(tr("Baştan başla"), _bastan_basla))
 	if Bolumler.cozum(bolum_no) != "":
-		var izle := Tema.dugme("Çözümü izle", _cozumu_izle)
-		izle.tooltip_text = "Bölüm baştan başlar ve en kısa çözüm oynatılır. Bu denemede yıldız verilmez."
+		var izle := Tema.dugme(tr("Çözümü izle"), _cozumu_izle)
+		izle.tooltip_text = tr("Bölüm baştan başlar ve en kısa çözüm oynatılır. Bu denemede yıldız verilmez.")
 		icerik.add_child(izle)
-	icerik.add_child(Tema.dugme("Bölüm seç", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
-	icerik.add_child(Tema.dugme("Ana menü", func(): Genel.ekrana_git(Genel.ANA_MENU)))
+	icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	icerik.add_child(Tema.dugme(tr("Ana menü"), func(): Genel.ekrana_git(Genel.ANA_MENU)))
 	var onceki_var := bolum_no > 1
 	var sonraki_var := bolum_no < Bolumler.sayi() and Genel.ilerleme.acik_mi(bolum_no + 1)
 	if onceki_var or sonraki_var:
@@ -304,7 +304,7 @@ func _duraklat() -> void:
 			if (yon == -1 and not onceki_var) or (yon == 1 and not sonraki_var):
 				continue
 			var no: int = bolum_no + yon
-			var d := Tema.dugme("◀ %d. bölüm" % no if yon == -1 else "%d. bölüm ▶" % no,
+			var d := Tema.dugme(tr("◀ %d. bölüm") % no if yon == -1 else tr("%d. bölüm ▶") % no,
 					func(): _bolumu_yukle(no))
 			d.add_theme_font_size_override("font_size", 10)
 			d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -354,28 +354,28 @@ func _bolum_sonunu_goster() -> void:
 	baslik.alignment = BoxContainer.ALIGNMENT_CENTER
 	baslik.add_theme_constant_override("separation", 6)
 	baslik.add_child(_pismis_pizza())
-	baslik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI, 16, true))
+	baslik.add_child(Tema.yazi(tr("Pizza pişti!"), KIRMIZI, 16, true))
 	icerik.add_child(baslik)
 	var yildiz := Bolumler.yildiz(bolum_no, bolum.hamle)
 	var yildizlar := Yildizlar.new(yildiz, 9.0)
 	icerik.add_child(yildizlar)
 	yildizlar.tek_tek_goster()
-	icerik.add_child(Tema.yazi("%d hamle (en kısa: %d)" % [bolum.hamle, en_kisa], KONTUR))
+	icerik.add_child(Tema.yazi(tr("%d hamle (en kısa: %d)") % [bolum.hamle, en_kisa], KONTUR))
 	if yildiz < 3:
 		var hedef := en_kisa if yildiz == 2 else Bolumler.iki_yildiz_siniri(bolum_no)
-		icerik.add_child(Tema.yazi("%d yıldız için en fazla %d hamle" % [yildiz + 1, hedef], KONTUR))
+		icerik.add_child(Tema.yazi(tr("%d yıldız için en fazla %d hamle") % [yildiz + 1, hedef], KONTUR))
 	if rekor and onceki != -1:
-		icerik.add_child(Tema.yazi("Yeni rekor! (önceki: %d)" % onceki, FESLEGEN_YESILI))
+		icerik.add_child(Tema.yazi(tr("Yeni rekor! (önceki: %d)") % onceki, FESLEGEN_YESILI))
 	if son_bolum:
-		icerik.add_child(Tema.yazi("Bütün bölümler bitti!", FESLEGEN_YESILI))
+		icerik.add_child(Tema.yazi(tr("Bütün bölümler bitti!"), FESLEGEN_YESILI))
 	var ilk: Button
 	if not son_bolum:
-		ilk = Tema.dugme("Sonraki bölüm", func(): _bolumu_yukle(bolum_no + 1))
+		ilk = Tema.dugme(tr("Sonraki bölüm"), func(): _bolumu_yukle(bolum_no + 1))
 		Tema.birincil_yap(ilk)
 		icerik.add_child(ilk)
-	var tekrar := Tema.dugme("Tekrar oyna", func(): _bolumu_yukle(bolum_no))
+	var tekrar := Tema.dugme(tr("Tekrar oyna"), func(): _bolumu_yukle(bolum_no))
 	icerik.add_child(tekrar)
-	icerik.add_child(Tema.dugme("Bölüm seç", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	_bolum_sonu.show()
 	Ses.cal("bitti")
 	(ilk if ilk else tekrar).grab_focus()
@@ -390,16 +390,16 @@ func _izlenmis_bolum_sonu() -> void:
 	baslik.alignment = BoxContainer.ALIGNMENT_CENTER
 	baslik.add_theme_constant_override("separation", 6)
 	baslik.add_child(_pismis_pizza())
-	baslik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI, 16, true))
+	baslik.add_child(Tema.yazi(tr("Pizza pişti!"), KIRMIZI, 16, true))
 	icerik.add_child(baslik)
-	icerik.add_child(Tema.yazi("Çözümü izlediğin için bu sefer yıldız yok.", KONTUR))
-	icerik.add_child(Tema.yazi("Şimdi sıra sende: %d hamlede yapabilir misin?" % bolum.hamle, KONTUR))
-	var dene := Tema.dugme("Kendim deneyeyim", func(): _bolumu_yukle(bolum_no))
+	icerik.add_child(Tema.yazi(tr("Çözümü izlediğin için bu sefer yıldız yok."), KONTUR))
+	icerik.add_child(Tema.yazi(tr("Şimdi sıra sende: %d hamlede yapabilir misin?") % bolum.hamle, KONTUR))
+	var dene := Tema.dugme(tr("Kendim deneyeyim"), func(): _bolumu_yukle(bolum_no))
 	Tema.birincil_yap(dene)
 	icerik.add_child(dene)
 	if bolum_no < Bolumler.sayi() and Genel.ilerleme.acik_mi(bolum_no + 1):
-		icerik.add_child(Tema.dugme("Sonraki bölüm", func(): _bolumu_yukle(bolum_no + 1)))
-	icerik.add_child(Tema.dugme("Bölüm seç", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+		icerik.add_child(Tema.dugme(tr("Sonraki bölüm"), func(): _bolumu_yukle(bolum_no + 1)))
+	icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	_bolum_sonu.show()
 	Ses.cal("bitti")
 	dene.grab_focus()
@@ -544,7 +544,7 @@ func _draw() -> void:
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
 	if _izlenen != "":
-		_yazi_ciz(Vector2(0, EKRAN.y - 6), "Çözüm oynatılıyor. Durdurmak için bir tuşa bas ya da dokun.",
+		_yazi_ciz(Vector2(0, EKRAN.y - 6), tr("Çözüm oynatılıyor. Durdurmak için bir tuşa bas ya da dokun."),
 				PEYNIR_SARISI, HORIZONTAL_ALIGNMENT_CENTER, EKRAN.x)
 
 
@@ -753,7 +753,7 @@ func _tarif_kartini_ciz() -> void:
 	var kart := Rect2(4, 4, 72, 20 + SATIR * satir_sayisi)
 	draw_rect(kart, UN_BEYAZI)
 	draw_rect(kart, DUVAR, false, 2.0)
-	draw_string(Tema.baslik_yazisi(), Vector2(kart.position.x, 16), "Tarif", HORIZONTAL_ALIGNMENT_CENTER,
+	draw_string(Tema.baslik_yazisi(), Vector2(kart.position.x, 16), tr("Tarif"), HORIZONTAL_ALIGNMENT_CENTER,
 			kart.size.x, 11, KIRMIZI)
 	var y := 20.0
 	for ad in bolum.tarif:
@@ -764,15 +764,15 @@ func _tarif_kartini_ciz() -> void:
 		_yazi_ciz(Vector2(21, y + 11), Bolumler.malzeme_adi(ad), KONTUR)
 		y += SATIR
 	if bolum.bozuk:
-		_yazi_ciz(Vector2(9, y + 11), "Bozuldu!", KIRMIZI)
-		_yazi_ciz(Vector2(9, y + 11 + SATIR), "Z: geri al", KONTUR)
+		_yazi_ciz(Vector2(9, y + 11), tr("Bozuldu!"), KIRMIZI)
+		_yazi_ciz(Vector2(9, y + 11 + SATIR), tr("Z: geri al"), KONTUR)
 
 
 ## Sağ üstte, duraklat düğmesinin solunda: bölümün numarası ve adı, altında hamle sayısı.
 func _sag_ustu_ciz() -> void:
 	var sag := EKRAN.x - 32
 	draw_string(Tema.baslik_yazisi(), Vector2(sag - 160, 16),
-			"%d. %s" % [bolum_no, Bolumler.LISTE[bolum_no - 1]["ad"]], HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
-	_yazi_ciz(Vector2(sag - 100, 29), "Hamle: %d" % bolum.hamle, PEYNIR_SARISI,
+			"%d. %s" % [bolum_no, Bolumler.bolum_adi(bolum_no)], HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
+	_yazi_ciz(Vector2(sag - 100, 29), tr("Hamle: %d") % bolum.hamle, PEYNIR_SARISI,
 			HORIZONTAL_ALIGNMENT_RIGHT, 100)
 
