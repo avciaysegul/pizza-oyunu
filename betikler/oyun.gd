@@ -10,6 +10,7 @@ const Tema := preload("res://betikler/tema.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
 const Alev := preload("res://betikler/alev.gd")
 const YumusakHareket := preload("res://betikler/yumusak_hareket.gd")
+const Dokunma := preload("res://betikler/dokunma.gd")
 
 const KARE := 32
 const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
@@ -86,6 +87,7 @@ var _pisme := -1.0  # pizza fırına gireli geçen süre; fırında pizza yoksa 
 var _izlenen := ""  # oynatılan çözüm; oynatılmıyorsa boş
 var _izleme_sirasi := 0  # sıradaki hamlenin çözümdeki yeri
 var _izleme_sayaci := 0.0
+var _dokunma_basi = null  # Vector2: parmağın (ya da farenin) indiği yer; basılı değilse null
 var _cozum_izlendi := false  # bu bölüm yüklendiğinden beri çözüm izlendiyse yıldız ve rekor verilmez
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
@@ -103,6 +105,9 @@ func _ready() -> void:
 	kok.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	katman.add_child(kok)
 	kok.add_child(_duraklat_dugmesi())
+	# Alt köşelerde, başparmağın yetiştiği yerde: geri al ve baştan başla (Z ve R tuşlarının işi).
+	_kose_dugmesi(kok, "Geri al", "Hamleyi geri al (Z)", KEY_Z, false)
+	_kose_dugmesi(kok, "Baştan", "Bölümü baştan başlat (R)", KEY_R, true)
 	_duraklatma = Tema.pencere()
 	_duraklatma.hide()
 	kok.add_child(_duraklatma)
@@ -142,24 +147,41 @@ func _unhandled_input(olay: InputEvent) -> void:
 			_devam()
 			get_viewport().set_input_as_handled()
 		return
+	# Dokunmatik ekranda dokunuşlar fare tıklaması olarak da gelir; ikisi aynı yoldan geçer.
+	var fare := olay as InputEventMouseButton
+	if fare and fare.button_index == MOUSE_BUTTON_LEFT:
+		if fare.pressed:
+			_dokunma_basi = fare.position
+		elif _dokunma_basi != null:
+			var yon := Dokunma.yon(_dokunma_basi, fare.position, _yerler.asci)
+			_dokunma_basi = null
+			if yon != Vector2i.ZERO and not bolum.bitti:
+				_hamle_yap(yon)
+				queue_redraw()
+		get_viewport().set_input_as_handled()
+		return
 	var tus_olayi := olay as InputEventKey
 	if tus_olayi == null or not tus_olayi.pressed:
 		return
-	var tus := tus_olayi.physical_keycode
-	var tekrar := tus_olayi.echo  # tuş basılı tutulunca gelen tekrarlar; yalnızca Z'de kullanılır
+	if _komut(tus_olayi.physical_keycode, tus_olayi.echo):
+		get_viewport().set_input_as_handled()
 
+
+## Bir tuşun işi; ekrandaki geri al ve baştan düğmeleri de bunu çağırır. İşlendiyse true.
+## tekrar: tuş basılı tutulunca gelen tekrarlar; yalnızca Z'de kullanılır.
+func _komut(tus: Key, tekrar := false) -> bool:
 	if tus == KEY_Z:
 		_efektleri_sil()
 		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
 			Ses.cal("geri")
 			_yerler.esitle(bolum)
 	elif tekrar:
-		return
+		return false
 	elif tus == KEY_ESCAPE:
 		if not bolum.bitti:
 			_duraklat()
 	elif bolum.bitti:
-		return  # bölüm sonu penceresindeki düğmeler fareyle ya da Enter'la seçilir
+		return false  # bölüm sonu penceresindeki düğmeler fareyle ya da Enter'la seçilir
 	elif YONLER.has(tus):
 		_hamle_yap(YONLER[tus])
 	elif tus == KEY_R:
@@ -168,12 +190,12 @@ func _unhandled_input(olay: InputEvent) -> void:
 			Ses.cal("geri")
 			_yerler.esitle(bolum)
 	else:
-		return
+		return false
 	if _bolum_sonu.visible and not bolum.bitti:
 		_bolum_sonu.hide()
 		get_viewport().gui_release_focus()
-	get_viewport().set_input_as_handled()
 	queue_redraw()
+	return true
 
 
 ## Hamleyi kurallara iletir, sonucuna göre ses çalar; pizza piştiyse bölüm sonunu gösterir.
@@ -234,6 +256,22 @@ func _duraklat_dugmesi() -> Button:
 		for x in [7.0, 12.0]:
 			d.draw_rect(Rect2(x, 5, 3, 11), KONTUR))
 	return d
+
+
+## Alt köşedeki küçük düğme (geri al, baştan). Odak almaz: ok tuşları aşçıyı yürütmeye devam etsin.
+func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: bool) -> void:
+	var d := Tema.dugme(metin, func():
+		if _izlenen != "":
+			_izlenen = ""
+		elif not _duraklatma.visible:
+			_komut(tus))
+	d.focus_mode = Control.FOCUS_NONE
+	d.tooltip_text = ipucu
+	d.add_theme_font_size_override("font_size", 10)
+	d.custom_minimum_size = Vector2(52, 24)  # parmakla rahat basılsın
+	kok.add_child(d)
+	d.size = d.get_combined_minimum_size()
+	d.position = Vector2(EKRAN.x - 4 - d.size.x if sagda else 4.0, EKRAN.y - 4 - d.size.y)
 
 
 ## Duraklatma penceresini bölüme göre yeniden kurar ve açar: devam, baştan, bölüm seçimi,
@@ -506,10 +544,8 @@ func _draw() -> void:
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
 	if _izlenen != "":
-		_yazi_ciz(Vector2(0, EKRAN.y - 6), "Çözüm oynatılıyor. Durdurmak için bir tuşa bas ya da tıkla.",
+		_yazi_ciz(Vector2(0, EKRAN.y - 6), "Çözüm oynatılıyor. Durdurmak için bir tuşa bas ya da dokun.",
 				PEYNIR_SARISI, HORIZONTAL_ALIGNMENT_CENTER, EKRAN.x)
-	else:
-		_yazi_ciz(Vector2(6, EKRAN.y - 6), "Z geri al   R baştan   Esc duraklat", UN_BEYAZI.darkened(0.3))
 
 
 func _kare(kare: Vector2i) -> Rect2:
