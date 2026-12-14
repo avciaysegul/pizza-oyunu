@@ -53,9 +53,10 @@ static func sinir(siparis: Dictionary) -> int:
 	return Bolumler.iki_yildiz_siniri(no) + ek
 
 
-## Bu kadar hamlede tezgâhta geçen dakika.
-static func dakika(hamle: int) -> int:
-	return ceili(hamle * HAMLE_DAKIKASI)
+## Bu kadar hamlede tezgâhta geçen dakika. Çay ocağı varsa bekleyenlere zaman daha yavaş geçer.
+static func dakika(hamle: int, ilerleme = null) -> int:
+	var hiz := Dukkan.CAYLI_DAKIKA if ilerleme != null and ilerleme.alindi_mi("cay") else HAMLE_DAKIKASI
+	return ceili(hamle * hiz)
 
 
 ## Bekleyen müşterinin hâli: "mutlu", "sikkin" ya da "kizgin".
@@ -82,12 +83,19 @@ static func gunluk_musteri(ilerleme) -> int:
 	return GUNLUK_MUSTERI + (1 if ilerleme.alindi_mi("tabela") else 0)
 
 
-static func bahsis(siparis: Dictionary) -> int:
-	return ACELECI_BAHSIS if siparis["aceleci"] else NORMAL_BAHSIS
+## Siparişin bahşişi; bahşiş kavanozu her bahşişe ekler.
+static func bahsis(siparis: Dictionary, ilerleme = null) -> int:
+	var kavanoz: int = Dukkan.KAVANOZ_BAHSISI if ilerleme != null and ilerleme.alindi_mi("kavanoz") else 0
+	return (ACELECI_BAHSIS if siparis["aceleci"] else NORMAL_BAHSIS) + kavanoz
 
 
 static func musteri(siparis: Dictionary) -> Dictionary:
 	return MUSTERILER[siparis["musteri"]]
+
+
+## Müşterinin seçili dildeki adı (Nermin Teyze -> Auntie Nermin).
+static func ad(siparis: Dictionary) -> String:
+	return TranslationServer.translate(musteri(siparis)["ad"])
 
 
 ## Müşterinin isteği, seçili dilde ve pizzanın adıyla.
@@ -185,12 +193,12 @@ static func _yeni_siparis(ilerleme, acik_bolumler: Array, rng: RandomNumberGener
 static func teslim_et(ilerleme, sira: int, hamle: int, rng: RandomNumberGenerator) -> Dictionary:
 	if sira < 0 or sira >= ilerleme.siparisler.size() or hamle > sinir(ilerleme.siparisler[sira]):
 		return {"bahsis": 0, "gidenler": []}
-	var kazanc := bahsis(ilerleme.siparisler[sira])
+	var kazanc := bahsis(ilerleme.siparisler[sira], ilerleme)
 	ilerleme.bahsis += kazanc
 	ilerleme.teslim_sayisi += 1
 	ilerleme.gun["teslim"] += 1
 	ilerleme.gun["bahsis"] += kazanc
-	return {"bahsis": kazanc, "gidenler": _siparis_bitti(ilerleme, sira, dakika(hamle), rng)}
+	return {"bahsis": kazanc, "gidenler": _siparis_bitti(ilerleme, sira, dakika(hamle, ilerleme), rng)}
 
 
 ## sira'daki müşteri hamle sınırı dolduğu için kaçar. Ötekiler sınır kadar hamle bekler, kapıdan yeni müşteri
@@ -199,7 +207,7 @@ static func kacir(ilerleme, sira: int, rng: RandomNumberGenerator) -> Array:
 	if sira < 0 or sira >= ilerleme.siparisler.size():
 		return []
 	ilerleme.gun["kacan"] += 1
-	return _siparis_bitti(ilerleme, sira, dakika(sinir(ilerleme.siparisler[sira])), rng)
+	return _siparis_bitti(ilerleme, sira, dakika(sinir(ilerleme.siparisler[sira]), ilerleme), rng)
 
 
 static func _siparis_bitti(ilerleme, sira: int, gecen: int, rng: RandomNumberGenerator) -> Array:
@@ -217,4 +225,4 @@ static func _siparis_bitti(ilerleme, sira: int, gecen: int, rng: RandomNumberGen
 	ilerleme.gun["son_gidenler"] = {"bolumler": gidenler.map(func(s): return s["bolum"]),
 			"musteriler": gidenler.map(func(s): return s["musteri"])}
 	tahtayi_doldur(ilerleme, rng)
-	return sabri_biten.map(func(s): return musteri(s)["ad"])
+	return sabri_biten.map(func(s): return ad(s))

@@ -20,6 +20,8 @@ var siparisler: Array = []
 var gun := _bos_gun()
 ## Dükkândan alınanlar (betikler/dukkan.gd'deki kimlikler).
 var alinanlar: Array = []
+## Alınmış ama oyuncunun kaldırıp depoya koyduğu süsler.
+var depodakiler: Array = []
 var bahsis := 0
 var teslim_sayisi := 0
 
@@ -59,7 +61,7 @@ func sozluk() -> Dictionary:
 		en_iyi_metin[str(no)] = _en_iyi[no]
 	return {"surum": SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
 			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "gun": gun.duplicate(true),
-			"alinanlar": alinanlar.duplicate()}
+			"alinanlar": alinanlar.duplicate(), "depodakiler": depodakiler.duplicate()}
 
 
 static func _bos_gun() -> Dictionary:
@@ -74,6 +76,7 @@ func sozlukten(veri: Variant) -> void:
 	teslim_sayisi = 0
 	gun = _bos_gun()
 	alinanlar = []
+	depodakiler = []
 	if not veri is Dictionary or not veri.get("en_iyi") is Dictionary:
 		return
 	var surum: Variant = veri.get("surum")
@@ -100,6 +103,10 @@ func sozlukten(veri: Variant) -> void:
 		for id in veri["alinanlar"]:
 			if id is String and not id in alinanlar:
 				alinanlar.append(id)
+	if veri.get("depodakiler") is Array:
+		for id in veri["depodakiler"]:
+			if id is String and id in alinanlar and not id in depodakiler:
+				depodakiler.append(id)
 	if veri.get("gun") is Dictionary:
 		var g: Dictionary = veri["gun"]
 		for ad in gun:

@@ -111,7 +111,7 @@ func test_sabri_biten_gider() -> void:
 	i.siparisler[0]["bekledi"] = i.siparisler[0]["sabir"] - 1
 	i.siparisler[2]["sabir"] = 200
 	var sabirsiz: Dictionary = i.siparisler[0]
-	var ad: String = Siparisler.musteri(sabirsiz)["ad"]
+	var ad: String = Siparisler.ad(sabirsiz)
 	var sonuc := Siparisler.teslim_et(i, 1, 1, _rng())
 	esit(sonuc["gidenler"], [ad], "sabrı biten gitti")
 	for s in i.siparisler:

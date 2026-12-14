@@ -2,6 +2,7 @@ extends Control
 ## Sipariş tahtasının arkasında, dükkânın büyük penceresinden görünen cadde. Gökyüzü, güneş ya da ay,
 ## karşıdaki binaların pencereleri ve sokak lambaları oyuncunun bilgisayarındaki saate göre kendiliğinden
 ## değişir: sabah gün doğar, öğlen gök mavidir, akşam gün batar, gece lambalar ve pencereler yanar.
+## Karşı kaldırımdan saate uygun biri geçer (sabah simitçi, akşam köpeğini gezdiren...).
 ## Ayarlanacak bir şey yoktur. Pencere tahtadaki müşterilerin arkasında, PENCERE dikdörtgeninde durur.
 
 const Tema := preload("res://betikler/tema.gd")
@@ -105,7 +106,7 @@ func _draw() -> void:
 	draw_rect(Rect2(p.position.x, KALDIRIM_Y + 5, p.size.x, 14), Color("6c6f75").lerp(gece, karanlik * 0.7))
 	for x in range(int(p.position.x) + 8, int(p.end.x), 30):  # yol çizgileri
 		draw_rect(Rect2(x, KALDIRIM_Y + 11.5, 14, 1.5), Color("f2efe4").lerp(gece, karanlik * 0.6))
-	_araba(karanlik)
+	_yayalar(s, karanlik)
 	draw_rect(Rect2(p.position.x, KALDIRIM_Y + 19, p.size.x, p.end.y - KALDIRIM_Y - 19),
 			Color("c9c1b3").lerp(gece, karanlik * 0.7))
 	_sokak_lambalari(s)
@@ -195,25 +196,91 @@ func _binalar(karanlik: float) -> void:
 		draw_rect(Rect2(x + 6, KALDIRIM_Y - 14, en - 12, 14), vitrin.lerp(gece, karanlik * 0.2))
 
 
-## Arada bir yoldan geçen küçük bir araba; gece farları yanar.
-func _araba(karanlik: float) -> void:
-	const TUR := 14.0  # saniyede bir geçer
-	var t := fposmod(_zaman, TUR) / 5.0  # 5 saniyede geçer, sonra yol boş
+## Saate göre caddeden geçenler: sabah simitçi ve okula giden öğrenci, gündüz file çantalı teyze ve
+## bisikletli, akşam köpeğini gezdiren, gece yalnızca bir sokak kedisi.
+static func gecenler(s: float) -> Array:
+	s = fposmod(s, 24.0)
+	if s >= 6.0 and s < 10.0:
+		return ["simitci", "ogrenci"]
+	if s >= 10.0 and s < 17.0:
+		return ["teyze", "bisikletli"]
+	if s >= 17.0 and s < 21.5:
+		return ["kopekli", "teyze"]
+	return ["kedi"]
+
+
+## Biri karşı kaldırımdan geçer (bisikletli yoldan); TUR saniyede bir, yönü sırayla değişir.
+func _yayalar(s: float, karanlik: float) -> void:
+	const TUR := 9.0
+	const SURE := 7.0
+	var sira := int(_zaman / TUR)
+	var t := fposmod(_zaman, TUR) / SURE
 	if t > 1.0:
 		return
-	var x := PENCERE.end.x + 30 - t * (PENCERE.size.x + 60)
-	var y := KALDIRIM_Y + 7
-	var renk := Color("e0a43a").lerp(Color("4a4030"), karanlik * 0.6)
-	for parca in [Rect2(x, y + 3, 30, 7), Rect2(x + 6, y, 16, 5)]:
-		if parca.position.x < PENCERE.end.x and parca.end.x > PENCERE.position.x:
-			var kirp: Rect2 = parca.intersection(PENCERE)
-			draw_rect(kirp, renk)
-	for tx in [x + 6, x + 24]:
-		if tx > PENCERE.position.x and tx < PENCERE.end.x:
-			draw_circle(Vector2(tx, y + 10), 2.6, Color("2a2a2a"))
-	if karanlik > 0.3 and x > PENCERE.position.x + 8:
-		draw_colored_polygon(PackedVector2Array([Vector2(x, y + 5), Vector2(maxf(x - 28, PENCERE.position.x), y + 1),
-				Vector2(maxf(x - 28, PENCERE.position.x), y + 11)]), Color(1, 0.95, 0.7, 0.35))
+	var liste := gecenler(s)
+	var kim: String = liste[sira % liste.size()]
+	var yon := 1.0 if sira % 2 == 0 else -1.0
+	if kim == "bisikletli":
+		t = minf(t * 1.8, 1.01)  # bisiklet daha hızlı
+		if t > 1.0:
+			return
+	var x := PENCERE.position.x - 20 + t * (PENCERE.size.x + 40)
+	if yon < 0:
+		x = PENCERE.end.x + 20 - t * (PENCERE.size.x + 40)
+	var ayak := KALDIRIM_Y + 4.0
+	var golge := Color(0, 0, 0, 0.18)
+	var karart := func(c: Color) -> Color: return c.lerp(Color("20264a"), karanlik * 0.55)
+	var adim := sin(_zaman * 9.0)
+	var ten: Color = karart.call(Color("e8b48a"))
+	match kim:
+		"kedi":
+			var m := Vector2(x, ayak - 4)
+			draw_rect(Rect2(m.x - 6, m.y - 3, 12, 5), karart.call(Color("6b6b70")))
+			draw_circle(m + Vector2(7 * yon, -3), 3.0, karart.call(Color("6b6b70")))
+			draw_line(m + Vector2(-6 * yon, -1), m + Vector2(-10 * yon, -7), karart.call(Color("6b6b70")), 1.5)
+			for dx in [-4.0, 4.0]:
+				draw_line(m + Vector2(dx, 2), m + Vector2(dx + adim, 5), karart.call(Color("55555a")), 1.2)
+			if karanlik > 0.3:  # gece gözleri parlar
+				draw_circle(m + Vector2(8 * yon, -3.5), 0.7, Color("e8f27a"))
+		"bisikletli":
+			var y := KALDIRIM_Y + 12.0
+			for dx in [-6.0, 6.0]:
+				draw_arc(Vector2(x + dx, y), 4.0, 0, TAU, 12, karart.call(Color("2a2a2a")), 1.4)
+			draw_line(Vector2(x - 6, y), Vector2(x + 6, y), karart.call(Color("2e8b3a")), 1.5)
+			draw_line(Vector2(x, y), Vector2(x - 1, y - 9), karart.call(Color("2e8b3a")), 1.5)
+			_kisi(Vector2(x - 1, y - 4), karart.call(Color("2e8b3a")), ten, 0.0, 0.8)
+		_:
+			var govde: Color = karart.call({"simitci": Color("f2ede4"), "ogrenci": Color("3d7fd1"),
+					"teyze": Color("8a4f9e"), "kopekli": Color("7a5a3c")}[kim])
+			draw_rect(Rect2(x - 4, ayak - 1, 8, 2), golge)
+			_kisi(Vector2(x, ayak), govde, ten, adim, 1.0)
+			var bas := Vector2(x, ayak - 21)
+			if kim == "simitci":  # başında simit tablası
+				draw_rect(Rect2(bas.x - 8, bas.y - 6, 16, 2), karart.call(Color("8a5a32")))
+				for dx in [-5.0, 0.0, 5.0]:
+					draw_arc(Vector2(bas.x + dx, bas.y - 7.5), 2.2, 0, TAU, 8, karart.call(Color("c98a3a")), 1.4)
+			elif kim == "ogrenci":  # sırt çantası
+				draw_rect(Rect2(x - 4 * yon - (3 if yon > 0 else 0), ayak - 16, 3, 7), karart.call(Color("d7192f")))
+			elif kim == "teyze":  # file çanta
+				draw_rect(Rect2(x + 4 * yon - 2, ayak - 9, 4, 5), karart.call(Color("2e8b3a")))
+			elif kim == "kopekli":  # önünde tasmalı köpek
+				var kopek := Vector2(x + 13 * yon, ayak - 4)
+				draw_line(Vector2(x + 3 * yon, ayak - 11), kopek + Vector2(3 * yon, -3), karart.call(Color("d7192f")), 0.8)
+				draw_rect(Rect2(kopek.x - 5, kopek.y - 2, 10, 4), karart.call(Color("c98a4a")))
+				draw_circle(kopek + Vector2(6 * yon, -3), 2.6, karart.call(Color("c98a4a")))
+				for dx in [-4.0, 3.0]:
+					draw_line(kopek + Vector2(dx, 2), kopek + Vector2(dx - adim, 4), karart.call(Color("a06a30")), 1.2)
+
+
+## Küçük bir yaya: ayak noktası, giysi rengi, ten, adım (-1..1) ve ölçek.
+func _kisi(ayak: Vector2, govde: Color, ten: Color, adim: float, olcek: float) -> void:
+	var b := olcek
+	var kalca := ayak + Vector2(0, -8 * b)
+	draw_line(kalca, ayak + Vector2(3 * adim * b, 0), Color("3a3f4a"), 1.8 * b)
+	draw_line(kalca, ayak + Vector2(-3 * adim * b, 0), Color("3a3f4a"), 1.8 * b)
+	draw_rect(Rect2(kalca.x - 3.5 * b, kalca.y - 9 * b, 7 * b, 10 * b), govde)
+	draw_line(kalca + Vector2(0, -8 * b), kalca + Vector2(-2.5 * adim * b, -2 * b), govde.darkened(0.2), 1.6 * b)
+	draw_circle(kalca + Vector2(0, -12.5 * b), 3.2 * b, ten)
 
 
 func _sokak_lambalari(s: float) -> void:

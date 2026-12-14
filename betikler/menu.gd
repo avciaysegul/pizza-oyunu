@@ -6,11 +6,14 @@ extends Control
 ## tıklanınca ya da bir tuşa basılınca kapı hemen açılır. Düğmeler hiçbir zaman yalnızca fareyle
 ## bulunabilen bir hareketin arkasında kalmaz: dokunmatik ekranda ve klavyede de kapı kendiliğinden açılır.
 ## Dükkândan alınan süsler (betikler/dukkan.gd) dükkânın önünde görünür: ışıklı tabela, İtalyan
-## tentesi, kapının iki yanında saksılar, kedinin tasması ve aşçının altın şapkası.
+## tentesi, fener dizisi, kapının iki yanında saksılar, paspas, kaldırım panosu, teslimat bisikleti,
+## kedinin tasması ve aşçının altın şapkası. Depoya kaldırılan süsler görünmez.
 
 const Tema := preload("res://betikler/tema.gd")
 const Alev := preload("res://betikler/alev.gd")
 const Siparisler := preload("res://betikler/siparisler.gd")
+const Dukkan := preload("res://betikler/dukkan.gd")
+const Bolumler := preload("res://betikler/bolumler.gd")
 
 const KAPI_BEKLEME := 0.5  # saniye: ekran açıldıktan sonra kapı açılmadan önce
 const KAPI_SURESI := 0.7
@@ -27,7 +30,7 @@ const SELAMLAR := [
 	"Taş fırın kızdı, haydi başlayalım!",
 ]
 
-## Dükkânın tabelası. Lilita One'da ş yok: tabelada s yazılıp çengeli elle çizilir.
+## Dükkânın tabelası, seçili dilde. Lilita One'da ş yok: tabelada s yazılıp çengeli elle çizilir.
 const DUKKAN_ADI := "Taş Fırın Pizzacısı"
 
 # Dükkânın renkleri
@@ -217,19 +220,31 @@ func _draw() -> void:
 	draw_rect(Rect2(36, 30, 408, ZEMIN_Y - 30), CEPHE)
 	draw_rect(Rect2(36, ZEMIN_Y - 20, 408, 20), CEPHE_ALT)
 	draw_line(Vector2(36, ZEMIN_Y - 20), Vector2(444, ZEMIN_Y - 20), CEPHE_ALT.darkened(0.2), 1.0)
+	var ilerleme = Genel.ilerleme
 	_tabela()
 	_tente()
 	_vitrin()
 	_kapi_ciz()
+	if Dukkan.yerinde_mi(ilerleme, "fener"):
+		_fener_dizisi()
 	_kaldirim()
-	var ilerleme = Genel.ilerleme
-	if ilerleme.alindi_mi("saksi"):
+	if Dukkan.yerinde_mi(ilerleme, "paspas"):
+		var paspas := Rect2(KAPI_YERI.position.x + 14, ZEMIN_Y + 1, KAPI_YERI.size.x - 28, 7)
+		draw_rect(paspas, KIRMIZI.darkened(0.1))
+		draw_rect(paspas.grow(-1.5), KIRMIZI.lightened(0.15), false, 1.0)
+		draw_rect(paspas, KONTUR, false, 1.0)
+	if Dukkan.yerinde_mi(ilerleme, "bisiklet"):
+		_bisiklet(Vector2(30, ZEMIN_Y + 26))
+	if Dukkan.yerinde_mi(ilerleme, "pano"):
+		_pano(Vector2(236, ZEMIN_Y + 30))
+	var saksi := Dukkan.yerinde_mi(ilerleme, "saksi")
+	if saksi:
 		_saksi(Vector2(296, ZEMIN_Y))
 		_saksi(Vector2(436, ZEMIN_Y))
 	if _cizimler.has("kedi"):
-		var kedi := Rect2(446 if ilerleme.alindi_mi("saksi") else 430, ZEMIN_Y - 22, 30, 30)
+		var kedi := Rect2(446 if saksi else 430, ZEMIN_Y - 22, 30, 30)
 		draw_texture_rect(_cizimler["kedi"], kedi, false)
-		if ilerleme.alindi_mi("tasma"):
+		if Dukkan.yerinde_mi(ilerleme, "tasma"):
 			draw_set_transform(kedi.position, 0.0, kedi.size / 128.0)  # kedi çiziminin birimleriyle
 			draw_arc(Vector2(64, 30), 52.0, PI * 0.36, PI * 0.64, 14, KONTUR, 9.0)
 			draw_arc(Vector2(64, 30), 52.0, PI * 0.36, PI * 0.64, 14, KIRMIZI, 6.0)
@@ -237,6 +252,66 @@ func _draw() -> void:
 			draw_circle(Vector2(64, 90), 5.5, ALTIN)
 			draw_line(Vector2(59, 91), Vector2(69, 91), KONTUR, 1.5)
 			draw_set_transform(Vector2.ZERO)
+
+
+## Tentenin altında sarkan renkli ampuller; yavaşça sırayla parlar.
+func _fener_dizisi() -> void:
+	var renkler := [Color("ff6b6b"), Color("ffd23f"), Color("6bd4ff"), Color("8be07a")]
+	var onceki := Vector2.ZERO
+	for i in 41:
+		var x := 40.0 + i * 10.0
+		var y := 86.0 + sin(fposmod(x - 40.0, 100.0) / 100.0 * PI) * 7.0  # dört sarkma
+		var nokta := Vector2(x, y)
+		if i > 0:
+			draw_line(onceki, nokta, KONTUR, 1.0)
+		onceki = nokta
+		if i % 2 == 1:
+			var renk: Color = renkler[(i / 2) % renkler.size()]
+			var parlak := 0.6 + 0.4 * sin(_zaman * 2.0 + i * 0.7)
+			draw_circle(nokta + Vector2(0, 3), 4.0, Color(renk, 0.25 * parlak))
+			draw_circle(nokta + Vector2(0, 3), 2.2, renk.lerp(Color.WHITE, 0.3 * parlak))
+
+
+## Kaldırımda sepetli teslimat bisikleti; taban: arka tekerleğin altı.
+func _bisiklet(taban: Vector2) -> void:
+	var arka := taban + Vector2(0, -8)
+	var on := arka + Vector2(30, 0)
+	for teker in [arka, on]:
+		draw_arc(teker, 8.0, 0, TAU, 20, KONTUR, 2.5)
+		draw_arc(teker, 6.5, 0, TAU, 20, Color("5a5f68"), 1.0)
+	var sele := arka + Vector2(8, -13)
+	var gidon := on + Vector2(-4, -17)
+	for cizgi in [[arka, sele + Vector2(2, 2)], [arka, arka + Vector2(13, 0)], [arka + Vector2(13, 0), sele + Vector2(2, 2)],
+			[arka + Vector2(13, 0), gidon + Vector2(1, 4)], [sele + Vector2(2, 2), gidon + Vector2(1, 4)], [on, gidon]]:
+		draw_line(cizgi[0], cizgi[1], KONTUR, 3.5)
+		draw_line(cizgi[0], cizgi[1], KIRMIZI, 2.0)
+	draw_line(sele + Vector2(-3, 0), sele + Vector2(5, 0), KONTUR, 2.5)
+	draw_line(gidon, gidon + Vector2(-5, -1), KONTUR, 2.0)
+	var sepet := Rect2(on + Vector2(-3, -22), Vector2(12, 8))  # gidonun önünde, içinde pizza kutusu
+	draw_rect(sepet, Color("c99a5a"))
+	draw_rect(sepet, KONTUR, false, 1.0)
+	draw_rect(Rect2(sepet.position + Vector2(1, -3), Vector2(10, 3)), KREM)
+	draw_rect(Rect2(sepet.position + Vector2(1, -3), Vector2(10, 3)), KONTUR, false, 1.0)
+
+
+## Kapının önündeki kara tahta pano: günün pizzası (açılmış bölümlerden, güne göre değişir).
+func _pano(taban: Vector2) -> void:
+	draw_line(taban + Vector2(-22, 0), taban + Vector2(-16, -34), AHSAP, 2.5)
+	draw_line(taban + Vector2(22, 0), taban + Vector2(16, -34), AHSAP, 2.5)
+	var tahta := PackedVector2Array([taban + Vector2(-20, -6), taban + Vector2(-15, -33), taban + Vector2(15, -33),
+			taban + Vector2(20, -6)])
+	draw_colored_polygon(tahta, Color("2f3b33"))
+	draw_polyline(tahta + PackedVector2Array([tahta[0]]), AHSAP, 1.5)
+	var acik: Array = range(1, Bolumler.sayi() + 1).filter(func(no): return Genel.ilerleme.acik_mi(no))
+	var gun := int(Time.get_unix_time_from_system() / 86400.0)
+	var no: int = acik[gun % acik.size()] if not acik.is_empty() else 1
+	var satirlar := [[Tema.metin_yazisi(), tr("Günün pizzası"), 6, -24, Color("f6d86b")],
+			[Tema.baslik_yazisi(), Bolumler.bolum_adi(no), 7, -14, Color("eef0e8")]]
+	for satir in satirlar:  # tahtaya sığmazsa küçülür
+		var boy: int = satir[2]
+		while boy > 3 and satir[0].get_string_size(satir[1], HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > 30:
+			boy -= 1
+		draw_string(satir[0], taban + Vector2(-19, satir[3]), satir[1], HORIZONTAL_ALIGNMENT_CENTER, 38, boy, satir[4])
 
 
 ## Sardunyalı saksı; taban: saksının dibinin ortası.
@@ -271,7 +346,8 @@ func _tabela() -> void:
 				draw_circle(m, 1.7, Color("fff3b0") if yanik else Color("8a7a4a"))
 				adim += 1
 	var yazi := Tema.LOGO_YAZISI
-	var metin := DUKKAN_ADI.replace("ş", "s")
+	var ad := tr(DUKKAN_ADI)
+	var metin := ad.replace("ş", "s")
 	var boy := 26
 	while boy > 12 and yazi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > alan.size.x - 18:
 		boy -= 1
@@ -279,8 +355,8 @@ func _tabela() -> void:
 	var taban := alan.get_center().y + yazi.get_ascent(boy) * 0.36
 	# ş'lerin çengeli: s'nin ortasından aşağı küçük bir kanca
 	var cengeller: Array[float] = []
-	for i in DUKKAN_ADI.length():
-		if DUKKAN_ADI[i] == "ş":
+	for i in ad.length():
+		if ad[i] == "ş":
 			var once := yazi.get_string_size(metin.substr(0, i), HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
 			var s_genislik := yazi.get_string_size("s", HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
 			cengeller.append(sol + once + s_genislik / 2)
@@ -305,7 +381,7 @@ func _tente() -> void:
 	const SERIT := 20.0
 	var x := 28.0
 	var i := 0
-	var italyan: bool = Genel.ilerleme.alindi_mi("tente")
+	var italyan: bool = Dukkan.yerinde_mi(Genel.ilerleme, "tente")
 	while x < 452.0:
 		var renk := KIRMIZI if i % 2 == 0 else KREM
 		if italyan:  # yeşil, beyaz, kırmızı
@@ -340,7 +416,7 @@ func _vitrin() -> void:
 		draw_set_transform_matrix(donus * Transform2D(0.0, Vector2(olcek, olcek), 0.0,
 				Vector2(-ASCI_YERI.size.x / 2, -ASCI_YERI.size.y)))
 		draw_texture_rect(_cizimler["asci"], Rect2(0, 0, 128, 128), false)
-		if Genel.ilerleme.alindi_mi("sapka"):
+		if Dukkan.yerinde_mi(Genel.ilerleme, "sapka"):
 			_altin_sapka()
 		if _gulme >= 0.0:
 			_gulen_yuz(ha)

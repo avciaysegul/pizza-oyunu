@@ -245,7 +245,7 @@ class Tezgah extends Control:
 		for siparis in Genel.ilerleme.siparisler:
 			dolu[siparis["yer"]] = true
 			draw_string(Tema.baslik_yazisi(), Vector2(siparis["yer"] * eni, TEZGAH_Y + 26),
-					Siparisler.musteri(siparis)["ad"], HORIZONTAL_ALIGNMENT_CENTER, eni, 10, Tema.UN_BEYAZI)
+					Siparisler.ad(siparis), HORIZONTAL_ALIGNMENT_CENTER, eni, 10, Tema.UN_BEYAZI)
 		var acik := range(1, Bolumler.sayi() + 1).filter(func(no): return Genel.ilerleme.acik_mi(no)).size()
 		if dolu.size() < Siparisler.masa(Genel.ilerleme) and acik < Siparisler.masa(Genel.ilerleme) \
 				and not dolu.is_empty():
@@ -463,7 +463,7 @@ class MusteriYeri extends Button:
 		draw_line(Vector2(balon.position.x + 6, alt - 12), Vector2(balon.end.x - 6, alt - 12), Color("eadcc4"), 1.0)
 		draw_string(kalin, Vector2(balon.position.x + 8, alt), tr("En çok %d hamle") % Siparisler.sinir(siparis),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Tema.KONTUR)
-		var kazanc := "+%d" % Siparisler.bahsis(siparis)
+		var kazanc := "+%d" % Siparisler.bahsis(siparis, Genel.ilerleme)
 		var eni := kalin.get_string_size(kazanc, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		draw_string(kalin, Vector2(balon.end.x - 8 - eni, alt), kazanc, HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
 				Tema.FESLEGEN_YESILI)

@@ -69,6 +69,37 @@ func test_dorduncu_tabure() -> void:
 	esit(yerler.size(), 4, "dört ayrı yer")
 
 
+func test_sus_kaldirilir_ve_yerine_konur() -> void:
+	var i := _ilerleme()
+	yanlis(Dukkan.yerinde_mi(i, "saksi"), "alınmadan yok")
+	yanlis(Dukkan.sus_degistir(i, "saksi"), "alınmamış süs kaldırılamaz")
+	esit(i.depodakiler, [], "depo boş")
+	Dukkan.satin_al(i, "saksi")
+	dogru(Dukkan.yerinde_mi(i, "saksi"), "alınınca hemen yerine konur")
+	yanlis(Dukkan.sus_degistir(i, "saksi"), "kaldırıldı")
+	yanlis(Dukkan.yerinde_mi(i, "saksi"), "depoda")
+	dogru(i.alindi_mi("saksi"), "hâlâ oyuncunun")
+	var j := Ilerleme.new()
+	j.sozlukten(JSON.parse_string(JSON.stringify(i.sozluk())))
+	yanlis(Dukkan.yerinde_mi(j, "saksi"), "depoda olduğu kaydedilir")
+	dogru(Dukkan.sus_degistir(i, "saksi"), "yine yerine kondu")
+	dogru(Dukkan.yerinde_mi(i, "saksi"), "yerinde")
+	Dukkan.satin_al(i, "usta")
+	yanlis(Dukkan.sus_degistir(i, "usta"), "yükseltme kaldırılmaz")
+	yanlis("usta" in i.depodakiler, "yükseltme depoya girmez")
+
+
+func test_kavanoz_ve_cay() -> void:
+	var i := _ilerleme()
+	var s: Dictionary = i.siparisler[0]
+	var once := Siparisler.bahsis(s, i)
+	Dukkan.satin_al(i, "kavanoz")
+	esit(Siparisler.bahsis(s, i), once + Dukkan.KAVANOZ_BAHSISI, "kavanoz bahşişi")
+	esit(Siparisler.dakika(40, i), 20, "çaysız: hamle başına yarım dakika")
+	Dukkan.satin_al(i, "cay")
+	esit(Siparisler.dakika(40, i), 16, "çayla zaman yavaş geçer")
+
+
 func test_tabela() -> void:
 	var i := _ilerleme()
 	var kuyruk: int = i.gun["kuyruk"]

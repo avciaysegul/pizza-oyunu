@@ -37,3 +37,9 @@ func test_sabah_ve_aksamustu_isigi() -> void:
 	dogru(Cadde.ton_rengi(18.0).a > 0.1, "akşamüstü ışığı")
 	esit(Cadde.ton_rengi(13.0).a, 0.0, "öğlen ton yok")
 	esit(Cadde.ton_rengi(23.0).a, 0.0, "gece ton yok")
+
+
+func test_saate_gore_gecenler() -> void:
+	dogru("simitci" in Cadde.gecenler(7.0), "sabah simitçi")
+	dogru("kopekli" in Cadde.gecenler(19.0), "akşam köpek gezdiren")
+	esit(Cadde.gecenler(2.0), ["kedi"], "gece yalnızca kedi")

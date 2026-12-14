@@ -28,7 +28,8 @@ func test_listelerdeki_metinlerin_ingilizcesi_var() -> void:
 	var metinler: Array = Bolumler.MUTFAKLAR + Bolumler.MUTFAK_NOTLARI + Bolumler.MALZEME_ADLARI.values()
 	metinler.append_array(load("res://betikler/menu.gd").SELAMLAR)
 	for musteri in load("res://betikler/siparisler.gd").MUSTERILER:
-		metinler.append(musteri["soz"])
+		metinler.append_array([musteri["soz"], musteri["ad"]])
+	metinler.append(load("res://betikler/menu.gd").DUKKAN_ADI)
 	for urun in load("res://betikler/dukkan.gd").URUNLER:
 		metinler.append_array([urun["ad"], urun["aciklama"]])
 	for metin in metinler:

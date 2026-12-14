@@ -78,6 +78,8 @@ func uygula() -> void:
 	_duzey(MUZIK_KANALI, ayarlar.muzik)
 	_duzey(EFEKT_KANALI, ayarlar.efekt)
 	TranslationServer.set_locale(ayarlar.dil)
+	if DisplayServer.get_name() != "headless":  # pencere (web'de sekme) başlığı da seçili dilde
+		DisplayServer.window_set_title(TranslationServer.translate("Taş Fırın Pizzacısı"))
 	if OS.has_feature("web") or DisplayServer.get_name() == "headless":
 		return
 	var istenen := DisplayServer.WINDOW_MODE_FULLSCREEN if ayarlar.tam_ekran else DisplayServer.WINDOW_MODE_WINDOWED

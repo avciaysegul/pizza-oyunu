@@ -521,7 +521,7 @@ func _musteri_satiri(soz: String) -> Control:
 	var yazilar := VBoxContainer.new()
 	yazilar.add_theme_constant_override("separation", 0)
 	yazilar.alignment = BoxContainer.ALIGNMENT_CENTER
-	var ad := Tema.yazi(Siparisler.musteri(_siparis)["ad"], KONTUR, 10, true)
+	var ad := Tema.yazi(Siparisler.ad(_siparis), KONTUR, 10, true)
 	ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	yazilar.add_child(ad)
 	var soz_yazisi := Tema.yazi("“%s”" % soz, KONTUR)
