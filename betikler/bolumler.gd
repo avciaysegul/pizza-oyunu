@@ -22,6 +22,8 @@ const MALZEME_ADLARI := {
 	"zeytin": "Zeytin", "biber": "Biber", "domates": "Domates", "misir": "Mısır", "feslegen": "Fesleğen",
 }
 ## Menü kartında bölümün altında yazan araçlar ve engeller: haritadaki karakter -> ad.
+const KATMAN_SIRASI := ["sos", "mayonez", "peynir", "domates", "mantar", "sucuk", "biber", "zeytin",
+		"misir", "feslegen"]
 const ETIKETLER := {"R": "rende", "B": "bıçak", "C": "çöp", "~": "yağlı zemin", "K": "kedi"}
 
 ## Her bölüm: mutfak numarası, menü kartındaki pizza adı, tarif, en kısa çözümün hamle sayısı (yıldızlar için),
@@ -343,6 +345,19 @@ static func mutfak_adi(mutfak: int) -> String:
 
 static func mutfak_notu(mutfak: int) -> String:
 	return TranslationServer.translate(MUTFAK_NOTLARI[mutfak - 1])
+
+
+## Pişmiş pizzanın üstündeki malzeme çizimleri (hamurun üstüne bu sırayla, sos en altta).
+## Tarifte mayonez de varsa ketçap zikzak çizilir.
+static func pizza_katmanlari(malzemeler: Array, tarif: Array) -> Array:
+	var liste := []
+	for ad in KATMAN_SIRASI:
+		if ad in malzemeler:
+			if ad == "sos":
+				liste.append("ustu_sos_zikzak" if "mayonez" in tarif else "ustu_sos")
+			else:
+				liste.append("ustu_" + ad)
+	return liste
 
 
 static func malzeme_adi(ad: String) -> String:

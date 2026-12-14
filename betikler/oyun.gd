@@ -11,12 +11,15 @@ const Yildizlar := preload("res://betikler/yildizlar.gd")
 const Alev := preload("res://betikler/alev.gd")
 const YumusakHareket := preload("res://betikler/yumusak_hareket.gd")
 const Dokunma := preload("res://betikler/dokunma.gd")
+const Siparisler := preload("res://betikler/siparisler.gd")
 
 const KARE := 32
 const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
 const SARSINTI_SURESI := 0.18  # saniye: aşçı duvara yürüyünce yerinde sarsılır
 const PISME_SURESI := 0.9  # saniye: pizza fırına girince ateş parlar, sonra bölüm sonu penceresi açılır
 const IZLEME_ADIMI := 0.22  # saniye: "Çözümü izle"de iki hamle arası
+const GITME_BEKLEMESI := 0.5  # saniye: sipariş sınırı dolunca son hamle görünsün, sonra pencere açılsın
+const AZ_KALDI := 5  # sipariş sayacı bu kadar hamle kalınca kırmızıya döner
 const PISMIS_HAMUR := Color("ffd9a8")  # pişmiş pizzanın kabuğu: hamur çiziminin üstüne bu renk
 const CIZIMLER := "res://varliklar/cizimler/%s.png"
 const EKRAN := Vector2(480, 270)
@@ -91,6 +94,9 @@ var _dokunma_basi = null  # Vector2: parmağın (ya da farenin) indiği yer; bas
 var _cozum_izlendi := false  # bu bölüm yüklendiğinden beri çözüm izlendiyse yıldız ve rekor verilmez
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
+var _siparis := {}  # oynanan sipariş (Genel.aktif_siparis); sipariş oynanmıyorsa boş
+var _siparis_bitti := false  # sipariş teslim edildi ya da müşteri gitti: artık hamle yapılmaz
+var _musteri_resmi: Texture2D
 
 
 func _ready() -> void:
@@ -128,8 +134,23 @@ func _bolumu_yukle(no: int) -> void:
 	_yerler.esitle(bolum)
 	_izlenen = ""
 	_cozum_izlendi = false
+	_siparisi_bul()
 	get_viewport().gui_release_focus()
 	queue_redraw()
+
+
+## Bu bölüm tahtadan alınmış bir siparişse onu _siparis'e koyar; değilse sipariş kapanır.
+func _siparisi_bul() -> void:
+	_siparis = {}
+	_siparis_bitti = false
+	var sira := Genel.aktif_siparis
+	var liste: Array = Genel.ilerleme.siparisler
+	if sira >= 0 and sira < liste.size() and liste[sira]["bolum"] == bolum_no:
+		_siparis = liste[sira]
+		var yol := CIZIMLER % Siparisler.musteri(_siparis)["cizim"]
+		_musteri_resmi = load(yol) if ResourceLoader.exists(yol) else null
+	else:
+		Genel.aktif_siparis = -1
 
 
 func _unhandled_input(olay: InputEvent) -> void:
@@ -155,7 +176,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 		elif _dokunma_basi != null:
 			var yon := Dokunma.yon(_dokunma_basi, fare.position, _yerler.asci)
 			_dokunma_basi = null
-			if yon != Vector2i.ZERO and not bolum.bitti:
+			if yon != Vector2i.ZERO and not bolum.bitti and not _siparis_bitti:
 				_hamle_yap(yon)
 				queue_redraw()
 		get_viewport().set_input_as_handled()
@@ -170,6 +191,8 @@ func _unhandled_input(olay: InputEvent) -> void:
 ## Bir tuşun işi; ekrandaki geri al ve baştan düğmeleri de bunu çağırır. İşlendiyse true.
 ## tekrar: tuş basılı tutulunca gelen tekrarlar; yalnızca Z'de kullanılır.
 func _komut(tus: Key, tekrar := false) -> bool:
+	if _siparis_bitti:
+		return false  # teslim edilen ya da kaçan siparişte geri alınmaz; penceredeki düğmeler seçilir
 	if tus == KEY_Z:
 		_efektleri_sil()
 		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
@@ -228,6 +251,10 @@ func _hamle_yap(yon: Vector2i) -> void:
 		Bolum.Sonuc.PISTI:
 			Ses.cal("firin")
 			_pisme = 0.0  # pencere, ateş parlayıp söndükten sonra _process'te açılır
+	# Siparişin hamle sınırı doldu ama pizza fırına girmedi: müşteri gider.
+	if not _siparis.is_empty() and not bolum.bitti and bolum.hamle >= Siparisler.sinir(_siparis):
+		_siparis_bitti = true
+		get_tree().create_timer(GITME_BEKLEMESI).timeout.connect(_musteri_gitti)
 
 
 ## Az önce malzeme işleyen istasyon (rende ya da bıçak): üstündeki malzeme değişen istasyon.
@@ -287,6 +314,13 @@ func _duraklat() -> void:
 	Tema.birincil_yap(devam)
 	icerik.add_child(devam)
 	icerik.add_child(Tema.dugme(tr("Baştan başla"), _bastan_basla))
+	if not _siparis.is_empty():
+		# Siparişte çözüm izlenmez, başka bölüme geçilmez; sipariş tahtada bekler.
+		icerik.add_child(Tema.dugme(tr("Siparişi bırak"), func(): Genel.ekrana_git(Genel.SIPARISLER)))
+		icerik.add_child(Tema.dugme(tr("Ana menü"), func(): Genel.ekrana_git(Genel.ANA_MENU)))
+		_duraklatma.show()
+		devam.grab_focus()
+		return
 	if Bolumler.cozum(bolum_no) != "":
 		var izle := Tema.dugme(tr("Çözümü izle"), _cozumu_izle)
 		izle.tooltip_text = tr("Bölüm baştan başlar ve en kısa çözüm oynatılır. Bu denemede yıldız verilmez.")
@@ -339,6 +373,9 @@ func _devam() -> void:
 
 
 func _bolum_sonunu_goster() -> void:
+	if not _siparis.is_empty():
+		_siparisi_teslim_et()
+		return
 	if _cozum_izlendi:
 		_izlenmis_bolum_sonu()
 		return
@@ -405,6 +442,80 @@ func _izlenmis_bolum_sonu() -> void:
 	dene.grab_focus()
 
 
+## Siparişin pizzası sınırı aşmadan fırına girdi: ilerleme kaydedilir, bahşiş eklenir, müşteri teşekkür eder.
+func _siparisi_teslim_et() -> void:
+	_siparis_bitti = true
+	var sinir := Siparisler.sinir(_siparis)
+	Genel.bolum_bitti(bolum_no, bolum.hamle)  # bölüm de bitmiş sayılır (rekor ve sonraki bölüm)
+	var kazanc := Siparisler.teslim_et(Genel.ilerleme, Genel.aktif_siparis, bolum.hamle)
+	Genel.aktif_siparis = -1
+	Genel.ilerleme.kaydet()
+	var icerik := _pencereyi_bosalt()
+	var baslik := HBoxContainer.new()
+	baslik.alignment = BoxContainer.ALIGNMENT_CENTER
+	baslik.add_theme_constant_override("separation", 6)
+	baslik.add_child(_pismis_pizza())
+	baslik.add_child(Tema.yazi(tr("Sipariş teslim edildi!"), KIRMIZI, 16, true))
+	icerik.add_child(baslik)
+	icerik.add_child(_musteri_satiri(tr("Ellerine sağlık, tam istediğim gibi!")))
+	icerik.add_child(Tema.yazi(tr("%d hamle (sınır: %d)") % [bolum.hamle, sinir], KONTUR))
+	icerik.add_child(Tema.yazi(tr("+%d bahşiş") % kazanc, FESLEGEN_YESILI, 12, true))
+	var tahta := Tema.dugme(tr("Sipariş tahtası"), func(): Genel.ekrana_git(Genel.SIPARISLER))
+	Tema.birincil_yap(tahta)
+	icerik.add_child(tahta)
+	icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	_bolum_sonu.show()
+	Ses.cal("bitti")
+	tahta.grab_focus()
+
+
+## Siparişin hamle sınırı doldu: müşteri gider. Sipariş tahtada kalır, yeniden denenebilir.
+func _musteri_gitti() -> void:
+	if _siparis.is_empty() or bolum.bitti:
+		return
+	var icerik := _pencereyi_bosalt()
+	icerik.add_child(Tema.yazi(tr("Müşteri bekleyemedi!"), KIRMIZI, 16, true))
+	icerik.add_child(_musteri_satiri(tr("%d hamle oldu, daha fazla bekleyemem.") % Siparisler.sinir(_siparis)))
+	icerik.add_child(Tema.yazi(tr("Sipariş tahtada duruyor, yeniden deneyebilirsin."), KONTUR))
+	var dene := Tema.dugme(tr("Tekrar dene"), func(): _bolumu_yukle(bolum_no))
+	Tema.birincil_yap(dene)
+	icerik.add_child(dene)
+	icerik.add_child(Tema.dugme(tr("Sipariş tahtası"), func(): Genel.ekrana_git(Genel.SIPARISLER)))
+	_bolum_sonu.show()
+	Ses.cal("bozuldu")
+	dene.grab_focus()
+
+
+func _pencereyi_bosalt() -> VBoxContainer:
+	var icerik: VBoxContainer = _bolum_sonu.get_meta("icerik")
+	for eski in icerik.get_children():
+		eski.queue_free()
+	return icerik
+
+
+## Pencerede müşterinin resmi, adı ve söylediği.
+func _musteri_satiri(soz: String) -> Control:
+	var sira := HBoxContainer.new()
+	sira.add_theme_constant_override("separation", 6)
+	var resim := TextureRect.new()
+	resim.texture = _musteri_resmi
+	resim.custom_minimum_size = Vector2(36, 36)
+	resim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sira.add_child(resim)
+	var yazilar := VBoxContainer.new()
+	yazilar.add_theme_constant_override("separation", 0)
+	yazilar.alignment = BoxContainer.ALIGNMENT_CENTER
+	var ad := Tema.yazi(Siparisler.musteri(_siparis)["ad"], KONTUR, 10, true)
+	ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	yazilar.add_child(ad)
+	var soz_yazisi := Tema.yazi("“%s”" % soz, KONTUR)
+	soz_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	yazilar.add_child(soz_yazisi)
+	sira.add_child(yazilar)
+	return sira
+
+
 ## Bölüm sonu penceresindeki pişmiş pizza: altın rengi kabuk, üstünde bu bölümün malzemeleri.
 ## Fırından çıkar gibi küçükten büyüyerek gelir.
 func _pismis_pizza() -> Control:
@@ -428,12 +539,7 @@ func _pismis_pizza() -> Control:
 
 ## Hamurdaki malzemelerin pizza katmanı çizimleri, sos en altta olacak sırayla.
 func _pizza_katmanlari() -> Array:
-	var sos_katmani := "ustu_sos_zikzak" if "mayonez" in bolum.tarif else "ustu_sos"
-	var liste := []
-	for ad in MALZEME_RENKLERI:
-		if ad in bolum.hamurdakiler:
-			liste.append(sos_katmani if ad == "sos" else "ustu_" + ad)
-	return liste
+	return Bolumler.pizza_katmanlari(bolum.hamurdakiler, bolum.tarif)
 
 
 # --- Canlılık efektleri ---
@@ -775,4 +881,15 @@ func _sag_ustu_ciz() -> void:
 			"%d. %s" % [bolum_no, Bolumler.bolum_adi(bolum_no)], HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
 	_yazi_ciz(Vector2(sag - 100, 29), tr("Hamle: %d") % bolum.hamle, PEYNIR_SARISI,
 			HORIZONTAL_ALIGNMENT_RIGHT, 100)
+	if not _siparis.is_empty():
+		# Siparişte: duraklat düğmesinin altında müşteri ve kalan hamle (haritaların hiç girmediği şeritte).
+		var kalan := maxi(Siparisler.sinir(_siparis) - bolum.hamle, 0)
+		var renk := KIRMIZI.lightened(0.25) if kalan <= AZ_KALDI else UN_BEYAZI
+		var serit := Rect2(EKRAN.x - 30, 30, 26, 60)
+		if _musteri_resmi:
+			draw_texture_rect(_musteri_resmi, Rect2(serit.position, Vector2(26, 26)), false)
+		draw_string(Tema.baslik_yazisi(), Vector2(serit.position.x - 4, 72), str(kalan),
+				HORIZONTAL_ALIGNMENT_CENTER, serit.size.x + 8, 16, renk)
+		draw_string(_yazi, Vector2(serit.position.x - 4, 82), tr("kaldı"),
+				HORIZONTAL_ALIGNMENT_CENTER, serit.size.x + 8, 8, renk)
 

@@ -44,6 +44,13 @@ func _ready() -> void:
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
 	add_child(geri)
+	# Sipariş tahtası: üstte ortada, kırmızı (müşteriler bekliyor).
+	var siparisler := Tema.dugme(tr("Siparişler"), func(): Genel.ekrana_git(Genel.SIPARISLER))
+	Tema.birincil_yap(siparisler)
+	siparisler.focus_mode = Control.FOCUS_NONE
+	siparisler.add_theme_font_size_override("font_size", 9)
+	add_child(siparisler)
+	siparisler.position = Vector2((get_viewport_rect().size.x - siparisler.get_combined_minimum_size().x) / 2, 2)
 
 	var toplam := 0
 	for no in range(1, Bolumler.sayi() + 1):

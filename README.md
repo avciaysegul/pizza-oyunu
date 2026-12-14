@@ -21,6 +21,7 @@ fırına götürdüğümüz bir bulmaca oyunu.
 
 Şimdilik ana menü (dükkân önü), bölüm seçme ekranı (menü kartı) ve 1-18. bölümler (dört mutfak) çizimleriyle oynanabiliyor. Oyun sırasında Esc ya da sağ üstteki düğme duraklatma penceresini açar; oradan başka bölüme geçilebilir ya da en kısa çözüm izlenebilir (çözüm izlenen denemede yıldız verilmez).
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
+Bölüm seçme ekranındaki **Siparişler** düğmesi sipariş tahtasını açar: tezgâhta en çok üç müşteri, açılmış bölümlerden birinin pizzasını bir hamle sınırıyla ister (normal müşteri 2 yıldızın sınırını, "Acelesi var!" diyen müşteri en kısa çözüme yakın bir sınırı). Pizza sınırı aşmadan fırına girerse müşteri bahşiş bırakır, yerine yeni bir müşteri gelir; sınır dolarsa müşteri gider, sipariş tahtada kalır ve yeniden denenebilir. Siparişler ve bahşiş ilerlemeyle birlikte kaydedilir.
 Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri, dil (Türkçe ya da İngilizce) ve tam ekran değiştirilebilir. İlk açılışta dil, bilgisayarın diline göre seçilir. Ayarlar'daki "Emeği geçenler" düğmesi, yapanları ve kullanılan seslerin, müziğin ve yazı tiplerinin kaynaklarını bir pizzacı adisyonu olarak gösterir.
 
 İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Taş Fırın Pizzacısı\ilerleme.json`. Baştan başlamak için
@@ -56,6 +57,7 @@ sağ üstteki düğme duraklatır.
   - `yildizlar.gd`: bölüm seçme ekranında ve bölüm sonunda gösterilen üç yıldız
   - `alev.gd`: menüdeki ve oyundaki fırınlarda kıpırdayan, kıvılcım saçan canlı ateş
   - `ceviri.gd`: oyunun İngilizcesi; kodda Türkçe metinler `tr()` içinden geçer
+  - `siparisler.gd`: sipariş tahtasının kuralları (müşteriler, hamle sınırı, bahşiş); `siparis_tahtasi.gd`: tahta ekranı
   - `jenerik.gd`: Emeği geçenler ekranı (yazar kasadan çıkan adisyon)
   - `dokunma.gd`: dokunarak ve kaydırarak yürüme yönü
   - `yumusak_hareket.gd`: aşçı, hamur, kedi ve malzemelerin yeni karelerine kayarak gitmesi (yalnızca çizim)

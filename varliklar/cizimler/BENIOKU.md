@@ -16,6 +16,7 @@ bir şekil çizer, yani çizimler birer birer değiştirilebilir.
 | `firin.png` | Fırın; kareyi tamamen doldurur. Ağzına yalnızca kor çizin: alev oyunda canlı çiziliyor (`betikler/alev.gd`) |
 | `rende.png`, `bicak.png`, `cop.png` | İstasyonlar; zeminin üstüne çizilir, kenarları saydam |
 | `asci.png`, `kedi.png` | Aşçı ve kedi |
+| `musteri_teyze.png`, `musteri_amca.png`, `musteri_ogrenci.png`, `musteri_cocuk.png`, `musteri_memur.png` | Sipariş tahtasındaki müşteriler, göğüsten yukarı; alt kısımlarını tezgâh örter |
 | `hamur.png` | Hamur (pizza tabanı); bozulunca oyun onu yeşilimsi boyar ve üstüne çarpı çizer |
 | `ustu_sos.png`, `ustu_mayonez.png`, `ustu_peynir.png`, `ustu_domates.png`, `ustu_mantar.png`, `ustu_sucuk.png`, `ustu_biber.png`, `ustu_zeytin.png`, `ustu_misir.png`, `ustu_feslegen.png` | Hamura eklenen malzemenin pizzadaki görünüşü; hamurla aynı yere, bu sırayla üst üste çizilir. Her malzeme pizzanın başka yerlerine dağıtılmış, böylece beş malzeme birlikteyken de hepsi görünür. Kenarı açıkta bırakın ki hamur görünsün |
 | `ustu_sos_zikzak.png` | Tarifte mayonez de olan bölümlerde `ustu_sos.png` yerine çizilen ketçap: şişeden sıkılmış zikzaklar (mayonezin zikzaklarıyla iç içe) |

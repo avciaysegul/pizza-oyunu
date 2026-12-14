@@ -1,5 +1,6 @@
 extends RefCounted
-## Oyuncunun ilerlemesi: hangi bölümler bitti ve her bölümdeki en iyi (en az) hamle sayısı.
+## Oyuncunun ilerlemesi: hangi bölümler bitti ve her bölümdeki en iyi (en az) hamle sayısı;
+## sipariş tahtasındaki siparişler, toplanan bahşiş ve teslim edilen sipariş sayısı (betikler/siparisler.gd).
 ## Bölümler sırayla açılır: 1. bölüm hep açık, sonrakiler bir öncekini bitirince açılır.
 ## Dosyaya JSON olarak kaydedilir; oyunu kapatıp açınca kalınan yerden devam edilir.
 
@@ -9,6 +10,9 @@ const DOSYA := "user://ilerleme.json"
 const SURUM := 2
 
 var _en_iyi := {}  # bölüm no (int) -> en az hamle (int)
+var siparisler: Array = []  # {"musteri": int, "bolum": int, "aceleci": bool, "yer": int}
+var bahsis := 0
+var teslim_sayisi := 0
 
 
 func bitti_mi(no: int) -> bool:
@@ -44,12 +48,16 @@ func sozluk() -> Dictionary:
 	var en_iyi_metin := {}
 	for no in _en_iyi:
 		en_iyi_metin[str(no)] = _en_iyi[no]
-	return {"surum": SURUM, "en_iyi": en_iyi_metin}
+	return {"surum": SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
+			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi}
 
 
 ## sozluk()'ün tersi. Bozuk ya da eksik değerler atlanır; başka sürümün kayıtları yok sayılır.
 func sozlukten(veri: Variant) -> void:
 	_en_iyi.clear()
+	siparisler.clear()
+	bahsis = 0
+	teslim_sayisi = 0
 	if not veri is Dictionary or not veri.get("en_iyi") is Dictionary:
 		return
 	var surum: Variant = veri.get("surum")
@@ -60,6 +68,21 @@ func sozlukten(veri: Variant) -> void:
 		var deger: Variant = en_iyi_metin[anahtar]
 		if String(anahtar).is_valid_int() and (deger is float or deger is int) and deger > 0:
 			_en_iyi[String(anahtar).to_int()] = int(deger)
+	bahsis = _sayi(veri.get("bahsis"))
+	teslim_sayisi = _sayi(veri.get("teslim_sayisi"))
+	if veri.get("siparisler") is Array:
+		for s in veri["siparisler"]:
+			if s is Dictionary and s.get("aceleci") is bool and _sayi(s.get("musteri"), -1) >= 0 \
+					and _sayi(s.get("bolum"), -1) >= 1 and _sayi(s.get("yer"), -1) >= 0:
+				siparisler.append({"musteri": _sayi(s["musteri"]), "bolum": _sayi(s["bolum"]),
+						"aceleci": s["aceleci"], "yer": _sayi(s["yer"])})
+
+
+## JSON'dan gelen sayı (JSON'da sayılar float olur); sayı değilse ya da eksiyse yedek.
+static func _sayi(deger: Variant, yedek := 0) -> int:
+	if (deger is float or deger is int) and deger >= 0:
+		return int(deger)
+	return yedek
 
 
 func kaydet(yol := DOSYA) -> bool:
@@ -73,7 +96,7 @@ func kaydet(yol := DOSYA) -> bool:
 
 ## Dosyadan okur. Dosya yoksa ya da bozuksa ilerleme boş kalır (oyun baştan başlar).
 func yukle(yol := DOSYA) -> void:
-	_en_iyi.clear()
+	sozlukten(null)
 	if not FileAccess.file_exists(yol):
 		return
 	var json := JSON.new()

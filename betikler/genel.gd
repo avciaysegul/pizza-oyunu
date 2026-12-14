@@ -9,9 +9,12 @@ const BOLUM_SECME := "res://sahneler/bolum_secme.tscn"
 const OYUN := "res://sahneler/oyun.tscn"
 const AYARLAR := "res://sahneler/ayarlar.tscn"
 const JENERIK := "res://sahneler/jenerik.tscn"
+const SIPARISLER := "res://sahneler/siparis_tahtasi.tscn"
 
 var ilerleme := Ilerleme.new()
 var secili_bolum := 1
+## Oynanan siparişin ilerleme.siparisler'deki sırası; sipariş oynanmıyorsa -1.
+var aktif_siparis := -1
 
 
 func _ready() -> void:
@@ -24,6 +27,13 @@ func bolum_bitti(no: int, hamle: int) -> bool:
 	if rekor:
 		ilerleme.kaydet()
 	return rekor
+
+
+## Tahtadaki bir siparişi alır: bölümü onun bölümü yapıp oyuna geçer.
+func siparis_al(sira: int) -> void:
+	aktif_siparis = sira
+	secili_bolum = ilerleme.siparisler[sira]["bolum"]
+	ekrana_git(OYUN)
 
 
 func ekrana_git(sahne: String) -> void:
