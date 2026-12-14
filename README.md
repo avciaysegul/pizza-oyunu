@@ -1,7 +1,7 @@
 # Taş Fırın Pizzacısı
 
 Küçük bir aşçıyı mutfakta kare kare yürütüp malzemeleri hamura ittiğimiz, tarifi tamamlayıp pizzayı
-fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: Ayşegül Avcı ve Aylin Öztürk.
+fırına götürdüğümüz bir bulmaca oyunu. 
 
 **Motor:** Godot 4.7.2 (GDScript) · **Platform:** Windows, Web
 
