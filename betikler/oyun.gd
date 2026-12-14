@@ -8,6 +8,7 @@ const Bolumler := preload("res://betikler/bolumler.gd")
 const Bolum := preload("res://betikler/bolum.gd")
 const Tema := preload("res://betikler/tema.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
+const Alev := preload("res://betikler/alev.gd")
 
 const KARE := 32
 const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
@@ -74,6 +75,7 @@ var _cizimler := {}  # ad -> Texture2D; klasörde olmayan çizimler burada yok
 var _poflar: Array[Dictionary] = []  # {"kare": Vector2i, "zaman": float}
 var _sarsinti := 0.0  # kalan sarsılma süresi
 var _sarsinti_yonu := Vector2.ZERO
+var _zaman := 0.0  # fırınların ateşi için
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 
@@ -290,9 +292,9 @@ func _bolum_sonunu_goster() -> void:
 
 # --- Canlılık efektleri ---
 
+## Fırının ateşi sürekli yandığı için ekran her karede yeniden çizilir.
 func _process(delta: float) -> void:
-	if _poflar.is_empty() and _sarsinti <= 0.0:
-		return
+	_zaman += delta
 	for pof in _poflar:
 		pof["zaman"] += delta
 	_poflar = _poflar.filter(func(pof: Dictionary) -> bool: return pof["zaman"] < POF_SURESI)
@@ -390,12 +392,13 @@ func _zemini_ciz() -> void:
 				if not _cizim("duvar", merkez):
 					draw_rect(alan, DUVAR)
 			elif bolum.firin_mi(kare):
-				if _cizim("firin", merkez):
-					continue
-				draw_rect(alan, FIRIN)
-				draw_rect(alan.grow(-6), FIRIN.darkened(0.4))
-				var agiz := Rect2(alan.position + Vector2(9, 16), Vector2(14, 9))
-				draw_rect(agiz, FIRIN_AGZI)
+				if not _cizim("firin", merkez):
+					draw_rect(alan, FIRIN)
+					draw_rect(alan.grow(-6), FIRIN.darkened(0.4))
+					var agiz := Rect2(alan.position + Vector2(9, 16), Vector2(14, 9))
+					draw_rect(agiz, FIRIN_AGZI)
+				# Fırın çiziminin ağzındaki korun üstünde canlı ateş; her fırın kendi ritminde yanar.
+				Alev.ciz(self, alan.position + Vector2(16.25, 28), 15, 17, _zaman, x * 3.1 + y * 1.7)
 			else:
 				if bolum.yagli_mi(kare):
 					if not _cizim("yagli", merkez):

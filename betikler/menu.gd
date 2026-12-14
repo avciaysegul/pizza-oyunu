@@ -5,6 +5,7 @@ extends Control
 ## dönülünce kapı açık gelir. Fare ya da ok tuşları + Enter ile kullanılır.
 
 const Tema := preload("res://betikler/tema.gd")
+const Alev := preload("res://betikler/alev.gd")
 
 const KAPI_BEKLEME := 0.5  # saniye: ekran açıldıktan sonra kapı açılmadan önce
 const KAPI_SURESI := 0.7
@@ -38,6 +39,7 @@ var _kapi := 0.0:  # 0 kapalı, 1 açık
 var _dugmeler: VBoxContainer
 var _cizimler := {}
 var _tween: Tween
+var _zaman := 0.0  # vitrindeki fırın ateşi için
 
 
 func _ready() -> void:
@@ -102,6 +104,12 @@ func _unhandled_input(olay: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Fırının ateşi sürekli yanar; her karede yeniden çizilir.
+func _process(delta: float) -> void:
+	_zaman += delta
+	queue_redraw()
+
+
 # --- Çizim ---
 
 func _draw() -> void:
@@ -155,14 +163,10 @@ func _vitrin() -> void:
 	# İçeride: tuğla fırın ve ateşi
 	var firin := Vector2(cam.position.x + 150, cam.end.y - 4)
 	_yarim_daire(firin, 46, Color("8a3b22"))
-	_yarim_daire(firin, 30, Color("2b120a"))
-	draw_colored_polygon(PackedVector2Array([
-		firin + Vector2(-22, 0), firin + Vector2(-12, -22), firin + Vector2(-5, -10),
-		firin + Vector2(2, -26), firin + Vector2(9, -11), firin + Vector2(15, -19),
-		firin + Vector2(22, 0)]), Color("ff8a1c"))
-	draw_colored_polygon(PackedVector2Array([
-		firin + Vector2(-12, 0), firin + Vector2(-4, -14), firin + Vector2(2, -6),
-		firin + Vector2(8, -15), firin + Vector2(13, 0)]), Tema.PEYNIR_SARISI)
+	# Fırının içi ateşin ışığıyla hafifçe aydınlanıp kararır.
+	var isik := 0.5 + 0.3 * sin(_zaman * 3.1) + 0.2 * sin(_zaman * 7.7)
+	_yarim_daire(firin, 30, Color("2b120a").lerp(Color("5a240e"), isik * 0.6))
+	Alev.ciz(self, firin, 46, 27, _zaman)
 	draw_rect(Rect2(cam.position.x, cam.end.y - 4, cam.size.x, 4), Color("8a3b22"))
 	# Tezgâhın arkasındaki aşçı
 	if _cizimler.has("asci"):

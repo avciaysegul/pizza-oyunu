@@ -13,7 +13,7 @@ bir şekil çizer, yani çizimler birer birer değiştirilebilir.
 | `zemin_kirmizi.png`, `zemin_beyaz.png` | Damalı zemin; kareyi tamamen doldurur |
 | `duvar.png` | Duvar (tezgâh); kareyi tamamen doldurur |
 | `yagli.png` | Yağlı zemin; kareyi tamamen doldurur |
-| `firin.png` | Fırın; kareyi tamamen doldurur |
+| `firin.png` | Fırın; kareyi tamamen doldurur. Ağzına yalnızca kor çizin: alev oyunda canlı çiziliyor (`betikler/alev.gd`) |
 | `rende.png`, `bicak.png`, `cop.png` | İstasyonlar; zeminin üstüne çizilir, kenarları saydam |
 | `asci.png`, `kedi.png` | Aşçı ve kedi |
 | `hamur.png` | Hamur (pizza tabanı); bozulunca oyun onu yeşilimsi boyar ve üstüne çarpı çizer |
