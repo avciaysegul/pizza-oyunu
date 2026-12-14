@@ -21,7 +21,7 @@ fırına götürdüğümüz bir bulmaca oyunu.
 
 Şimdilik ana menü (dükkân önü), bölüm seçme ekranı (menü kartı) ve 1-18. bölümler (dört mutfak) çizimleriyle oynanabiliyor. Oyun sırasında Esc ya da sağ üstteki düğme duraklatma penceresini açar; oradan başka bölüme geçilebilir ya da en kısa çözüm izlenebilir (çözüm izlenen denemede yıldız verilmez).
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
-Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri, dil (Türkçe ya da İngilizce) ve tam ekran değiştirilebilir. İlk açılışta dil, bilgisayarın diline göre seçilir.
+Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri, dil (Türkçe ya da İngilizce) ve tam ekran değiştirilebilir. İlk açılışta dil, bilgisayarın diline göre seçilir. Ayarlar'daki "Emeği geçenler" düğmesi, yapanları ve kullanılan seslerin, müziğin ve yazı tiplerinin kaynaklarını bir pizzacı adisyonu olarak gösterir.
 
 İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Taş Fırın Pizzacısı\ilerleme.json`. Baştan başlamak için
 bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
@@ -56,6 +56,7 @@ sağ üstteki düğme duraklatır.
   - `yildizlar.gd`: bölüm seçme ekranında ve bölüm sonunda gösterilen üç yıldız
   - `alev.gd`: menüdeki ve oyundaki fırınlarda kıpırdayan, kıvılcım saçan canlı ateş
   - `ceviri.gd`: oyunun İngilizcesi; kodda Türkçe metinler `tr()` içinden geçer
+  - `jenerik.gd`: Emeği geçenler ekranı (yazar kasadan çıkan adisyon)
   - `dokunma.gd`: dokunarak ve kaydırarak yürüme yönü
   - `yumusak_hareket.gd`: aşçı, hamur, kedi ve malzemelerin yeni karelerine kayarak gitmesi (yalnızca çizim)
   - `oyun.gd`: oyun ekranı; tuşları okur, bölümü çizer, duraklatma ve bölüm sonu pencerelerini gösterir

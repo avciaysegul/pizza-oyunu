@@ -6,6 +6,7 @@ const Tema := preload("res://betikler/tema.gd")
 const Ceviri := preload("res://betikler/ceviri.gd")
 
 static var _dil_secili := false  # dil değişip ekran yeniden kurulunca odak dil düğmesinde kalsın
+static var _jenerikten := false  # jenerikten dönünce odak jenerik düğmesinde olsun
 
 
 func _ready() -> void:
@@ -59,12 +60,23 @@ func _ready() -> void:
 		kutu.add_child(tam)
 
 	kutu.add_child(Control.new())  # boşluk
+	var alt := HBoxContainer.new()
+	alt.add_theme_constant_override("separation", 8)
+	alt.alignment = BoxContainer.ALIGNMENT_CENTER
 	var geri := Tema.dugme(tr("Geri"), _geri)
-	geri.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	kutu.add_child(geri)
+	alt.add_child(geri)
+	var jenerik := Tema.dugme(tr("Emeği geçenler"), func():
+		Ses.ayarlar.kaydet()
+		_jenerikten = true
+		Genel.ekrana_git(Genel.JENERIK))
+	alt.add_child(jenerik)
+	kutu.add_child(alt)
 	if _dil_secili:
 		_dil_secili = false
 		dil.grab_focus()
+	elif _jenerikten:
+		_jenerikten = false
+		jenerik.grab_focus()
 	else:
 		muzik.grab_focus()
 
