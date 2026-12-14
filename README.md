@@ -54,6 +54,7 @@ bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
 - `varliklar/yazitipleri/`: Baloo 2 ve Lilita One yazı tipleri (OFL lisanslı, lisans dosyaları yanlarında)
 - `varliklar/sesler/`: sesler; hangi dosya adının ne zaman çaldığı için oradaki `BENIOKU.md`
 - `testler/`: testler. `test_` ile başlayan dosyadaki `test_` ile başlayan her yöntem bir testtir.
+- `araclar/cozucu/`: bölüm çözücü (Go). Bir haritanın çözülüp çözülmediğini ve en kısa çözümünü bulur; kullanımı oradaki `BENIOKU.md`'de.
 
 ## Testler
 
