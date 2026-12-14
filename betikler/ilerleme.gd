@@ -10,13 +10,16 @@ const DOSYA := "user://ilerleme.json"
 const SURUM := 2
 
 var _en_iyi := {}  # bölüm no (int) -> en az hamle (int)
-## Tezgâhtaki siparişler: {"musteri": int, "bolum": int, "aceleci": bool, "yer": int, "sabir": int,
+## Tezgâhtaki siparişler: {"musteri": int, "bolum": int, "aceleci": bool, "yer": int,
+## "sabir": int (kaç dakika bekler), "bekledi": int (dakika), "ek_hamle": int (taş fırın ustalığı),
 ## "yeni": bool (tahtada geliş animasyonu henüz gösterilmedi)}
 var siparisler: Array = []
 ## Dükkânın iş günü: kaçıncı gün (0: hiç açılmadı), kapıda sırada bekleyen, bugün teslim edilen,
 ## kaçan ve kazanılan bahşiş; "son_gidenler": az önce gidenlerin bölümleri ve müşterileri (hemen
 ## geri gelmesinler).
 var gun := _bos_gun()
+## Dükkândan alınanlar (betikler/dukkan.gd'deki kimlikler).
+var alinanlar: Array = []
 var bahsis := 0
 var teslim_sayisi := 0
 
@@ -55,7 +58,8 @@ func sozluk() -> Dictionary:
 	for no in _en_iyi:
 		en_iyi_metin[str(no)] = _en_iyi[no]
 	return {"surum": SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
-			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "gun": gun.duplicate(true)}
+			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "gun": gun.duplicate(true),
+			"alinanlar": alinanlar.duplicate()}
 
 
 static func _bos_gun() -> Dictionary:
@@ -69,6 +73,7 @@ func sozlukten(veri: Variant) -> void:
 	bahsis = 0
 	teslim_sayisi = 0
 	gun = _bos_gun()
+	alinanlar = []
 	if not veri is Dictionary or not veri.get("en_iyi") is Dictionary:
 		return
 	var surum: Variant = veri.get("surum")
@@ -86,8 +91,15 @@ func sozlukten(veri: Variant) -> void:
 			if s is Dictionary and s.get("aceleci") is bool and _sayi(s.get("musteri"), -1) >= 0 \
 					and _sayi(s.get("bolum"), -1) >= 1 and _sayi(s.get("yer"), -1) >= 0:
 				siparisler.append({"musteri": _sayi(s["musteri"]), "bolum": _sayi(s["bolum"]),
-						"aceleci": s["aceleci"], "yer": _sayi(s["yer"]), "sabir": maxi(_sayi(s.get("sabir"), 3), 1),
+						"aceleci": s["aceleci"], "yer": _sayi(s["yer"]), "sabir": _sayi(s.get("sabir"), 60),
+						"bekledi": _sayi(s.get("bekledi")), "ek_hamle": _sayi(s.get("ek_hamle")),
 						"yeni": s.get("yeni") == true})
+				if siparisler[-1]["sabir"] < 10:  # sabrı sipariş sayısıyla tutan eski kayıt
+					siparisler[-1]["sabir"] = 60
+	if veri.get("alinanlar") is Array:
+		for id in veri["alinanlar"]:
+			if id is String and not id in alinanlar:
+				alinanlar.append(id)
 	if veri.get("gun") is Dictionary:
 		var g: Dictionary = veri["gun"]
 		for ad in gun:
@@ -103,6 +115,10 @@ static func _sayi(deger: Variant, yedek := 0) -> int:
 	if (deger is float or deger is int) and deger >= 0:
 		return int(deger)
 	return yedek
+
+
+func alindi_mi(id: String) -> bool:
+	return id in alinanlar
 
 
 func kaydet(yol := DOSYA) -> bool:

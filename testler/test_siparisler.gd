@@ -35,7 +35,9 @@ func test_ilk_gun_acilir() -> void:
 	esit(i.gun["kuyruk"], Siparisler.GUNLUK_MUSTERI - Siparisler.MASA, "gerisi kapıda")
 	esit(Siparisler.bekleyen(i), Siparisler.GUNLUK_MUSTERI, "bugünün bütün müşterileri bekliyor")
 	for s in i.siparisler:
-		esit(s["sabir"], Siparisler.SABIR, "sabır dolu")
+		esit(s["bekledi"], 0, "henüz beklemedi")
+		dogru(absi(s["sabir"] - Siparisler.musteri(s)["sabir"]) <= Siparisler.SABIR_SAPMASI, "kendi sabrı")
+		esit(Siparisler.hal(s), "mutlu", "mutlu gelir")
 		dogru(s["yeni"], "yeni gelen")
 	yanlis(Siparisler.tahtayi_doldur(i, _rng(2)), "dolu tahtaya dokunulmaz")
 
@@ -84,6 +86,8 @@ func test_teslim_ve_sabir() -> void:
 	var teslim: Dictionary = i.siparisler[1]
 	var digerleri: Array = [i.siparisler[0], i.siparisler[2]]
 	var sinir := Siparisler.sinir(teslim)
+	for d in digerleri:
+		d["sabir"] = 200  # bu testte kimse gitmesin
 	var sonuc := Siparisler.teslim_et(i, 1, sinir + 1, _rng())
 	esit(sonuc["bahsis"], 0, "sınır aşıldı: bahşiş yok")
 	esit(i.siparisler[1], teslim, "sipariş yerinde")
@@ -94,7 +98,7 @@ func test_teslim_ve_sabir() -> void:
 	esit(i.gun["bahsis"], Siparisler.bahsis(teslim), "bugünün bahşişi")
 	yanlis(teslim in i.siparisler, "müşteri çıktı")
 	for d in digerleri:
-		esit(d["sabir"], Siparisler.SABIR - 1, "bekleyenlerin sabrı azaldı")
+		esit(d["bekledi"], Siparisler.dakika(sinir), "bekleyenler pizzanın hamlesi kadar bekledi")
 	esit(i.siparisler.size(), Siparisler.MASA, "kapıdan yeni müşteri girdi")
 	esit(i.gun["kuyruk"], Siparisler.GUNLUK_MUSTERI - Siparisler.MASA - 1, "kapıdaki sıra kısaldı")
 	var gelen: Dictionary = i.siparisler.filter(func(s): return not s in digerleri)[0]
@@ -104,7 +108,8 @@ func test_teslim_ve_sabir() -> void:
 
 func test_sabri_biten_gider() -> void:
 	var i := _acilmis()
-	i.siparisler[0]["sabir"] = 1
+	i.siparisler[0]["bekledi"] = i.siparisler[0]["sabir"] - 1
+	i.siparisler[2]["sabir"] = 200
 	var sabirsiz: Dictionary = i.siparisler[0]
 	var ad: String = Siparisler.musteri(sabirsiz)["ad"]
 	var sonuc := Siparisler.teslim_et(i, 1, 1, _rng())
@@ -117,8 +122,22 @@ func test_sabri_biten_gider() -> void:
 	esit(i.gun["kuyruk"], 0, "sıra bitti")
 
 
+func test_hal_ve_dakika() -> void:
+	esit(Siparisler.dakika(41), 21, "hamle başına yarım dakika, yukarı yuvarlanır")
+	var s := {"sabir": 60, "bekledi": 39}
+	esit(Siparisler.hal(s), "mutlu", "39. dakika")
+	s["bekledi"] = 40
+	esit(Siparisler.hal(s), "sikkin", "40. dakikada sıkılır")
+	s["bekledi"] = 50
+	esit(Siparisler.hal(s), "kizgin", "50. dakikada kızar")
+	esit(Siparisler.kalan(s), 10, "kalan sabır")
+	dogru(Siparisler.MUSTERILER[4]["sabir"] < Siparisler.MUSTERILER[0]["sabir"], "memur teyzeden az bekler")
+
+
 func test_kacirilan_musteri_gider_yerine_sira_gelir() -> void:
 	var i := _acilmis()
+	for s in i.siparisler:
+		s["sabir"] = 200
 	var kacan: Dictionary = i.siparisler[0]
 	var gidenler := Siparisler.kacir(i, 0, _rng())
 	esit(gidenler, [], "kimsenin sabrı bitmedi")
@@ -130,6 +149,8 @@ func test_kacirilan_musteri_gider_yerine_sira_gelir() -> void:
 
 func test_gun_biter_ve_yeni_gun_baslar() -> void:
 	var i := _acilmis()
+	for s in i.siparisler:
+		s["sabir"] = 500
 	var n := 0
 	while not i.siparisler.is_empty() and n < 20:
 		Siparisler.teslim_et(i, 0, 1, _rng(n))
@@ -147,8 +168,8 @@ func test_gun_biter_ve_yeni_gun_baslar() -> void:
 
 func test_kapanan_bolumun_siparisi_atilir() -> void:
 	var i := _acilmis(0)
-	i.siparisler = [{"musteri": 0, "bolum": 7, "aceleci": false, "yer": 0, "sabir": 3, "yeni": false},
-			{"musteri": 9, "bolum": 1, "aceleci": false, "yer": 1, "sabir": 3, "yeni": false}]
+	i.siparisler = [{"musteri": 0, "bolum": 7, "aceleci": false, "yer": 0, "sabir": 60, "bekledi": 0, "yeni": false},
+			{"musteri": 9, "bolum": 1, "aceleci": false, "yer": 1, "sabir": 60, "bekledi": 0, "yeni": false}]
 	Siparisler.tahtayi_doldur(i, _rng())
 	esit(i.siparisler.size(), 1, "geçersizler atıldı, sıradan biri geldi")
 	esit(i.siparisler[0]["bolum"], 1, "açık bölüm")
@@ -173,6 +194,7 @@ func test_kayit_ve_bozuk_veri() -> void:
 	esit(j.bahsis, 0, "bozuk bahşiş sıfır")
 	esit(j.gun["no"], 0, "bozuk gün: hiç açılmamış")
 	esit(j.siparisler.size(), 1, "yalnızca düzgün sipariş okunur")
-	esit(j.siparisler[0]["sabir"], 3, "sabrı yazılmamış eski kayıt: tam sabır")
+	esit(j.siparisler[0]["sabir"], 60, "sabrı yazılmamış eski kayıt: bir saat")
+	esit(j.siparisler[0]["bekledi"], 0, "beklemesi yazılmamış")
 	j.sozlukten({"surum": Ilerleme.SURUM, "en_iyi": {}})
 	esit(j.siparisler.size(), 0, "siparişsiz eski kayıt")

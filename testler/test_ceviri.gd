@@ -29,6 +29,8 @@ func test_listelerdeki_metinlerin_ingilizcesi_var() -> void:
 	metinler.append_array(load("res://betikler/menu.gd").SELAMLAR)
 	for musteri in load("res://betikler/siparisler.gd").MUSTERILER:
 		metinler.append(musteri["soz"])
+	for urun in load("res://betikler/dukkan.gd").URUNLER:
+		metinler.append_array([urun["ad"], urun["aciklama"]])
 	for metin in metinler:
 		dogru(Ceviri.INGILIZCE.has(metin), "\"%s\" için İngilizce yok" % metin)
 

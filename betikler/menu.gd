@@ -5,6 +5,8 @@ extends Control
 ## Siparişler (köşesinde bekleyen müşteri sayısı), Ayarlar ve Çıkış belirir. Beklemeyi istemeyen oyuncu için fare kapının üstüne gelince, bir yere
 ## tıklanınca ya da bir tuşa basılınca kapı hemen açılır. Düğmeler hiçbir zaman yalnızca fareyle
 ## bulunabilen bir hareketin arkasında kalmaz: dokunmatik ekranda ve klavyede de kapı kendiliğinden açılır.
+## Dükkândan alınan süsler (betikler/dukkan.gd) dükkânın önünde görünür: ışıklı tabela, İtalyan
+## tentesi, kapının iki yanında saksılar, kedinin tasması ve aşçının altın şapkası.
 
 const Tema := preload("res://betikler/tema.gd")
 const Alev := preload("res://betikler/alev.gd")
@@ -220,8 +222,35 @@ func _draw() -> void:
 	_vitrin()
 	_kapi_ciz()
 	_kaldirim()
+	var ilerleme = Genel.ilerleme
+	if ilerleme.alindi_mi("saksi"):
+		_saksi(Vector2(296, ZEMIN_Y))
+		_saksi(Vector2(436, ZEMIN_Y))
 	if _cizimler.has("kedi"):
-		draw_texture_rect(_cizimler["kedi"], Rect2(430, ZEMIN_Y - 22, 30, 30), false)
+		var kedi := Rect2(446 if ilerleme.alindi_mi("saksi") else 430, ZEMIN_Y - 22, 30, 30)
+		draw_texture_rect(_cizimler["kedi"], kedi, false)
+		if ilerleme.alindi_mi("tasma"):
+			draw_set_transform(kedi.position, 0.0, kedi.size / 128.0)  # kedi çiziminin birimleriyle
+			draw_arc(Vector2(64, 30), 52.0, PI * 0.36, PI * 0.64, 14, KONTUR, 9.0)
+			draw_arc(Vector2(64, 30), 52.0, PI * 0.36, PI * 0.64, 14, KIRMIZI, 6.0)
+			draw_circle(Vector2(64, 90), 7.0, KONTUR)
+			draw_circle(Vector2(64, 90), 5.5, ALTIN)
+			draw_line(Vector2(59, 91), Vector2(69, 91), KONTUR, 1.5)
+			draw_set_transform(Vector2.ZERO)
+
+
+## Sardunyalı saksı; taban: saksının dibinin ortası.
+func _saksi(taban: Vector2) -> void:
+	for yaprak in [Vector2(-6, -15), Vector2(6, -15), Vector2(0, -19)]:
+		draw_circle(taban + yaprak, 4.5, Color("2e6b34"))
+	for cicek in [Vector2(-5, -20), Vector2(5, -21), Vector2(0, -25), Vector2(-1, -17)]:
+		draw_circle(taban + cicek, 3.2, Color("e2384d"))
+		draw_circle(taban + cicek, 1.1, Color("ffd8a0"))
+	var saksi := PackedVector2Array([taban + Vector2(-8, -12), taban + Vector2(8, -12), taban + Vector2(6, 0),
+			taban + Vector2(-6, 0)])
+	draw_colored_polygon(saksi, Color("c0623a"))
+	draw_polyline(saksi + PackedVector2Array([saksi[0]]), KONTUR, 1.0)
+	draw_rect(Rect2(taban + Vector2(-9, -14), Vector2(18, 3)), Color("a24f2c"))
 
 
 func _tabela() -> void:
@@ -229,6 +258,18 @@ func _tabela() -> void:
 	draw_rect(alan.grow(2), ALTIN)
 	draw_rect(alan, TABELA)
 	draw_rect(alan.grow(-3), ALTIN, false, 1.0)
+	if Genel.ilerleme.alindi_mi("tabela"):
+		# Işıklı tabela: kenarında sırayla yanıp sönen ampuller
+		var adim := 0
+		for kenar in [[alan.position, Vector2(alan.end.x, alan.position.y)],
+				[Vector2(alan.position.x, alan.end.y), alan.end]]:
+			for i in 15:
+				var m: Vector2 = kenar[0].lerp(kenar[1], (i + 0.5) / 15.0)
+				var yanik := (adim + int(_zaman * 4.0)) % 3 != 0
+				if yanik:
+					draw_circle(m, 3.4, Color(1.0, 0.85, 0.4, 0.3))
+				draw_circle(m, 1.7, Color("fff3b0") if yanik else Color("8a7a4a"))
+				adim += 1
 	var yazi := Tema.LOGO_YAZISI
 	var metin := DUKKAN_ADI.replace("ş", "s")
 	var boy := 26
@@ -264,13 +305,16 @@ func _tente() -> void:
 	const SERIT := 20.0
 	var x := 28.0
 	var i := 0
+	var italyan: bool = Genel.ilerleme.alindi_mi("tente")
 	while x < 452.0:
 		var renk := KIRMIZI if i % 2 == 0 else KREM
+		if italyan:  # yeşil, beyaz, kırmızı
+			renk = [Color("1f8a4c"), KREM, KIRMIZI][i % 3]
 		draw_rect(Rect2(x, UST, SERIT, ALT - UST), renk)
 		draw_circle(Vector2(x + SERIT / 2, ALT), SERIT / 2, renk)
 		x += SERIT
 		i += 1
-	draw_rect(Rect2(26, UST - 4, 428, 5), KIRMIZI.darkened(0.35))
+	draw_rect(Rect2(26, UST - 4, 428, 5), (Color("1f8a4c") if italyan else KIRMIZI).darkened(0.35))
 
 
 func _vitrin() -> void:
@@ -296,6 +340,8 @@ func _vitrin() -> void:
 		draw_set_transform_matrix(donus * Transform2D(0.0, Vector2(olcek, olcek), 0.0,
 				Vector2(-ASCI_YERI.size.x / 2, -ASCI_YERI.size.y)))
 		draw_texture_rect(_cizimler["asci"], Rect2(0, 0, 128, 128), false)
+		if Genel.ilerleme.alindi_mi("sapka"):
+			_altin_sapka()
 		if _gulme >= 0.0:
 			_gulen_yuz(ha)
 		draw_set_transform(Vector2.ZERO)
@@ -355,6 +401,20 @@ func _gulen_yuz(ha: float) -> void:
 	draw_colored_polygon(agiz, Color("7a1f1f"))
 	draw_rect(Rect2(57.5, 75, 13, minf(2.2, derinlik * 0.4)), Color("fff8ec"))  # üst dişler
 	draw_polyline(agiz + PackedVector2Array([agiz[0]]), KONTUR, 1.2)
+
+
+## Aşçının beyaz şapkasının üstüne altın şapka (aşçı çiziminin 128'lik birimleriyle).
+func _altin_sapka() -> void:
+	var koyu := Color("b8902e")
+	for top in [[Vector2(45, 19), 15.0], [Vector2(83, 19), 15.0], [Vector2(64, 13), 17.0]]:
+		draw_circle(top[0], top[1] + 2.0, KONTUR)
+	draw_rect(Rect2(34, 24, 60, 22), KONTUR)
+	for top in [[Vector2(45, 19), 15.0], [Vector2(83, 19), 15.0], [Vector2(64, 13), 17.0]]:
+		draw_circle(top[0], top[1], ALTIN)
+	draw_rect(Rect2(36, 26, 56, 18), ALTIN)
+	draw_rect(Rect2(36, 36, 56, 8), koyu)
+	draw_circle(Vector2(56, 8), 4.0, Color("fff3b0"))  # parıltı
+	draw_line(Vector2(76, 30), Vector2(80, 30), Color("fff3b0"), 2.0)
 
 
 func _yarim_daire(merkez: Vector2, yaricap: float, renk: Color) -> void:

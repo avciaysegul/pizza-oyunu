@@ -9,6 +9,7 @@ const BOLUM_SECME := "res://sahneler/bolum_secme.tscn"
 const OYUN := "res://sahneler/oyun.tscn"
 const AYARLAR := "res://sahneler/ayarlar.tscn"
 const SIPARISLER := "res://sahneler/siparis_tahtasi.tscn"
+const DUKKAN := "res://sahneler/dukkan.tscn"
 
 var ilerleme := Ilerleme.new()
 var secili_bolum := 1

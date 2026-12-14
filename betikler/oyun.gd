@@ -97,6 +97,8 @@ var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 var _siparis := {}  # oynanan sipariş (Genel.aktif_siparis); sipariş oynanmıyorsa boş
 var _siparis_bitti := false  # sipariş teslim edildi ya da müşteri gitti: artık hamle yapılmaz
 var _musteri_resmi: Texture2D
+## Müşterinin yüzleri: "mutlu", "sikkin", "kizgin", "uzgun" -> resim.
+var _musteri_yuzleri := {}
 
 
 func _ready() -> void:
@@ -147,8 +149,13 @@ func _siparisi_bul() -> void:
 	var liste: Array = Genel.ilerleme.siparisler
 	if sira >= 0 and sira < liste.size() and liste[sira]["bolum"] == bolum_no:
 		_siparis = liste[sira]
-		var yol := CIZIMLER % Siparisler.musteri(_siparis)["cizim"]
-		_musteri_resmi = load(yol) if ResourceLoader.exists(yol) else null
+		var ad: String = Siparisler.musteri(_siparis)["cizim"]
+		_musteri_yuzleri.clear()
+		for hal in ["mutlu", "sikkin", "kizgin", "uzgun"]:
+			var yol := CIZIMLER % (ad if hal == "mutlu" else ad + "_" + hal)
+			if ResourceLoader.exists(yol):
+				_musteri_yuzleri[hal] = load(yol)
+		_musteri_resmi = _musteri_yuzleri.get(Siparisler.hal(_siparis))
 	else:
 		Genel.aktif_siparis = -1
 
@@ -478,6 +485,7 @@ func _siparisi_teslim_et() -> void:
 func _musteri_gitti() -> void:
 	if _siparis.is_empty() or bolum.bitti:
 		return
+	_musteri_resmi = _musteri_yuzleri.get("uzgun", _musteri_resmi)  # müşteri üzgün gider
 	Genel.sabri_bitenler = Siparisler.kacir(Genel.ilerleme, Genel.aktif_siparis, RandomNumberGenerator.new())
 	Genel.aktif_siparis = -1
 	Genel.ilerleme.kaydet()
@@ -506,7 +514,7 @@ func _musteri_satiri(soz: String) -> Control:
 	sira.add_theme_constant_override("separation", 6)
 	var resim := TextureRect.new()
 	resim.texture = _musteri_resmi
-	resim.custom_minimum_size = Vector2(36, 36)
+	resim.custom_minimum_size = Vector2(44, 44)
 	resim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sira.add_child(resim)
@@ -893,8 +901,11 @@ func _sag_ustu_ciz() -> void:
 		var kalan := maxi(Siparisler.sinir(_siparis) - bolum.hamle, 0)
 		var renk := KIRMIZI.lightened(0.25) if kalan <= AZ_KALDI else UN_BEYAZI
 		var serit := Rect2(EKRAN.x - 30, 30, 26, 60)
-		if _musteri_resmi:
-			draw_texture_rect(_musteri_resmi, Rect2(serit.position, Vector2(26, 26)), false)
+		var yuz: Texture2D = _musteri_resmi
+		if kalan <= AZ_KALDI and not _siparis_bitti:  # hamle azaldıkça müşteri huzursuzlanır
+			yuz = _musteri_yuzleri.get("kizgin" if kalan <= 2 else "sikkin", yuz)
+		if yuz:
+			draw_texture_rect(yuz, Rect2(serit.position, Vector2(26, 26)), false)
 		draw_string(Tema.baslik_yazisi(), Vector2(serit.position.x - 4, 72), str(kalan),
 				HORIZONTAL_ALIGNMENT_CENTER, serit.size.x + 8, 16, renk)
 		draw_string(_yazi, Vector2(serit.position.x - 4, 82), tr("kaldı"),

@@ -17,6 +17,7 @@ bir şekil çizer, yani çizimler birer birer değiştirilebilir.
 | `rende.png`, `bicak.png`, `cop.png` | İstasyonlar; zeminin üstüne çizilir, kenarları saydam |
 | `asci.png`, `kedi.png` | Aşçı ve kedi |
 | `musteri_teyze.png`, `musteri_amca.png`, `musteri_ogrenci.png`, `musteri_cocuk.png`, `musteri_memur.png` | Sipariş tahtasındaki müşteriler, göğüsten yukarı; alt kısımlarını tezgâh örter |
+| `musteri_*_sikkin.png`, `musteri_*_kizgin.png`, `musteri_*_uzgun.png` | Aynı müşteriler sıkılmış (yarı kapalı gözler), kızgın (çatık kaş, öfke işareti) ve üzgün (gözyaşı) hâlleriyle |
 | `hamur.png` | Hamur (pizza tabanı); bozulunca oyun onu yeşilimsi boyar ve üstüne çarpı çizer |
 | `ustu_sos.png`, `ustu_mayonez.png`, `ustu_peynir.png`, `ustu_domates.png`, `ustu_mantar.png`, `ustu_sucuk.png`, `ustu_biber.png`, `ustu_zeytin.png`, `ustu_misir.png`, `ustu_feslegen.png` | Hamura eklenen malzemenin pizzadaki görünüşü; hamurla aynı yere, bu sırayla üst üste çizilir. Her malzeme pizzanın başka yerlerine dağıtılmış, böylece beş malzeme birlikteyken de hepsi görünür. Kenarı açıkta bırakın ki hamur görünsün |
 | `ustu_sos_zikzak.png` | Tarifte mayonez de olan bölümlerde `ustu_sos.png` yerine çizilen ketçap: şişeden sıkılmış zikzaklar (mayonezin zikzaklarıyla iç içe) |
