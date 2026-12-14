@@ -9,6 +9,7 @@ const Bolum := preload("res://betikler/bolum.gd")
 const Tema := preload("res://betikler/tema.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
 const Alev := preload("res://betikler/alev.gd")
+const YumusakHareket := preload("res://betikler/yumusak_hareket.gd")
 
 const KARE := 32
 const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
@@ -76,6 +77,7 @@ var _poflar: Array[Dictionary] = []  # {"kare": Vector2i, "zaman": float}
 var _sarsinti := 0.0  # kalan sarsılma süresi
 var _sarsinti_yonu := Vector2.ZERO
 var _zaman := 0.0  # fırınların ateşi için
+var _yerler := YumusakHareket.new(_merkez)  # her şeyin ekranda göründüğü, kayarak ilerleyen yer
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 
@@ -109,6 +111,7 @@ func _bolumu_yukle(no: int) -> void:
 	_duraklatma.hide()
 	_bolum_sonu.hide()
 	_efektleri_sil()
+	_yerler.esitle(bolum)
 	get_viewport().gui_release_focus()
 	queue_redraw()
 
@@ -129,6 +132,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 		_efektleri_sil()
 		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
 			Ses.cal("geri")
+			_yerler.esitle(bolum)
 	elif tekrar:
 		return
 	elif tus == KEY_ESCAPE:
@@ -142,6 +146,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 		_efektleri_sil()
 		if bolum.yeniden_basla():
 			Ses.cal("geri")
+			_yerler.esitle(bolum)
 	else:
 		return
 	if _bolum_sonu.visible and not bolum.bitti:
@@ -155,7 +160,9 @@ func _unhandled_input(olay: InputEvent) -> void:
 func _hamle_yap(yon: Vector2i) -> void:
 	var kedi_onunde := bolum.kedi_mi(bolum.asci + yon)
 	var onceki := bolum.malzemeler.duplicate()
-	match bolum.hamle_yap(yon):
+	var sonuc := bolum.hamle_yap(yon)
+	_yerler.hamleden_sonra(bolum, onceki, yon)
+	match sonuc:
 		Bolum.Sonuc.GECERSIZ:
 			Ses.cal("miyav" if kedi_onunde else "carpma")
 			_sarsinti = SARSINTI_SURESI
@@ -246,6 +253,7 @@ func _duraklat() -> void:
 
 func _bastan_basla() -> void:
 	bolum.yeniden_basla()
+	_yerler.esitle(bolum)
 	_devam()
 
 
@@ -299,6 +307,7 @@ func _process(delta: float) -> void:
 		pof["zaman"] += delta
 	_poflar = _poflar.filter(func(pof: Dictionary) -> bool: return pof["zaman"] < POF_SURESI)
 	_sarsinti = maxf(_sarsinti - delta, 0.0)
+	_yerler.ilerlet(bolum, delta)
 	queue_redraw()
 
 
@@ -363,11 +372,14 @@ func _draw() -> void:
 	for kare in bolum.malzemeler:
 		# İstasyondaki malzeme küçük ve tabaksız çizilir ki istasyon görünsün.
 		var istasyonda: bool = bolum.istasyon(kare) != ""
-		_malzeme_ciz(_merkez(kare), bolum.malzemeler[kare], 6.0 if istasyonda else 9.0, not istasyonda)
+		var yer: Vector2 = _yerler.malzemeler.get(kare, _merkez(kare))
+		_malzeme_ciz(yer, bolum.malzemeler[kare], 6.0 if istasyonda else 9.0, not istasyonda)
 	_hamuru_ciz()
+	for giden in _yerler.kaybolanlar:  # hamura ya da çöpe giderken
+		_malzeme_ciz(giden["yer"], giden["ad"], 9.0, true)
 	_poflari_ciz()
 	for i in bolum.kediler.size():
-		_kediyi_ciz(_merkez(bolum.kedi_konumu(i)))
+		_kediyi_ciz(_yerler.kediler[i] if i < _yerler.kediler.size() else _merkez(bolum.kedi_konumu(i)))
 	_asciyi_ciz()
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
@@ -502,7 +514,7 @@ func _malzeme_ciz(merkez: Vector2, ad: String, yaricap: float, tabak: bool) -> v
 
 
 func _hamuru_ciz() -> void:
-	var merkez := _merkez(bolum.hamur)
+	var merkez := _yerler.hamur
 	var bozuk_renk := Color("a8a070")  # bozuk hamur küflü, yeşilimsi görünür
 	if not _cizim("hamur", merkez, 1.0, bozuk_renk if bolum.bozuk else Color.WHITE):
 		_yuvarlak(merkez, 13.0, BOZUK_HAMUR if bolum.bozuk else HAMUR)
@@ -533,7 +545,7 @@ func _hamuru_ciz() -> void:
 
 
 func _asciyi_ciz() -> void:
-	var yer := _merkez(bolum.asci) + _sarsinti_kaymasi()
+	var yer := _yerler.asci + _sarsinti_kaymasi()
 	if _cizim("asci", yer):
 		return
 	var merkez := yer + Vector2(0, 3)

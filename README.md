@@ -49,6 +49,7 @@ bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
   - `menu.gd` (dükkân önü), `bolum_secme.gd` (menü kartı), `ayarlar_ekrani.gd`: menü ekranları
   - `yildizlar.gd`: bölüm seçme ekranında ve bölüm sonunda gösterilen üç yıldız
   - `alev.gd`: menüdeki ve oyundaki fırınlarda kıpırdayan, kıvılcım saçan canlı ateş
+  - `yumusak_hareket.gd`: aşçı, hamur, kedi ve malzemelerin yeni karelerine kayarak gitmesi (yalnızca çizim)
   - `oyun.gd`: oyun ekranı; tuşları okur, bölümü çizer, duraklatma ve bölüm sonu pencerelerini gösterir
 - `varliklar/cizimler/`: 128×128 piksel çizimler; dosya adları için oradaki `BENIOKU.md`
 - `varliklar/yazitipleri/`: Baloo 2 ve Lilita One yazı tipleri (OFL lisanslı, lisans dosyaları yanlarında)
