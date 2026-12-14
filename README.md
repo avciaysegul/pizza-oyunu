@@ -5,6 +5,8 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
 
 **Motor:** Godot 4.7.2 (GDScript) · **Platform:** Windows, Web
 
+**Tarayıcıda oyna:** https://avciaysegul.github.io/pizza-oyunu/ (telefonda da oynanır; `main`'e her push'ta güncellenir)
+
 **Tasarım belgesi:** [belgeler/TASARIM.md](belgeler/TASARIM.md)
 
 ## Başlarken

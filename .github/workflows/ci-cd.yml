@@ -1,6 +1,7 @@
 # CI: her push'ta testleri çalıştırır.
 # CD: main'e gelen push testleri geçerse Windows ve Web derlemesini çıkarıp
-#     "son-surum" adlı Release'e koyar (her seferinde bir öncekinin yerini alır).
+#     "son-surum" adlı Release'e koyar (her seferinde bir öncekinin yerini alır);
+#     web sürümünü de GitHub Pages'e yükler: https://avciaysegul.github.io/pizza-oyunu/
 name: CI/CD
 
 on:
@@ -77,6 +78,13 @@ jobs:
           (cd build/windows && zip -qr ../../TasFirinPizzacisi-Windows.zip .)
           (cd build/web && zip -qr ../../TasFirinPizzacisi-Web.zip .)
 
+      # Web sürümü thread desteği kapalı derleniyor (export_presets.cfg), bu yüzden GitHub Pages'in
+      # sunamadığı özel başlıklara (COOP/COEP) ihtiyaç duymadan tarayıcıda çalışır.
+      - name: Web sürümünü GitHub Pages için hazırla
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
       - name: Release'i güncelle
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,3 +94,21 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Son sürüm (derleme #${{ github.run_number }})" \
             --notes "main dalındaki ${GITHUB_SHA::7} commit'inden otomatik derlendi. Windows: zip'i açıp TasFirinPizzacisi.exe'yi çalıştırın. Web: itch.io'ya HTML oyunu olarak yüklenebilir."
+
+  sayfa:
+    name: GitHub Pages'e yükle
+    needs: yayinla
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.yukle.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      - name: Yükle
+        id: yukle
+        uses: actions/deploy-pages@v4
