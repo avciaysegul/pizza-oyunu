@@ -15,6 +15,8 @@ var ilerleme := Ilerleme.new()
 var secili_bolum := 1
 ## Oynanan siparişin ilerleme.siparisler'deki sırası; sipariş oynanmıyorsa -1.
 var aktif_siparis := -1
+## Sipariş tahtasından Geri ile dönülecek ekran: tahtaya nereden gelindiyse.
+var tahtadan_donus := ANA_MENU
 
 
 func _ready() -> void:
@@ -30,6 +32,12 @@ func bolum_bitti(no: int, hamle: int) -> bool:
 
 
 ## Tahtadaki bir siparişi alır: bölümü onun bölümü yapıp oyuna geçer.
+## Sipariş tahtasını açar; Geri ile nereden ise oraya dönülür.
+func tahtaya_git(nereden: String) -> void:
+	tahtadan_donus = nereden
+	ekrana_git(SIPARISLER)
+
+
 func siparis_al(sira: int) -> void:
 	aktif_siparis = sira
 	secili_bolum = ilerleme.siparisler[sira]["bolum"]

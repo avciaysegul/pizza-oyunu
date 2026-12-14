@@ -2,12 +2,13 @@ extends Control
 ## Ana menü: akşam saatinde pizzacının dükkân önü. Tabelada oyunun adı, vitrinde aşçı ve fırın.
 ## Vitrindeki aşçı bir konuşma balonuyla oyuncuyu karşılar. Menü her açıldığında kapı kısa bir
 ## beklemeden sonra kendiliğinden içeri doğru açılır ve açık kalır; ardında Oyuna başla, altında
-## Ayarlar ve Çıkış belirir. Beklemeyi istemeyen oyuncu için fare kapının üstüne gelince, bir yere
+## Siparişler (köşesinde bekleyen müşteri sayısı), Ayarlar ve Çıkış belirir. Beklemeyi istemeyen oyuncu için fare kapının üstüne gelince, bir yere
 ## tıklanınca ya da bir tuşa basılınca kapı hemen açılır. Düğmeler hiçbir zaman yalnızca fareyle
 ## bulunabilen bir hareketin arkasında kalmaz: dokunmatik ekranda ve klavyede de kapı kendiliğinden açılır.
 
 const Tema := preload("res://betikler/tema.gd")
 const Alev := preload("res://betikler/alev.gd")
+const Siparisler := preload("res://betikler/siparisler.gd")
 
 const KAPI_BEKLEME := 0.5  # saniye: ekran açıldıktan sonra kapı açılmadan önce
 const KAPI_SURESI := 0.7
@@ -73,8 +74,8 @@ func _ready() -> void:
 
 	# Kapının ardı. Açık kapının kanadı solda kalır; düğmeler ondan sağda, içerinin ortasında.
 	_dugmeler = VBoxContainer.new()
-	_dugmeler.add_theme_constant_override("separation", 6)
-	_dugmeler.position = KAPI_YERI.position + Vector2(25, 34)
+	_dugmeler.add_theme_constant_override("separation", 4)
+	_dugmeler.position = KAPI_YERI.position + Vector2(25, 28)
 	_dugmeler.size = Vector2(KAPI_YERI.size.x - 29, 0)
 	_dugmeler.modulate.a = 0.0
 	_dugmeler.visible = false
@@ -88,10 +89,19 @@ func _ready() -> void:
 		kutu.content_margin_right = 4
 	basla.custom_minimum_size.y = 30
 	_dugmeler.add_child(basla)
+	_dugmeler.add_child(_siparisler_dugmesi())
 	_dugmeler.add_child(Tema.dugme(tr("Ayarlar"), func(): Genel.ekrana_git(Genel.AYARLAR)))
 	# Web sürümünde oyunu kapatmak tarayıcı sekmesinin işi.
 	if not OS.has_feature("web"):
 		_dugmeler.add_child(Tema.dugme(tr("Çıkış"), func(): get_tree().quit()))
+	# Dört düğme kapıya sığsın: ikincil düğmelerin üst ve alt boşlukları az.
+	for d: Button in _dugmeler.get_children().slice(1):
+		for durum in ["normal", "hover", "pressed", "focus"]:
+			var kutu := d.get_theme_stylebox(durum).duplicate() as StyleBoxFlat
+			if kutu:
+				kutu.content_margin_top = 2
+				kutu.content_margin_bottom = 2
+				d.add_theme_stylebox_override(durum, kutu)
 
 	# Fare kapalı kapının üstüne gelince kapı beklemeden açılır.
 	_kapi_alani = Control.new()
@@ -124,6 +134,41 @@ func _kapiyi_ac() -> void:
 	_tween = create_tween()
 	_tween.tween_property(self, "_kapi", 1.0, KAPI_SURESI).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_callback(_dugmeleri_goster)
+
+
+## Peynir sarısı Siparişler düğmesi; sağ kenarına oturan kırmızı bir yuvarlakta tezgâhta bekleyen müşteri sayısı.
+func _siparisler_dugmesi() -> Button:
+	var ilerleme = Genel.ilerleme
+	if Siparisler.tahtayi_doldur(ilerleme, RandomNumberGenerator.new()):
+		ilerleme.kaydet()
+	var d := Tema.dugme(tr("Siparişler"), func(): Genel.tahtaya_git(Genel.ANA_MENU))
+	var sari := Tema.PEYNIR_SARISI
+	for durum in ["normal", "hover", "pressed", "focus"]:
+		var kutu := StyleBoxFlat.new()
+		kutu.bg_color = sari.lightened(0.15) if durum == "hover" else (sari.darkened(0.1) if durum == "pressed" else sari)
+		kutu.border_color = KONTUR
+		kutu.set_border_width_all(2)
+		kutu.content_margin_left = 4
+		kutu.content_margin_right = 4
+		kutu.content_margin_top = 2
+		kutu.content_margin_bottom = 2
+		d.add_theme_stylebox_override(durum, kutu)
+	for ad in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		d.add_theme_color_override(ad, KONTUR)
+	var sayi: int = ilerleme.siparisler.size()
+	if sayi > 0:
+		var rozet := Control.new()
+		rozet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rozet.set_anchors_preset(Control.PRESET_FULL_RECT)
+		rozet.draw.connect(func():
+			var m := Vector2(rozet.size.x - 1, rozet.size.y / 2)
+			rozet.draw_circle(m, 6.5, KONTUR)
+			rozet.draw_circle(m, 5.3, KIRMIZI)
+			rozet.draw_string(Tema.baslik_yazisi(), m + Vector2(-6, 3.2), str(sayi), HORIZONTAL_ALIGNMENT_CENTER,
+					12, 9, KREM))
+		d.add_child(rozet)
+		d.tooltip_text = tr("Tezgâhta %d müşteri bekliyor") % sayi
+	return d
 
 
 func _dugmeleri_goster() -> void:

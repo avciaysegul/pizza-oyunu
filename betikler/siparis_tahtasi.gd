@@ -1,7 +1,9 @@
 extends Control
-## Sipariş tahtası: dükkânın tezgâhında bekleyen müşteriler. Her müşterinin balonunda istediği
-## pizza, hamle sınırı ve bırakacağı bahşiş yazar. Balona (ya da müşteriye) basınca o bölüm sipariş
-## olarak açılır. Kurallar betikler/siparisler.gd'de. Esc ya da Geri: bölüm seçme ekranı.
+## Sipariş tahtası: dükkânın tezgâhında bekleyen müşteriler. Ekran açılınca müşteriler sırayla
+## tezgâhın arkasından çıkar, gülümseyip el sallar, sonra sipariş balonları açılır. Balonda istenen
+## pizza, hamle sınırı ve bahşiş yazar. Balona (ya da müşteriye) basınca o bölüm sipariş olarak açılır;
+## balonun köşesindeki × (ya da odaktayken Delete) siparişi geçer: müşteri el sallayıp gider, yerine
+## yenisi gelir. Kurallar betikler/siparisler.gd'de. Esc ya da Geri: önceki ekran.
 
 const Tema := preload("res://betikler/tema.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
@@ -13,16 +15,20 @@ const TEZGAH_Y := 206.0
 const TEZGAH_UST := Color("6b3f22")
 const TEZGAH := Color("a0703c")
 const YER_ENI := 160.0
+const GELIS_ARASI := 0.3  # saniye: müşteriler birbiri ardına gelir
 
-var _yerler: Array[MusteriYeri] = []
+var _yerler: Array = []  # sira -> MusteriYeri
+var _rng := RandomNumberGenerator.new()
+var _tezgah: Control
 
 
 func _ready() -> void:
 	theme = Tema.olustur()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rng.randomize()
 	var ilerleme = Genel.ilerleme
 	Genel.aktif_siparis = -1
-	if Siparisler.tahtayi_doldur(ilerleme, RandomNumberGenerator.new()):
+	if Siparisler.tahtayi_doldur(ilerleme, _rng):
 		ilerleme.kaydet()
 
 	var geri := Tema.dugme(tr("Geri"), _geri)
@@ -31,27 +37,58 @@ func _ready() -> void:
 	geri.add_theme_font_size_override("font_size", 9)
 	add_child(geri)
 
-	for sira in ilerleme.siparisler.size():
-		var siparis: Dictionary = ilerleme.siparisler[sira]
-		var yer := MusteriYeri.new(siparis)
-		var orta: float = YER_ENI / 2 + siparis["yer"] * YER_ENI
-		yer.position = Vector2(orta - 72, 38)
-		yer.size = Vector2(144, TEZGAH_Y - 38)
-		yer.pressed.connect(Genel.siparis_al.bind(sira))
-		add_child(yer)
-		_yerler.append(yer)
-	_yerler.sort_custom(func(a, b): return a.position.x < b.position.x)
-	for i in _yerler.size():  # sol/sağ ok tuşları yan yana müşteriler arasında gezer
-		var sol := _yerler[(i - 1 + _yerler.size()) % _yerler.size()]
-		var sag := _yerler[(i + 1) % _yerler.size()]
-		_yerler[i].focus_neighbor_left = _yerler[i].get_path_to(sol)
-		_yerler[i].focus_neighbor_right = _yerler[i].get_path_to(sag)
-	if not _yerler.is_empty():
-		_yerler[0].grab_focus()
+	# Soldan sağa, birbiri ardına gelsinler.
+	var siralar: Array = range(ilerleme.siparisler.size())
+	siralar.sort_custom(func(a, b): return ilerleme.siparisler[a]["yer"] < ilerleme.siparisler[b]["yer"])
+	_yerler.resize(siralar.size())
+	for i in siralar.size():
+		_yeri_kur(siralar[i], 0.25 + i * GELIS_ARASI)
+	_komsulari_kur()
+	_tezgah = Tezgah.new()
+	_tezgah.z_index = 1  # sonradan gelen müşterilerin de önünde
+	add_child(_tezgah)
+	if not siralar.is_empty():
+		_yerler[siralar[0]].grab_focus()
+
+
+func _yeri_kur(sira: int, bekleme: float) -> void:
+	var siparis: Dictionary = Genel.ilerleme.siparisler[sira]
+	var yer := MusteriYeri.new(siparis, bekleme)
+	var orta: float = YER_ENI / 2 + siparis["yer"] * YER_ENI
+	yer.position = Vector2(orta - 72, 38)
+	yer.size = Vector2(144, TEZGAH_Y - 38)
+	yer.pressed.connect(Genel.siparis_al.bind(sira))
+	yer.gecildi.connect(_siparisi_gec.bind(sira))
+	add_child(yer)
+	_yerler[sira] = yer
+
+
+## Sol/sağ ok tuşları yan yana müşteriler arasında gezer.
+func _komsulari_kur() -> void:
+	var dizi: Array = _yerler.duplicate()
+	dizi.sort_custom(func(a, b): return a.position.x < b.position.x)
+	for i in dizi.size():
+		dizi[i].focus_neighbor_left = dizi[i].get_path_to(dizi[(i - 1 + dizi.size()) % dizi.size()])
+		dizi[i].focus_neighbor_right = dizi[i].get_path_to(dizi[(i + 1) % dizi.size()])
+
+
+## Oyuncu siparişi geçti: müşteri el sallayıp gider, yerine yeni müşteri gelir.
+func _siparisi_gec(sira: int) -> void:
+	var eski: MusteriYeri = _yerler[sira]
+	var odakta := eski.has_focus()
+	Siparisler.yenile(Genel.ilerleme, sira, _rng)
+	Genel.ilerleme.kaydet()
+	eski.git(func():
+		eski.queue_free()
+		_yeri_kur(sira, 0.1)
+		_komsulari_kur()
+		_tezgah.queue_redraw()  # tezgâhın önündeki ad değişti
+		if odakta:
+			_yerler[sira].grab_focus())
 
 
 func _geri() -> void:
-	Genel.ekrana_git(Genel.BOLUM_SECME)
+	Genel.ekrana_git(Genel.tahtadan_donus)
 
 
 func _unhandled_input(olay: InputEvent) -> void:
@@ -73,30 +110,51 @@ func _draw() -> void:
 	var eni := font.get_string_size(bahsis, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_string(font, Vector2(ekran.x - 10 - eni, 20), bahsis, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Tema.KONTUR)
 	MusteriYeri.bozuk_para(self, Vector2(ekran.x - 20 - eni, 16), 6.0)
-	# Tezgâh
-	draw_rect(Rect2(0, TEZGAH_Y, ekran.x, ekran.y - TEZGAH_Y), TEZGAH)
-	for x in range(0, int(ekran.x), 40):
-		draw_line(Vector2(x, TEZGAH_Y + 8), Vector2(x, ekran.y), TEZGAH.darkened(0.15), 1.0)
-	draw_rect(Rect2(0, TEZGAH_Y, ekran.x, 8), TEZGAH_UST)
-	# Müşterilerin adları tezgâhın önünde; boş yerlerde not
-	var yazi := Tema.metin_yazisi()
-	var dolu := {}
-	for siparis in Genel.ilerleme.siparisler:
-		dolu[siparis["yer"]] = true
-		draw_string(Tema.baslik_yazisi(), Vector2(siparis["yer"] * YER_ENI, TEZGAH_Y + 26),
-				Siparisler.musteri(siparis)["ad"], HORIZONTAL_ALIGNMENT_CENTER, YER_ENI, 10, Tema.UN_BEYAZI)
-	if dolu.size() < Siparisler.MASA:
-		var bos_x := dolu.size() * YER_ENI
-		draw_string(yazi, Vector2(bos_x, TEZGAH_Y - 70), tr("Yeni bölümler açtıkça"), HORIZONTAL_ALIGNMENT_CENTER,
-				ekran.x - bos_x, 10, Tema.KONTUR.lightened(0.35))
-		draw_string(yazi, Vector2(bos_x, TEZGAH_Y - 57), tr("yeni müşteriler gelir."), HORIZONTAL_ALIGNMENT_CENTER,
-				ekran.x - bos_x, 10, Tema.KONTUR.lightened(0.35))
-	draw_string(yazi, Vector2(0, ekran.y - 14), tr("Pizzayı hamle sınırını aşmadan fırına götür, bahşişi kap."),
-			HORIZONTAL_ALIGNMENT_CENTER, ekran.x, 9, Color("f3dfbf"))
 
 
-## Bir müşteri ve konuşma balonu. Kendi içini çizer; fareyle ya da odakla balon yanar ve kalkar.
+## Tezgâh, müşterilerin önünde (alt kısımlarını örter); müşterilerden sonra çizilsin diye ayrı düğüm.
+class Tezgah extends Control:
+	const Tema := preload("res://betikler/tema.gd")
+	const Siparisler := preload("res://betikler/siparisler.gd")
+	const TEZGAH_Y := 206.0
+	const YER_ENI := 160.0
+	const TEZGAH_UST := Color("6b3f22")
+	const TEZGAH := Color("a0703c")
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	func _draw() -> void:
+		var ekran := get_viewport_rect().size
+		draw_rect(Rect2(0, TEZGAH_Y, ekran.x, ekran.y - TEZGAH_Y), TEZGAH)
+		for x in range(0, int(ekran.x), 40):
+			draw_line(Vector2(x, TEZGAH_Y + 8), Vector2(x, ekran.y), TEZGAH.darkened(0.15), 1.0)
+		draw_rect(Rect2(0, TEZGAH_Y, ekran.x, 8), TEZGAH_UST)
+		var yazi := Tema.metin_yazisi()
+		var dolu := {}
+		for siparis in Genel.ilerleme.siparisler:
+			dolu[siparis["yer"]] = true
+			draw_string(Tema.baslik_yazisi(), Vector2(siparis["yer"] * YER_ENI, TEZGAH_Y + 26),
+					Siparisler.musteri(siparis)["ad"], HORIZONTAL_ALIGNMENT_CENTER, YER_ENI, 10, Tema.UN_BEYAZI)
+		if dolu.size() < Siparisler.MASA:
+			var bos_x := dolu.size() * YER_ENI
+			var renk := Tema.KONTUR.lightened(0.35)
+			draw_string(yazi, Vector2(bos_x, TEZGAH_Y - 70), tr("Yeni bölümler açtıkça"),
+					HORIZONTAL_ALIGNMENT_CENTER, ekran.x - bos_x, 10, renk)
+			draw_string(yazi, Vector2(bos_x, TEZGAH_Y - 57), tr("yeni müşteriler gelir."),
+					HORIZONTAL_ALIGNMENT_CENTER, ekran.x - bos_x, 10, renk)
+		draw_string(yazi, Vector2(0, ekran.y - 14),
+				tr("Pizzayı hamle sınırını aşmadan fırına götür, bahşişi kap."),
+				HORIZONTAL_ALIGNMENT_CENTER, ekran.x, 9, Color("f3dfbf"))
+
+
+## Bir müşteri ve konuşma balonu. Kendi içini çizer.
+## Geliş: tezgâhın arkasından yükselir, gülümseyip el sallar, sonra balonu açılır.
+## Fare üstündeyken ya da odaktayken gülümser, balon hafifçe kalkar.
 class MusteriYeri extends Button:
+	signal gecildi
+
 	const Tema := preload("res://betikler/tema.gd")
 	const Bolumler := preload("res://betikler/bolumler.gd")
 	const Siparisler := preload("res://betikler/siparisler.gd")
@@ -104,26 +162,50 @@ class MusteriYeri extends Button:
 	const PORTRE := Rect2(34, 98, 76, 76)  # alt kısmını tezgâh örter
 	const KAGIT := Color("fffaf0")
 	const SOLUK := Color("8a7a6a")
+	## Gülümserken gözlerin üstüne çizilenler (128'lik çizimdeki yerleri): ten rengi, gözlerin
+	## yüksekliği, iki gözün ortadan uzaklığı ve el sallayan kolun kol rengi.
+	const YUZLER := {
+		"musteri_teyze": [Color("f6c7a1"), 56.0, 13.0, Color("7b4fa0")],
+		"musteri_amca": [Color("dfa77c"), 59.0, 13.0, Color("f2ede4")],
+		"musteri_ogrenci": [Color("f6c7a1"), 58.0, 12.0, Color("f2b632")],
+		"musteri_cocuk": [Color("c98b5e"), 62.0, 12.0, Color("3d7fd1")],
+		"musteri_memur": [Color("dfa77c"), 57.0, 13.0, Color("2c3e66")],
+	}
+	# Geliş zamanlaması (saniye, bekleme bittikten sonra)
+	const YUKSELME := 0.45
+	const SALLAMA_BASI := 0.3
+	const SALLAMA_SONU := 1.25
+	const BALON_BASI := 1.05
+	const BALON_SURESI := 0.3
+	const GIDIS_SURESI := 0.55
 
 	var siparis: Dictionary
 	var _musteri: Texture2D
+	var _yuz: Array
 	var _katmanlar: Array[Texture2D] = []
 	var _istek: Label
-	var _kalkma := 0.0  # balonun yukarı kalkışı (piksel), fare ya da odakla
+	var _gec: Button
+	var _zaman := 0.0  # gelişten bu yana; bekleme süresi kadar eksiden başlar
+	var _gidis := -1.0  # gidişten bu yana; gitmiyorsa eksi
+	var _gidince: Callable
+	var _kalkma := 0.0
 
-	func _init(s: Dictionary) -> void:
+	func _init(s: Dictionary, bekleme: float) -> void:
 		siparis = s
+		_zaman = -bekleme
 		focus_mode = Control.FOCUS_ALL
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var bos := StyleBoxEmpty.new()
 		for durum in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
 			add_theme_stylebox_override(durum, bos)
-		var yol := "res://varliklar/cizimler/%s.png" % Siparisler.musteri(siparis)["cizim"]
+		var ad: String = Siparisler.musteri(siparis)["cizim"]
+		var yol := "res://varliklar/cizimler/%s.png" % ad
 		if ResourceLoader.exists(yol):
 			_musteri = load(yol)
+		_yuz = YUZLER.get(ad, [])
 		var bolum: Dictionary = Bolumler.LISTE[siparis["bolum"] - 1]
-		for ad in ["hamur"] + Bolumler.pizza_katmanlari(bolum["tarif"], bolum["tarif"]):
-			var cizim := "res://varliklar/cizimler/%s.png" % ad
+		for katman in ["hamur"] + Bolumler.pizza_katmanlari(bolum["tarif"], bolum["tarif"]):
+			var cizim := "res://varliklar/cizimler/%s.png" % katman
 			if ResourceLoader.exists(cizim):
 				_katmanlar.append(load(cizim))
 		tooltip_text = tr("Siparişi al")
@@ -131,37 +213,167 @@ class MusteriYeri extends Button:
 		_istek.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_istek.add_theme_constant_override("line_spacing", -4)
 		_istek.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_istek.position = BALON.position + Vector2(8, 37)
 		_istek.size = Vector2(BALON.size.x - 16, 26)
 		_istek.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_istek)
+		# Siparişi geç: balonun sağ üst köşesinde küçük ×
+		_gec = Button.new()
+		_gec.focus_mode = Control.FOCUS_NONE
+		_gec.tooltip_text = tr("Bu siparişi geç (Delete)")
+		_gec.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_gec.size = Vector2(15, 15)
+		for durum in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+			_gec.add_theme_stylebox_override(durum, bos)
+		_gec.draw.connect(_carpi_ciz)
+		_gec.pressed.connect(func(): if _gidis < 0.0: gecildi.emit())
+		add_child(_gec)
+		_yerlestir()
+
+	## Müşteri el sallayıp tezgâhın arkasına iner; bitince bitince() çağrılır.
+	func git(bitince: Callable) -> void:
+		_gidis = 0.0
+		_gidince = bitince
+		disabled = true
+		focus_mode = Control.FOCUS_NONE
+
+	func _gui_input(olay: InputEvent) -> void:
+		var tus := olay as InputEventKey
+		if tus and tus.pressed and not tus.echo and tus.keycode in [KEY_DELETE, KEY_BACKSPACE] and _gidis < 0.0:
+			gecildi.emit()
+			accept_event()
 
 	func _process(delta: float) -> void:
-		var hedef := 3.0 if (is_hovered() or has_focus()) else 0.0
-		var onceki := _kalkma
+		_zaman += delta
+		if _gidis >= 0.0:
+			_gidis += delta
+			if _gidis >= GIDIS_SURESI and _gidince.is_valid():
+				var f := _gidince
+				_gidince = Callable()
+				f.call()
+		var hedef := 3.0 if (is_hovered() or has_focus()) and _gidis < 0.0 else 0.0
 		_kalkma = move_toward(_kalkma, hedef, delta * 30.0)
-		if _kalkma != onceki:
-			_istek.position.y = BALON.position.y + 37 - _kalkma
-			queue_redraw()
+		_yerlestir()
+		queue_redraw()
+
+	# --- Animasyonun anları ---
+
+	## Müşterinin tezgâhın arkasında ne kadar aşağıda olduğu (piksel): 0 tam görünür.
+	func _inis() -> float:
+		var derin := PORTRE.size.y * 0.9
+		if _gidis >= 0.0:
+			var t := clampf((_gidis - 0.15) / (GIDIS_SURESI - 0.15), 0.0, 1.0)
+			return derin * t * t
+		if _zaman <= 0.0:
+			return derin
+		var t := clampf(_zaman / YUKSELME, 0.0, 1.0)
+		return derin * (1.0 - _geri_tepme(t))
+
+	## Balonun büyüklüğü (0-1).
+	func _balon() -> float:
+		if _gidis >= 0.0:
+			return clampf(1.0 - _gidis / 0.18, 0.0, 1.0)
+		var t := clampf((_zaman - BALON_BASI) / BALON_SURESI, 0.0, 1.0)
+		return _geri_tepme(t)
+
+	## El sallamanın açısı (radyan); sallamıyorsa null.
+	func _sallama() -> Variant:
+		var t := -1.0
+		if _gidis >= 0.0:
+			t = _gidis / GIDIS_SURESI
+		elif _zaman >= SALLAMA_BASI and _zaman <= SALLAMA_SONU:
+			t = (_zaman - SALLAMA_BASI) / (SALLAMA_SONU - SALLAMA_BASI)
+		if t < 0.0 or t > 1.0:
+			return null
+		var acilis := minf(t * 5.0, 1.0) * minf((1.0 - t) * 5.0, 1.0)  # kol kalkar, sallar, iner
+		return -0.35 * acilis + sin(t * TAU * 2.0) * 0.38 * acilis
+
+	func _gulumsuyor() -> bool:
+		return _sallama() != null or ((is_hovered() or has_focus()) and _balon() >= 1.0)
+
+	## Hedefini biraz geçip geri gelen yumuşak geçiş (0-1).
+	static func _geri_tepme(t: float) -> float:
+		var c := 1.70158
+		var u := t - 1.0
+		return 1.0 + (c + 1.0) * u * u * u + c * u * u
+
+	func _yerlestir() -> void:
+		var olcek := _balon()
+		var kuyruk := Vector2(70, BALON.end.y)
+		var ust := BALON.position.y - _kalkma
+		_istek.position = Vector2(BALON.position.x + 8, ust + 37)
+		_istek.pivot_offset = kuyruk - _istek.position
+		_istek.scale = Vector2(olcek, olcek)
+		_istek.modulate.a = clampf(olcek * 1.5 - 0.5, 0.0, 1.0)
+		_gec.position = Vector2(BALON.end.x - 9, ust - 6)
+		_gec.visible = olcek >= 1.0 and _gidis < 0.0
+
+	# --- Çizim ---
 
 	func _draw() -> void:
-		var secili := is_hovered() or has_focus()
-		# Müşteri (tezgâhın üstünde kalan kısmı)
-		if _musteri:
-			var gorunen := (size.y - PORTRE.position.y) / PORTRE.size.y
-			draw_texture_rect_region(_musteri, Rect2(PORTRE.position, Vector2(PORTRE.size.x, size.y - PORTRE.position.y)),
-					Rect2(0, 0, 128, 128 * gorunen))
-		# Balon
-		var balon := BALON
-		balon.position.y -= _kalkma
+		var inis := _inis()
+		_musteriyi_ciz(inis)
+		var olcek := _balon()
+		if olcek <= 0.01:
+			return
+		var kuyruk := Vector2(70, BALON.end.y)
+		draw_set_transform(kuyruk + Vector2(0, -_kalkma), 0.0, Vector2(olcek, olcek))
+		_balonu_ciz(-kuyruk)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+
+	func _musteriyi_ciz(inis: float) -> void:
+		if _musteri == null:
+			return
+		var ust := PORTRE.position.y + inis
+		var gorunen := size.y - ust  # tezgâhın üstünde kalan yükseklik
+		if gorunen <= 0.0:
+			return
+		var oran := 128.0 / PORTRE.size.x
+		var alan := Rect2(PORTRE.position.x, ust, PORTRE.size.x, gorunen)
+		draw_texture_rect_region(_musteri, alan, Rect2(0, 0, 128, minf(gorunen * oran, 128.0)))
+		var donus := Transform2D(0.0, Vector2(1.0 / oran, 1.0 / oran), 0.0, Vector2(PORTRE.position.x, ust))
+		draw_set_transform_matrix(donus)  # buradan sonra 128'lik çizimin birimleriyle
+		if _gulumsuyor() and _yuz.size() == 4 and gorunen > 40:
+			_gulen_gozler()
+		var aci = _sallama()
+		if aci != null and _yuz.size() == 4:
+			_el_salla(aci, gorunen * oran)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+
+	## Gözler "^ ^" gibi kısılır.
+	func _gulen_gozler() -> void:
+		var ten: Color = _yuz[0]
+		var y: float = _yuz[1]
+		var ara: float = _yuz[2]
+		for gx in [64.0 - ara, 64.0 + ara]:
+			draw_circle(Vector2(gx, y), 5.6, ten)
+			draw_polyline(PackedVector2Array([Vector2(gx - 4.5, y + 2), Vector2(gx, y - 2.5),
+					Vector2(gx + 4.5, y + 2)]), Tema.KONTUR, 2.4, true)
+
+	## Sağ omuzdan kalkan bir kol ve el. aci: kolun dikten sapması. gorunen: tezgâhın üstündeki yükseklik.
+	func _el_salla(aci: float, gorunen: float) -> void:
+		var omuz := Vector2(104, 112)
+		var el := omuz + Vector2(0, -34).rotated(aci + 0.25)
+		if el.y > gorunen - 6:
+			return
+		var kol: Color = _yuz[3]
+		draw_line(omuz, el, Tema.KONTUR, 15.0)
+		draw_line(omuz, el, kol, 10.0)
+		draw_circle(el, 9.5, Tema.KONTUR)
+		draw_circle(el, 7.5, _yuz[0])
+		draw_line(el + Vector2(-3, -5).rotated(aci), el + Vector2(-3, -9).rotated(aci), Tema.KONTUR, 1.6)
+
+	func _balonu_ciz(o: Vector2) -> void:
+		var secili := (is_hovered() or has_focus()) and _gidis < 0.0
+		var balon := Rect2(BALON.position + o, BALON.size)
 		var kenar := Tema.PEYNIR_SARISI.darkened(0.15) if secili else Tema.KONTUR
-		var kuyruk := PackedVector2Array([Vector2(62, balon.end.y - 1), Vector2(80, balon.end.y - 1),
-				Vector2(70, PORTRE.position.y + 2)])
+		var kalinlik := 2.0 if secili else 1.5
+		var kuyruk := PackedVector2Array([Vector2(62, BALON.end.y - 1) + o, Vector2(80, BALON.end.y - 1) + o,
+				Vector2(70, PORTRE.position.y + 2) + o])
 		draw_rect(Rect2(balon.position + Vector2(2, 3), balon.size), Color(0, 0, 0, 0.18))
 		draw_colored_polygon(kuyruk, KAGIT)
-		draw_polyline(PackedVector2Array([kuyruk[0], kuyruk[2], kuyruk[1]]), kenar, 2.0 if secili else 1.5)
+		draw_polyline(PackedVector2Array([kuyruk[0], kuyruk[2], kuyruk[1]]), kenar, kalinlik)
 		draw_rect(balon, KAGIT)
-		draw_rect(balon, kenar, false, 2.0 if secili else 1.5)
+		draw_rect(balon, kenar, false, kalinlik)
 		draw_line(kuyruk[0] + Vector2(1.5, 0), kuyruk[1] - Vector2(1.5, 0), KAGIT, 2.0)
 		# Pizza, adı ve bölümü
 		var pizza := Rect2(balon.position + Vector2(6, 5), Vector2(32, 32))
@@ -170,7 +382,7 @@ class MusteriYeri extends Button:
 		var kalin := Tema.baslik_yazisi()
 		var metin := Tema.metin_yazisi()
 		draw_string(kalin, balon.position + Vector2(42, 19), Bolumler.bolum_adi(siparis["bolum"]),
-				HORIZONTAL_ALIGNMENT_LEFT, balon.size.x - 46, 12, Tema.KIRMIZI)
+				HORIZONTAL_ALIGNMENT_LEFT, balon.size.x - 54, 12, Tema.KIRMIZI)
 		draw_string(metin, balon.position + Vector2(42, 31), tr("%d. bölüm") % siparis["bolum"],
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 8, SOLUK)
 		# Alt satır: hamle sınırı solda, bahşiş sağda
@@ -184,18 +396,32 @@ class MusteriYeri extends Button:
 				Tema.FESLEGEN_YESILI)
 		bozuk_para(self, Vector2(balon.end.x - 16 - eni, alt - 3.5), 4.5)
 		if siparis["aceleci"]:
-			_acele_etiketi(Vector2(balon.end.x - 26, balon.position.y - 1))
+			_acele_etiketi(Vector2(balon.position.x + 30, balon.position.y - 2))
 
-	## Sağ üst köşede eğik kırmızı etiket: aceleci müşteri.
+	## Balonun sol üst köşesinde eğik kırmızı etiket: aceleci müşteri.
 	func _acele_etiketi(merkez: Vector2) -> void:
 		var font := Tema.baslik_yazisi()
 		var yazi := tr("Acelesi var!")
 		var boy := font.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 9)
 		var kutu := Rect2(-boy.x / 2 - 5, -8, boy.x + 10, 15)
-		draw_set_transform(merkez, deg_to_rad(6.0))
+		draw_set_transform_matrix(_simdiki_donusum() * Transform2D(deg_to_rad(-6.0), merkez))
 		draw_rect(kutu, Tema.KIRMIZI)
 		draw_string(font, Vector2(-boy.x / 2, 4), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Tema.UN_BEYAZI)
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+		draw_set_transform_matrix(_simdiki_donusum())
+
+	## _draw'da balon için kurulan dönüşüm (balon ölçeği ve kalkma).
+	func _simdiki_donusum() -> Transform2D:
+		var olcek := _balon()
+		return Transform2D(0.0, Vector2(olcek, olcek), 0.0, Vector2(70, BALON.end.y - _kalkma))
+
+	func _carpi_ciz() -> void:
+		var m := _gec.size / 2
+		var ust := _gec.is_hovered()
+		_gec.draw_circle(m, 7.0, Tema.KONTUR)
+		_gec.draw_circle(m, 5.8, Tema.KIRMIZI if ust else Color("efe4d2"))
+		var renk := Tema.UN_BEYAZI if ust else Tema.KONTUR
+		_gec.draw_line(m + Vector2(-2.5, -2.5), m + Vector2(2.5, 2.5), renk, 1.6)
+		_gec.draw_line(m + Vector2(2.5, -2.5), m + Vector2(-2.5, 2.5), renk, 1.6)
 
 	## Bahşiş simgesi: sarı bir bozuk para.
 	static func bozuk_para(tuval: CanvasItem, merkez: Vector2, r: float) -> void:

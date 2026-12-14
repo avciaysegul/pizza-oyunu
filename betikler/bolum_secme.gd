@@ -45,7 +45,7 @@ func _ready() -> void:
 	geri.add_theme_font_size_override("font_size", 9)
 	add_child(geri)
 	# Sipariş tahtası: üstte ortada, kırmızı (müşteriler bekliyor).
-	var siparisler := Tema.dugme(tr("Siparişler"), func(): Genel.ekrana_git(Genel.SIPARISLER))
+	var siparisler := Tema.dugme(tr("Siparişler"), func(): Genel.tahtaya_git(Genel.BOLUM_SECME))
 	Tema.birincil_yap(siparisler)
 	siparisler.focus_mode = Control.FOCUS_NONE
 	siparisler.add_theme_font_size_override("font_size", 9)

@@ -2,7 +2,8 @@ extends RefCounted
 ## Sipariş tahtası: dükkânın tezgâhında bekleyen müşteriler ve siparişleri.
 ## Her sipariş, oyuncunun açtığı bir bölümün pizzası ve bir hamle sınırıdır: pizza sınırı aşmadan
 ## fırına girerse sipariş teslim edilir, müşteri bahşiş bırakır ve yerine yeni bir müşteri gelir.
-## Sınır dolarsa müşteri bekleyemez; sipariş tahtada kalır, yeniden denenebilir.
+## Sınır dolarsa müşteri bekleyemez, gider. Oyuncu istemediği bir siparişi tahtada geçebilir de.
+## Her durumda gidenin yerine aynı yere başka bir pizza isteyen yeni bir müşteri gelir.
 ## Siparişler ve bahşiş, ilerlemeyle birlikte kaydedilir (betikler/ilerleme.gd).
 
 const Bolumler := preload("res://betikler/bolumler.gd")
@@ -48,7 +49,7 @@ static func istek(siparis: Dictionary) -> String:
 ## Geçersiz siparişleri atar (bölümü artık açık değilse, bölüm ya da müşteri yoksa) ve boş yerlere
 ## yeni müşteriler getirir. Aynı anda iki müşteri aynı bölümü ya da iki aynı müşteri olmaz; açık
 ## bölüm MASA'dan azsa o kadar müşteri gelir. Her siparişin tezgâhta bir yeri vardır ("yer", 0'dan
-## MASA-1'e); teslim edilen müşterinin yerine gelen yeni müşteri aynı yerde durur.
+## MASA-1'e); giden müşterinin yerine gelen yeni müşteri aynı yerde durur (yenile()).
 ## Tahta değiştiyse true döner.
 static func tahtayi_doldur(ilerleme, rng: RandomNumberGenerator) -> bool:
 	var degisti := false
@@ -71,11 +72,33 @@ static func tahtayi_doldur(ilerleme, rng: RandomNumberGenerator) -> bool:
 	return degisti
 
 
-static func _yeni_siparis(ilerleme, acik_bolumler: Array, rng: RandomNumberGenerator) -> Dictionary:
+## sira'daki müşteri gider (teslim edildi, bekleyemedi ya da oyuncu geçti); yerine, mümkünse başka
+## bir pizza isteyen başka bir müşteri gelir.
+static func yenile(ilerleme, sira: int, rng: RandomNumberGenerator) -> void:
+	if sira < 0 or sira >= ilerleme.siparisler.size():
+		return
+	var giden: Dictionary = ilerleme.siparisler[sira]
+	ilerleme.siparisler.remove_at(sira)
+	var acik_bolumler: Array = range(1, Bolumler.sayi() + 1).filter(func(no): return ilerleme.acik_mi(no))
+	var yeni := _yeni_siparis(ilerleme, acik_bolumler, rng, giden)
+	yeni["yer"] = giden["yer"]
+	ilerleme.siparisler.insert(sira, yeni)
+
+
+static func _yeni_siparis(ilerleme, acik_bolumler: Array, rng: RandomNumberGenerator,
+		giden := {}) -> Dictionary:
 	var dolu_bolumler: Array = ilerleme.siparisler.map(func(s): return s["bolum"])
 	var dolu_musteriler: Array = ilerleme.siparisler.map(func(s): return s["musteri"])
 	var bolumler := acik_bolumler.filter(func(no): return not no in dolu_bolumler)
 	var musteriler := range(MUSTERILER.size()).filter(func(m): return not m in dolu_musteriler)
+	# Giden müşteri ve pizzası hemen geri gelmesin (başka seçenek varsa).
+	if not giden.is_empty():
+		var baska_bolum := bolumler.filter(func(no): return no != giden["bolum"])
+		var baska_musteri := musteriler.filter(func(m): return m != giden["musteri"])
+		if not baska_bolum.is_empty():
+			bolumler = baska_bolum
+		if not baska_musteri.is_empty():
+			musteriler = baska_musteri
 	var dolu_yerler: Array = ilerleme.siparisler.map(func(s): return s["yer"])
 	var yer: int = range(MASA).filter(func(y): return not y in dolu_yerler)[0]
 	var no: int = bolumler[rng.randi_range(0, bolumler.size() - 1)]
@@ -85,16 +108,16 @@ static func _yeni_siparis(ilerleme, acik_bolumler: Array, rng: RandomNumberGener
 			"aceleci": aceleci, "yer": yer}
 
 
-## sira'daki siparişi teslim eder: hamle sınırı aşılmadıysa sipariş tahtadan kalkar, bahşiş eklenir
+## sira'daki siparişi teslim eder: hamle sınırı aşılmadıysa bahşiş eklenir, yerine yeni müşteri gelir
 ## ve bahşiş döner. Sınır aşıldıysa (ya da böyle bir sipariş yoksa) hiçbir şey değişmez, 0 döner.
-static func teslim_et(ilerleme, sira: int, hamle: int) -> int:
+static func teslim_et(ilerleme, sira: int, hamle: int, rng: RandomNumberGenerator) -> int:
 	if sira < 0 or sira >= ilerleme.siparisler.size():
 		return 0
 	var siparis: Dictionary = ilerleme.siparisler[sira]
 	if hamle > sinir(siparis):
 		return 0
 	var kazanc := bahsis(siparis)
-	ilerleme.siparisler.remove_at(sira)
+	yenile(ilerleme, sira, rng)
 	ilerleme.bahsis += kazanc
 	ilerleme.teslim_sayisi += 1
 	return kazanc

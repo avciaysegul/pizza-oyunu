@@ -65,7 +65,7 @@ func _ready() -> void:
 	alt.alignment = BoxContainer.ALIGNMENT_CENTER
 	var geri := Tema.dugme(tr("Geri"), _geri)
 	alt.add_child(geri)
-	var jenerik := Tema.dugme(tr("Emeği geçenler"), func():
+	var jenerik := Tema.dugme(tr("Yapımcılar"), func():
 		Ses.ayarlar.kaydet()
 		_jenerikten = true
 		Genel.ekrana_git(Genel.JENERIK))

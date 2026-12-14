@@ -1,5 +1,5 @@
 extends Control
-## Emeği geçenler: dükkânın yazar kasasından çıkan bir adisyon. Kâğıt ekrana girince yukarıdaki
+## Yapımcılar: dükkânın yazar kasasından çıkan bir adisyon. Kâğıt ekrana girince yukarıdaki
 ## yarıktan aşağı doğru basılır, sonuna "Afiyet olsun!" damgası vurulur. Bir tuş ya da tıklama
 ## basmayı hemen bitirir; Geri ya da Esc ayarlara döner.
 ## Ses, müzik ve yazı tiplerinin kaynakları varliklar/ altındaki BENIOKU.md dosyalarında da yazılı.
@@ -125,11 +125,7 @@ func _ciz_icerik(kose: Vector2, cizilsin: bool) -> float:
 	var y := kose.y + 22
 	if cizilsin:
 		draw_string(kalin, Vector2(sol, y), DUKKAN_ADI, HORIZONTAL_ALIGNMENT_CENTER, en, BASLIK_BOYU, MUREKKEP)
-	y += 12
-	if cizilsin:
-		draw_string(ince, Vector2(sol, y), tr("Oyun Programlama dersi projesi"), HORIZONTAL_ALIGNMENT_CENTER,
-				en, BOY, SOLUK)
-	y += 9
+	y += 6
 	y = _kesik_cizgi(sol, en, y, cizilsin)
 	for kalem in KALEMLER:
 		if cizilsin:

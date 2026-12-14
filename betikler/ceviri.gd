@@ -61,9 +61,8 @@ const INGILIZCE := {
 	"Tam ekran": "Fullscreen",
 	"Dil": "Language",
 	"Geri": "Back",
-	"Emeği geçenler": "Credits",
-	# Emeği geçenler (adisyon)
-	"Oyun Programlama dersi projesi": "A Game Programming course project",
+	"Yapımcılar": "Credits",
+	# Yapımcılar (adisyon)
 	"Aşçılar": "Cooks",
 	"Kedi sesi": "Cat sound",
 	"Yazı tipleri": "Fonts",
@@ -105,6 +104,8 @@ const INGILIZCE := {
 	"Hamle: %d": "Moves: %d",
 	# Siparişler
 	"Siparişler": "Orders",
+	"Tezgâhta %d müşteri bekliyor": "%d customers waiting at the counter",
+	"Bu siparişi geç (Delete)": "Skip this order (Delete)",
 	"Siparişi al": "Take the order",
 	"%d. bölüm": "Level %d",
 	"En çok %d hamle": "%d moves max",
@@ -116,9 +117,9 @@ const INGILIZCE := {
 	"+%d bahşiş": "+%d tip",
 	"Sipariş tahtası": "Order board",
 	"Müşteri bekleyemedi!": "The customer left!",
+	"Tezgâhta seni yeni bir müşteri bekliyor.": "A new customer is waiting at the counter.",
+	"Bölümü siparişsiz oyna": "Play the level without the order",
 	"%d hamle oldu, daha fazla bekleyemem.": "That's %d moves, I can't wait any longer.",
-	"Sipariş tahtada duruyor, yeniden deneyebilirsin.": "The order is still on the board. Try again!",
-	"Tekrar dene": "Try again",
 	"kaldı": "left",
 	"Yeni bölümler açtıkça": "More customers come in",
 	"yeni müşteriler gelir.": "as you unlock levels.",
