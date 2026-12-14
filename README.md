@@ -17,7 +17,7 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
    ```
 3. Godot'yu açın, **İçe Aktar** ile klasördeki `project.godot`'u seçin ve F5 ile çalıştırın.
 
-Şimdilik ana menü (dükkân önü), bölüm seçme ekranı (menü kartı) ve 1-18. bölümler (dört mutfak) çizimleriyle oynanabiliyor. Oyun sırasında Esc ya da sağ üstteki düğme duraklatma penceresini açar; oradan başka bölüme geçilebilir.
+Şimdilik ana menü (dükkân önü), bölüm seçme ekranı (menü kartı) ve 1-18. bölümler (dört mutfak) çizimleriyle oynanabiliyor. Oyun sırasında Esc ya da sağ üstteki düğme duraklatma penceresini açar; oradan başka bölüme geçilebilir ya da en kısa çözüm izlenebilir (çözüm izlenen denemede yıldız verilmez).
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
 Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri ve tam ekran değiştirilebilir.
 

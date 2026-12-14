@@ -36,5 +36,6 @@ GitHub'da "Bölümleri doğrula" işi bölümler ya da kurallar her değiştiği
 1. Haritayı bir dosyaya yazıp `-harita` ile deneyin; çözülene ve hamle sayısı istediğiniz gibi olana
    kadar düzenleyin.
 2. Bölümü `bolumler.gd`'deki `LISTE`'ye ekleyin; `en_kisa`'ya çözücünün bulduğu sayıyı yazın.
-3. `go run . -bolum <no> -cozum` ile çözümü alın ve `testler/test_bolumler.gd`'deki `COZUMLER`'e ekleyin;
-   Godot testleri bu çözümü oyunun kendi kurallarıyla oynayıp pizzanın fırına girdiğini denetler.
+3. `go run . -bolum <no> -cozum` ile çözümü alın ve bölümün `cozum` alanına yazın. Oyundaki
+   "Çözümü izle" bunu oynatır; Godot testleri de bu çözümü oyunun kendi kurallarıyla oynayıp pizzanın
+   fırına girdiğini denetler.

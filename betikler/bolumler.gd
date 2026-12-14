@@ -24,7 +24,9 @@ const MALZEME_ADLARI := {
 ## Menü kartında bölümün altında yazan araçlar ve engeller: haritadaki karakter -> ad.
 const ETIKETLER := {"R": "rende", "B": "bıçak", "C": "çöp", "~": "yağlı zemin", "K": "kedi"}
 
-## Her bölüm: mutfak numarası, menü kartındaki pizza adı, tarif, en kısa çözümün hamle sayısı (yıldızlar için) ve harita.
+## Her bölüm: mutfak numarası, menü kartındaki pizza adı, tarif, en kısa çözümün hamle sayısı (yıldızlar için),
+## harita ve en kısa çözümün kendisi (↑↓←→; oyundaki "Çözümü izle" bunu oynatır, testler de bununla bitirir).
+## Çözümü ve en_kisa'yı araclar/cozucu bulur.
 const LISTE := [
 	{
 		"mutfak": 1,
@@ -39,6 +41,7 @@ const LISTE := [
 			"#.z..p.#",
 			"###F####",
 		],
+		"cozum": "↓→↑→↓↓←←↓→↑→→→→↓←←↑→→↑←←↑←↓↓↓",
 	},
 	{
 		"mutfak": 1,
@@ -54,6 +57,7 @@ const LISTE := [
 			"#..D..#",
 			"###F###",
 		],
+		"cozum": "↓→↑→↓↓↓↑←↓←↓→↑↑→→↓→↓←↑↑→↑←↑←↓↓↓↓",
 	},
 	{
 		"mutfak": 1,
@@ -69,6 +73,7 @@ const LISTE := [
 			"###.#####",
 			"###F#####",
 		],
+		"cozum": "→↓←↓→→→↓→↑→→↑←↑←↓↓→→↓←←←↑←←←↓→↑→↓↓",
 	},
 	{
 		"mutfak": 1,
@@ -85,6 +90,7 @@ const LISTE := [
 			"#.....####",
 			"##########",
 		],
+		"cozum": "↓→↓→→↑↑←↓←↓→→←←↓↓↓→→→↑↑↓←↑↓←←↑↑→→→→→→",
 	},
 	{
 		"mutfak": 1,
@@ -101,6 +107,7 @@ const LISTE := [
 			"#.z.....#",
 			"#####F###",
 		],
+		"cozum": "→↓←↓→→→←←↓↓→→↓→↑↑↓↓→→↑←↓←↑↑↑→→↑←↑←↓↓↓↓←←←←↓→→→↑→↓",
 	},
 	{
 		"mutfak": 2,
@@ -116,6 +123,7 @@ const LISTE := [
 			"#...z..#",
 			"####F###",
 		],
+		"cozum": "→→→↑→→↓→↓↓↓←↑→↑↑←↓↓←←↓→←←←↑→→→↑→↓→↓←↑←↓",
 	},
 	{
 		"mutfak": 2,
@@ -131,6 +139,7 @@ const LISTE := [
 			"#.......#",
 			"#####F###",
 		],
+		"cozum": "↓↓↓→↑←↑→→→↓←↓↓→↑↑←↑→→↓↓↓→→→→↑←↑↓↓←↑↑→→↑←↑←↓↓↓↓",
 	},
 	{
 		"mutfak": 2,
@@ -146,6 +155,7 @@ const LISTE := [
 			"#...D...#",
 			"####F####",
 		],
+		"cozum": "→→→↓↓→↓↑→→↓↓←←←→↑↑←←↓↑←↓←↓→→↑→→↑→↓→↓↓←←↑←↓",
 	},
 	{
 		"mutfak": 2,
@@ -161,6 +171,7 @@ const LISTE := [
 			"#....F###",
 			"#########",
 		],
+		"cozum": "→→→→↓↓↑↑←←↓←↓←↓↓→↑↑←↑→→→↑→→↓↓→→↓←↑→↑←←↑←←↓→↑→→↓↓↓",
 	},
 	{
 		"mutfak": 2,
@@ -176,6 +187,7 @@ const LISTE := [
 			"#.....s.#",
 			"#####F###",
 		],
+		"cozum": "→→↓←↓←↓↓→→→→↑→→↑↑↑←↓↑←↓→→↓↓←←↓←←←↑↑←↑→→→←↓↓↓→→→↑→→↑←↑↑←←↓↓↓→→↓←↑←↓",
 	},
 	{
 		"mutfak": 3,
@@ -191,6 +203,7 @@ const LISTE := [
 			"#.t......#",
 			"########F#",
 		],
+		"cozum": "↓→↓↓←↓→→→→↑→→↓→↑↑←↑↑→↓↓↓←←←↓→→←←←←←↑→→→→→↑→↓↓",
 	},
 	{
 		"mutfak": 3,
@@ -206,6 +219,7 @@ const LISTE := [
 			"#.......#",
 			"#####F###",
 		],
+		"cozum": "→→↓→↓↓→↑←↑↑←←←↓→↑→→→↓↓↓↑→↓→↓←↑←←←↓→←←←↑→→→↑→↓↓",
 	},
 	{
 		"mutfak": 3,
@@ -223,6 +237,7 @@ const LISTE := [
 			"#...#######",
 			"###########",
 		],
+		"cozum": "↓↑↓↑↓→↑→↓↓↓↑←←↓↓→↑↓↓↓→↑↑↑←←↑→→→→→→→→",
 	},
 	{
 		"mutfak": 3,
@@ -238,6 +253,7 @@ const LISTE := [
 			"#####.####",
 			"#####F####",
 		],
+		"cozum": "↓↑↓→→↓→→↑↑→↓→↓←←←↑←←←↓→↑→↓←←↓→→→↑→↓↓",
 	},
 	{
 		"mutfak": 3,
@@ -253,6 +269,7 @@ const LISTE := [
 			"#...UC.###",
 			"######F###",
 		],
+		"cozum": "↓→↓→→→←←←←↓↓→→↑↓←←↑→↑→→→←←←↓→↓→↑←↑↑→→↑↑→↓↓↓↓",
 	},
 	{
 		"mutfak": 4,
@@ -268,6 +285,7 @@ const LISTE := [
 			"#.......#",
 			"####F####",
 		],
+		"cozum": "→→↓↑→↓↓→→→↓←←←↑↑←↓←←↓→→↑→↓↓",
 	},
 	{
 		"mutfak": 4,
@@ -282,6 +300,7 @@ const LISTE := [
 			"#..l..t..#",
 			"########F#",
 		],
+		"cozum": "↓→←↓↓→↑←↑→↑→→→→→→↓↓←←←↓→→↑←←←←←↓→→→→→↑→↓",
 	},
 	{
 		"mutfak": 4,
@@ -297,6 +316,7 @@ const LISTE := [
 			"#.z.b.####",
 			"#####F####",
 		],
+		"cozum": "↓→←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←←↓→→↓→←↑←←↓→→→←↑→↑→→↓↓",
 	},
 ]
 
@@ -322,6 +342,11 @@ static func sayi() -> int:
 ## no: 1'den başlayan bölüm numarası.
 static func harita_metni(no: int) -> String:
 	return "\n".join(PackedStringArray(LISTE[no - 1]["harita"]))
+
+
+## Bölümün en kısa çözümü, ok dizisi olarak (↑↓←→).
+static func cozum(no: int) -> String:
+	return LISTE[no - 1].get("cozum", "")
 
 
 ## no: 1'den başlayan bölüm numarası.

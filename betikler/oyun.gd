@@ -15,11 +15,13 @@ const KARE := 32
 const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
 const SARSINTI_SURESI := 0.18  # saniye: aşçı duvara yürüyünce yerinde sarsılır
 const PISME_SURESI := 0.9  # saniye: pizza fırına girince ateş parlar, sonra bölüm sonu penceresi açılır
+const IZLEME_ADIMI := 0.22  # saniye: "Çözümü izle"de iki hamle arası
 const PISMIS_HAMUR := Color("ffd9a8")  # pişmiş pizzanın kabuğu: hamur çiziminin üstüne bu renk
 const CIZIMLER := "res://varliklar/cizimler/%s.png"
 const EKRAN := Vector2(480, 270)
 const YAZI_BOYU := 10
 
+const YONLER_OKLA := {"↑": Vector2i.UP, "↓": Vector2i.DOWN, "←": Vector2i.LEFT, "→": Vector2i.RIGHT}
 const YONLER := {
 	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP,
 	KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
@@ -81,6 +83,10 @@ var _sarsinti_yonu := Vector2.ZERO
 var _zaman := 0.0  # fırınların ateşi için
 var _yerler := YumusakHareket.new(_merkez)  # her şeyin ekranda göründüğü, kayarak ilerleyen yer
 var _pisme := -1.0  # pizza fırına gireli geçen süre; fırında pizza yoksa eksi
+var _izlenen := ""  # oynatılan çözüm; oynatılmıyorsa boş
+var _izleme_sirasi := 0  # sıradaki hamlenin çözümdeki yeri
+var _izleme_sayaci := 0.0
+var _cozum_izlendi := false  # bu bölüm yüklendiğinden beri çözüm izlendiyse yıldız ve rekor verilmez
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 
@@ -115,11 +121,22 @@ func _bolumu_yukle(no: int) -> void:
 	_bolum_sonu.hide()
 	_efektleri_sil()
 	_yerler.esitle(bolum)
+	_izlenen = ""
+	_cozum_izlendi = false
 	get_viewport().gui_release_focus()
 	queue_redraw()
 
 
 func _unhandled_input(olay: InputEvent) -> void:
+	# Çözüm oynatılırken bir tuş ya da tıklama oynatmayı durdurur; oyuncu kaldığı yerden devam eder.
+	if _izlenen != "":
+		var basildi: bool = (olay is InputEventKey and olay.pressed and not olay.echo) \
+				or (olay is InputEventMouseButton and olay.pressed) \
+				or (olay is InputEventScreenTouch and olay.pressed)
+		if basildi:
+			_izlenen = ""
+			get_viewport().set_input_as_handled()
+		return
 	if _duraklatma.visible:
 		if olay.is_action_pressed("ui_cancel"):
 			_devam()
@@ -226,12 +243,16 @@ func _duraklat() -> void:
 	for eski in icerik.get_children():
 		icerik.remove_child(eski)
 		eski.queue_free()
-	icerik.add_child(Tema.yazi("%d. bölüm" % bolum_no, KIRMIZI, 16, true))
-	icerik.add_child(Tema.yazi(Bolumler.LISTE[bolum_no - 1]["ad"], KONTUR))
+	icerik.add_theme_constant_override("separation", 4)  # altı düğme ekrana sığsın
+	icerik.add_child(Tema.yazi("%d. %s" % [bolum_no, Bolumler.LISTE[bolum_no - 1]["ad"]], KIRMIZI, 15, true))
 	var devam := Tema.dugme("Devam et", _devam)
 	Tema.birincil_yap(devam)
 	icerik.add_child(devam)
 	icerik.add_child(Tema.dugme("Baştan başla", _bastan_basla))
+	if Bolumler.cozum(bolum_no) != "":
+		var izle := Tema.dugme("Çözümü izle", _cozumu_izle)
+		izle.tooltip_text = "Bölüm baştan başlar ve en kısa çözüm oynatılır. Bu denemede yıldız verilmez."
+		icerik.add_child(izle)
 	icerik.add_child(Tema.dugme("Bölüm seç", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	icerik.add_child(Tema.dugme("Ana menü", func(): Genel.ekrana_git(Genel.ANA_MENU)))
 	var onceki_var := bolum_no > 1
@@ -260,6 +281,19 @@ func _bastan_basla() -> void:
 	_devam()
 
 
+## Bölümü baştan başlatıp en kısa çözümü hamle hamle oynatır (_process'te).
+func _cozumu_izle() -> void:
+	bolum.yeniden_basla()
+	_efektleri_sil()
+	_yerler.esitle(bolum)
+	_bolum_sonu.hide()
+	_cozum_izlendi = true
+	_izlenen = Bolumler.cozum(bolum_no)
+	_izleme_sirasi = 0
+	_izleme_sayaci = -0.4  # ilk hamleden önce kısa bir bekleme
+	_devam()
+
+
 func _devam() -> void:
 	_duraklatma.hide()
 	get_viewport().gui_release_focus()
@@ -267,6 +301,9 @@ func _devam() -> void:
 
 
 func _bolum_sonunu_goster() -> void:
+	if _cozum_izlendi:
+		_izlenmis_bolum_sonu()
+		return
 	var onceki := Genel.ilerleme.en_iyi(bolum_no)
 	var rekor := Genel.bolum_bitti(bolum_no, bolum.hamle)
 	var en_kisa: int = Bolumler.LISTE[bolum_no - 1]["en_kisa"]
@@ -304,6 +341,30 @@ func _bolum_sonunu_goster() -> void:
 	_bolum_sonu.show()
 	Ses.cal("bitti")
 	(ilk if ilk else tekrar).grab_focus()
+
+
+## Çözüm izlenerek biten bölümün sonu: yıldız ve rekor yok, sonraki bölüm de açılmaz.
+func _izlenmis_bolum_sonu() -> void:
+	var icerik: VBoxContainer = _bolum_sonu.get_meta("icerik")
+	for eski in icerik.get_children():
+		eski.queue_free()
+	var baslik := HBoxContainer.new()
+	baslik.alignment = BoxContainer.ALIGNMENT_CENTER
+	baslik.add_theme_constant_override("separation", 6)
+	baslik.add_child(_pismis_pizza())
+	baslik.add_child(Tema.yazi("Pizza pişti!", KIRMIZI, 16, true))
+	icerik.add_child(baslik)
+	icerik.add_child(Tema.yazi("Çözümü izlediğin için bu sefer yıldız yok.", KONTUR))
+	icerik.add_child(Tema.yazi("Şimdi sıra sende: %d hamlede yapabilir misin?" % bolum.hamle, KONTUR))
+	var dene := Tema.dugme("Kendim deneyeyim", func(): _bolumu_yukle(bolum_no))
+	Tema.birincil_yap(dene)
+	icerik.add_child(dene)
+	if bolum_no < Bolumler.sayi() and Genel.ilerleme.acik_mi(bolum_no + 1):
+		icerik.add_child(Tema.dugme("Sonraki bölüm", func(): _bolumu_yukle(bolum_no + 1)))
+	icerik.add_child(Tema.dugme("Bölüm seç", func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	_bolum_sonu.show()
+	Ses.cal("bitti")
+	dene.grab_focus()
 
 
 ## Bölüm sonu penceresindeki pişmiş pizza: altın rengi kabuk, üstünde bu bölümün malzemeleri.
@@ -347,6 +408,14 @@ func _process(delta: float) -> void:
 	_poflar = _poflar.filter(func(pof: Dictionary) -> bool: return pof["zaman"] < POF_SURESI)
 	_sarsinti = maxf(_sarsinti - delta, 0.0)
 	_yerler.ilerlet(bolum, delta)
+	if _izlenen != "":
+		_izleme_sayaci += delta
+		if _izleme_sayaci >= IZLEME_ADIMI:
+			_izleme_sayaci -= IZLEME_ADIMI
+			_hamle_yap(YONLER_OKLA[_izlenen[_izleme_sirasi]])
+			_izleme_sirasi += 1
+			if _izleme_sirasi >= _izlenen.length() or bolum.bitti:
+				_izlenen = ""
 	if _pisme >= 0.0:
 		var onceki := _pisme
 		_pisme += delta
@@ -436,7 +505,11 @@ func _draw() -> void:
 	_asciyi_ciz()
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
-	_yazi_ciz(Vector2(6, EKRAN.y - 6), "Z geri al   R baştan   Esc duraklat", UN_BEYAZI.darkened(0.3))
+	if _izlenen != "":
+		_yazi_ciz(Vector2(0, EKRAN.y - 6), "Çözüm oynatılıyor. Durdurmak için bir tuşa bas ya da tıkla.",
+				PEYNIR_SARISI, HORIZONTAL_ALIGNMENT_CENTER, EKRAN.x)
+	else:
+		_yazi_ciz(Vector2(6, EKRAN.y - 6), "Z geri al   R baştan   Esc duraklat", UN_BEYAZI.darkened(0.3))
 
 
 func _kare(kare: Vector2i) -> Rect2:

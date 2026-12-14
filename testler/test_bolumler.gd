@@ -5,27 +5,6 @@ const Bolumler := preload("res://betikler/bolumler.gd")
 const Harita := preload("res://betikler/harita.gd")
 const Bolum := preload("res://betikler/bolum.gd")
 
-## belgeler/TASARIM.md > Haritalar'daki çözümler, bölüm sırasıyla.
-const COZUMLER := [
-	"↓→↑→↓↓←←↓→↑→→→→↓←←↑→→↑←←↑←↓↓↓",
-	"↓→↑→↓↓↓↑←↓←↓→↑↑→→↓→↓←↑↑→↑←↑←↓↓↓↓",
-	"→↓←↓→→→↓→↑→→↑←↑←↓↓→→↓←←←↑←←←↓→↑→↓↓",
-	"↓→↓→→↑↑←↓←↓→→←←↓↓↓→→→↑↑↓←↑↓←←↑↑→→→→→→",
-	"→↓←↓→→→←←↓↓→→↓→↑↑↓↓→→↑←↓←↑↑↑→→↑←↑←↓↓↓↓←←←←↓→→→↑→↓",
-	"→→→↑→→↓→↓↓↓←↑→↑↑←↓↓←←↓→←←←↑→→→↑→↓→↓←↑←↓",
-	"↓↓↓→↑←↑→→→↓←↓↓→↑↑←↑→→↓↓↓→→→→↑←↑↓↓←↑↑→→↑←↑←↓↓↓↓",
-	"→→→↓↓→↓↑→→↓↓←←←→↑↑←←↓↑←↓←↓→→↑→→↑→↓→↓↓←←↑←↓",
-	"→→→→↓↓↑↑←←↓←↓←↓↓→↑↑←↑→→→↑→→↓↓→→↓←↑→↑←←↑←←↓→↑→→↓↓↓",
-	"→→↓←↓←↓↓→→→→↑→→↑↑↑←↓↑←↓→→↓↓←←↓←←←↑↑←↑→→→←↓↓↓→→→↑→→↑←↑↑←←↓↓↓→→↓←↑←↓",
-	"↓→↓↓←↓→→→→↑→→↓→↑↑←↑↑→↓↓↓←←←↓→→←←←←←↑→→→→→↑→↓↓",
-	"→→↓→↓↓→↑←↑↑←←←↓→↑→→→↓↓↓↑→↓→↓←↑←←←↓→←←←↑→→→↑→↓↓",
-	"↓↑↓↑↓→↑→↓↓↓↑←←↓↓→↑↓↓↓→↑↑↑←←↑→→→→→→→→",
-	"↓↑↓→→↓→→↑↑→↓→↓←←←↑←←←↓→↑→↓←←↓→→→↑→↓↓",
-	"↓→↓→→→←←←←↓↓→→↑↓←←↑→↑→→→←←←↓→↓→↑←↑↑→→↑↑→↓↓↓↓",
-	"→→↓↑→↓↓→→→↓←←←↑↑←↓←←↓→→↑→↓↓",
-	"↓→←↓↓→↑←↑→↑→→→→→→↓↓←←←↓→→↑←←←←←↓→→→→→↑→↓",
-	"↓→←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←←↓→→↓→←↑←←↓→→→←↑→↑→→↓↓",
-]
 
 const OKLAR := {
 	"↑": Vector2i.UP,
@@ -36,7 +15,8 @@ const OKLAR := {
 
 
 func test_her_bolumun_cozumu_var() -> void:
-	esit(COZUMLER.size(), Bolumler.sayi(), "çözüm sayısı bölüm sayısına eşit")
+	for no in range(1, Bolumler.sayi() + 1):
+		dogru(Bolumler.cozum(no) != "", "%d. bölümün çözümü var" % no)
 
 
 func test_haritalar_gecerli() -> void:
@@ -59,9 +39,9 @@ func test_tarifteki_malzemeler_haritada_var() -> void:
 
 
 func test_bolumler_en_kisa_cozumle_biter() -> void:
-	for no in range(1, mini(Bolumler.sayi(), COZUMLER.size()) + 1):
+	for no in range(1, Bolumler.sayi() + 1):
 		var b := Bolumler.yukle(no)
-		var cozum: String = COZUMLER[no - 1]
+		var cozum := Bolumler.cozum(no)
 		for i in cozum.length():
 			var sonuc := b.hamle_yap(OKLAR[cozum[i]])
 			if sonuc == Bolum.Sonuc.GECERSIZ:
