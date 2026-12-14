@@ -543,9 +543,12 @@ Ek efektler: geri alma, çöpe atma, pizzanın bozulması, malzemenin yağlı ze
 
 Ekranlar:
 
-- **Ana menü:** akşam saatinde pizzacının dükkân önü. Tabelada oyunun adı, vitrinde aşçı ve fırın.
-  Ekran açılınca kapı içeri doğru açılır, ardında Oyna, Ayarlar ve Çıkış belirir (bir tuş ya da
-  tıklama kapıyı hemen açar).
+- **Ana menü:** akşam saatinde pizzacının dükkân önü. Tabelada oyunun adı, vitrinde aşçı ve
+  fırında canlı yanan ateş. Aşçı bir konuşma balonuyla karşılar ("Bugün nasıl bir pizza yapalım?").
+  Menü her açıldığında kapı kısa bir beklemeden sonra kendiliğinden açılır ve açık kalır; ardında
+  Oyuna başla, altında Ayarlar ve Çıkış belirir. Fare kapının üstüne gelince, bir yere tıklanınca ya
+  da bir tuşa basılınca kapı beklemeden açılır. Düğmeler yalnızca fareyle bulunabilen bir hareketin
+  arkasına saklanmaz: dokunmatik ekranda ve klavyede de kapı kendiliğinden açılır.
 - **Bölüm seçme:** masada açık duran bir menü kartı. Her sayfa bir mutfak, her satır bir pizza
   (bölüm): adı, tarifteki malzemelerin ve bölümdeki araçların resimleri, yıldızlar ve en iyi hamle.
   Sıradaki bölümde "Şefin önerisi" etiketi, kilitli bölümlerde "Bugün yok" damgası var. Sayfalar

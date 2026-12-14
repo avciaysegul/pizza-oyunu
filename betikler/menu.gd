@@ -1,14 +1,25 @@
 extends Control
 ## Ana menü: akşam saatinde pizzacının dükkân önü. Tabelada oyunun adı, vitrinde aşçı ve fırın.
-## Ekran açılınca dükkânın kapısı içeri doğru açılır; kapının ardında Oyna, Ayarlar ve Çıkış
-## belirir. Bir tuşa basmak ya da tıklamak kapıyı hemen açar. Oyun açıkken menüye yeniden
-## dönülünce kapı açık gelir. Fare ya da ok tuşları + Enter ile kullanılır.
+## Vitrindeki aşçı bir konuşma balonuyla oyuncuyu karşılar. Menü her açıldığında kapı kısa bir
+## beklemeden sonra kendiliğinden içeri doğru açılır ve açık kalır; ardında Oyuna başla, altında
+## Ayarlar ve Çıkış belirir. Beklemeyi istemeyen oyuncu için fare kapının üstüne gelince, bir yere
+## tıklanınca ya da bir tuşa basılınca kapı hemen açılır. Düğmeler hiçbir zaman yalnızca fareyle
+## bulunabilen bir hareketin arkasında kalmaz: dokunmatik ekranda ve klavyede de kapı kendiliğinden açılır.
 
 const Tema := preload("res://betikler/tema.gd")
 const Alev := preload("res://betikler/alev.gd")
 
 const KAPI_BEKLEME := 0.5  # saniye: ekran açıldıktan sonra kapı açılmadan önce
 const KAPI_SURESI := 0.7
+const BALON_BEKLEME := 0.25  # saniye: aşçının konuşma balonu belirmeden önce
+
+## Aşçının karşılama sözleri; menü her açıldığında biri seçilir.
+const SELAMLAR := [
+	"Bugün nasıl bir pizza yapalım?",
+	"Fırın kızdı! Ne pizza istersiniz?",
+	"Hamur hazır. Hangi pizzayı yapalım?",
+	"Ne pizza istersiniz? Peynir bol mu?",
+]
 
 # Dükkânın renkleri
 const GOK := Color("243039")
@@ -30,13 +41,14 @@ const VITRIN := Rect2(56, 98, 214, 112)
 const KAPI_YERI := Rect2(318, 94, 104, 144)
 const ZEMIN_Y := 238.0
 
-static var _kapi_acildi_mi := false  # oyun açıkken menüye dönülünce kapı açık gelsin
-
 var _kapi := 0.0:  # 0 kapalı, 1 açık
 	set(deger):
 		_kapi = deger
 		queue_redraw()
-var _dugmeler: VBoxContainer
+var _balon := 0.0  # aşçının konuşma balonu: 0 görünmez, 1 tam
+var _selam: String = SELAMLAR.pick_random()
+var _dugmeler: VBoxContainer  # kapının ardında: Oyuna başla, Ayarlar, Çıkış
+var _kapi_alani: Control  # kapalı kapının üstünde görünmez alan: fare üstüne gelince kapıyı açar
 var _cizimler := {}
 var _tween: Tween
 var _zaman := 0.0  # vitrindeki fırın ateşi için
@@ -50,44 +62,63 @@ func _ready() -> void:
 		if ResourceLoader.exists(yol):
 			_cizimler[ad] = load(yol)
 
+	# Kapının ardı. Açık kapının kanadı solda kalır; düğmeler ondan sağda, içerinin ortasında.
 	_dugmeler = VBoxContainer.new()
 	_dugmeler.add_theme_constant_override("separation", 6)
-	_dugmeler.position = KAPI_YERI.position + Vector2(12, 30)
-	_dugmeler.size = Vector2(KAPI_YERI.size.x - 24, 0)
+	_dugmeler.position = KAPI_YERI.position + Vector2(25, 34)
+	_dugmeler.size = Vector2(KAPI_YERI.size.x - 29, 0)
+	_dugmeler.modulate.a = 0.0
+	_dugmeler.visible = false
 	add_child(_dugmeler)
-	var oyna := Tema.dugme("Oyna", func(): Genel.ekrana_git(Genel.BOLUM_SECME))
-	Tema.birincil_yap(oyna)
-	oyna.add_theme_font_size_override("font_size", 15)
-	_dugmeler.add_child(oyna)
+	var basla := Tema.dugme("Oyuna başla", func(): Genel.ekrana_git(Genel.BOLUM_SECME))
+	Tema.birincil_yap(basla)
+	basla.add_theme_font_size_override("font_size", 12)
+	for durum in ["normal", "hover", "pressed"]:  # dar kapıya sığsın diye yan boşluklar az
+		var kutu := basla.get_theme_stylebox(durum) as StyleBoxFlat
+		kutu.content_margin_left = 4
+		kutu.content_margin_right = 4
+	basla.custom_minimum_size.y = 30
+	_dugmeler.add_child(basla)
 	_dugmeler.add_child(Tema.dugme("Ayarlar", func(): Genel.ekrana_git(Genel.AYARLAR)))
 	# Web sürümünde oyunu kapatmak tarayıcı sekmesinin işi.
 	if not OS.has_feature("web"):
 		_dugmeler.add_child(Tema.dugme("Çıkış", func(): get_tree().quit()))
 
-	if _kapi_acildi_mi:
-		_kapi = 1.0
-		_dugmeleri_goster(false)
-	else:
-		_dugmeler.modulate.a = 0.0
-		_dugmeler.visible = false
-		_tween = create_tween()
-		_tween.tween_interval(KAPI_BEKLEME)
-		_tween.tween_callback(_kapiyi_ac)
+	# Fare kapalı kapının üstüne gelince kapı beklemeden açılır.
+	_kapi_alani = Control.new()
+	_kapi_alani.position = KAPI_YERI.position
+	_kapi_alani.size = KAPI_YERI.size
+	_kapi_alani.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_kapi_alani.mouse_entered.connect(_kapiyi_ac)
+	add_child(_kapi_alani)
+
+	# Aşçının konuşma balonu biraz bekleyip belirir.
+	var balon := create_tween()
+	balon.tween_interval(BALON_BEKLEME)
+	balon.tween_property(self, "_balon", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	# Kapı kendiliğinden de açılır.
+	_tween = create_tween()
+	_tween.tween_interval(KAPI_BEKLEME)
+	_tween.tween_callback(_kapiyi_ac)
 
 
+## Kapıyı açar ve ardındaki düğmeleri gösterir. Kapı açıkken ya da açılırken bir şey yapmaz.
 func _kapiyi_ac() -> void:
-	_kapi_acildi_mi = true
+	if _kapi_alani.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+		return
+	_kapi_alani.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kapi_alani.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	if _tween:
+		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(self, "_kapi", 1.0, KAPI_SURESI).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tween.tween_callback(_dugmeleri_goster.bind(true))
+	_tween.tween_callback(_dugmeleri_goster)
 
 
-func _dugmeleri_goster(yavas: bool) -> void:
+func _dugmeleri_goster() -> void:
 	_dugmeler.visible = true
-	if yavas:
-		create_tween().tween_property(_dugmeler, "modulate:a", 1.0, 0.25)
-	else:
-		_dugmeler.modulate.a = 1.0
+	create_tween().tween_property(_dugmeler, "modulate:a", 1.0, 0.25)
 	(_dugmeler.get_child(0) as Button).grab_focus()
 
 
@@ -95,12 +126,9 @@ func _dugmeleri_goster(yavas: bool) -> void:
 func _unhandled_input(olay: InputEvent) -> void:
 	if _dugmeler.visible:
 		return
-	if (olay is InputEventKey and olay.pressed) or (olay is InputEventMouseButton and olay.pressed):
-		if _tween:
-			_tween.kill()
-		_kapi_acildi_mi = true
-		_kapi = 1.0
-		_dugmeleri_goster(false)
+	if (olay is InputEventKey and olay.pressed) or (olay is InputEventMouseButton and olay.pressed) \
+			or (olay is InputEventScreenTouch and olay.pressed):
+		_kapiyi_ac()
 		get_viewport().set_input_as_handled()
 
 
@@ -171,14 +199,43 @@ func _vitrin() -> void:
 	# Tezgâhın arkasındaki aşçı
 	if _cizimler.has("asci"):
 		draw_texture_rect(_cizimler["asci"], Rect2(cam.position.x + 18, cam.end.y - 62, 60, 60), false)
-	# Cama boyanmış yazı
-	draw_string(Tema.metin_yazisi(), Vector2(cam.position.x, cam.position.y + 16),
-			"Malzemeleri hamura it, pizzayı fırına götür", HORIZONTAL_ALIGNMENT_CENTER, cam.size.x, 9, KREM)
 	# Camdaki yansımalar
 	var yansima := Color(1, 1, 1, 0.22)
 	draw_line(cam.position + Vector2(150, 24), cam.position + Vector2(120, 70), yansima, 6.0)
 	draw_line(cam.position + Vector2(176, 24), cam.position + Vector2(156, 54), yansima, 3.0)
 	draw_rect(cam, AHSAP, false, 2.0)
+	_konusma_balonu(cam)
+
+
+## Aşçının başının üstünde, ona kuyruğuyla bağlanan konuşma balonu; belirirken hafifçe büyür.
+func _konusma_balonu(cam: Rect2) -> void:
+	if _balon <= 0.01:
+		return
+	const BOY := 10
+	var yazi := Tema.metin_yazisi()
+	var genislik := yazi.get_string_size(_selam, HORIZONTAL_ALIGNMENT_LEFT, -1, BOY).x + 16
+	var kuyruk := Vector2(cam.position.x + 56, cam.end.y - 60)  # aşçının başının üstü
+	var alan := Rect2(cam.position.x + 30, cam.position.y + 10, genislik, 24)
+	# Balon kuyruğun ucundan büyür.
+	var olcek := clampf(_balon, 0.0, 1.2)
+	draw_set_transform(kuyruk * (1.0 - olcek), 0.0, Vector2(olcek, olcek))
+	var kutu := StyleBoxFlat.new()
+	kutu.bg_color = KREM
+	kutu.border_color = KONTUR
+	kutu.set_border_width_all(1)
+	kutu.set_corner_radius_all(10)
+	kutu.shadow_color = Color(0, 0, 0, 0.18)
+	kutu.shadow_offset = Vector2(1, 2)
+	kutu.shadow_size = 1
+	var uc := PackedVector2Array([Vector2(alan.position.x + 18, alan.end.y - 1),
+			Vector2(alan.position.x + 32, alan.end.y - 1), kuyruk])
+	draw_colored_polygon(uc, KREM)
+	draw_polyline(PackedVector2Array([uc[0], uc[2], uc[1]]), KONTUR, 1.0)
+	draw_style_box(kutu, alan)
+	draw_line(uc[0] + Vector2(1, 0), uc[1] - Vector2(1, 0), KREM, 2.0)  # kuyruğun dibindeki çizgiyi sil
+	draw_string(yazi, Vector2(alan.position.x, alan.position.y + 16), _selam,
+			HORIZONTAL_ALIGNMENT_CENTER, alan.size.x, BOY, KONTUR)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _yarim_daire(merkez: Vector2, yaricap: float, renk: Color) -> void:

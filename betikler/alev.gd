@@ -33,7 +33,7 @@ static func _kor(tuval: CanvasItem, taban: Vector2, genislik: float, zaman: floa
 	for i in 3:
 		var r := genislik * (0.5 - i * 0.12)
 		var renk := Color("ff6a1a", 0.06 + 0.05 * nabiz + i * 0.04)
-		tuval.draw_circle(taban + Vector2(0, -r * 0.4), r, renk)
+		tuval.draw_circle(taban + Vector2(0, -r * 0.85), r, renk)
 
 
 ## Bir alev katmanının çokgeni: alt kenarı hafif yuvarlak, üstünde sivri diller.
