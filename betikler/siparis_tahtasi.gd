@@ -1,5 +1,6 @@
 extends Control
-## Sipariş tahtası: dükkânın tezgâhında bekleyen müşteriler. Yeni gelen müşteriler sırayla
+## Sipariş tahtası: dükkânın tezgâhında bekleyen müşteriler; arkalarındaki büyük pencereden, saate
+## göre sabah, öğle, akşam ya da gece olan cadde görünür (betikler/cadde.gd). Yeni gelen müşteriler sırayla
 ## tezgâhın arkasından çıkar, gülümseyip el sallar, sonra sipariş balonları açılır. Balonda istenen
 ## pizza, hamle sınırı, bahşiş ve müşterinin kalan sabrı (saatler) yazar. Balona (ya da müşteriye)
 ## basınca o bölüm sipariş olarak açılır. Üstte günün kaçıncı gün olduğu ve kapıda sırada bekleyenler;
@@ -8,6 +9,7 @@ extends Control
 const Tema := preload("res://betikler/tema.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Siparisler := preload("res://betikler/siparisler.gd")
+const Cadde := preload("res://betikler/cadde.gd")
 
 const DUVAR := Color("ead9bd")
 const DUVAR_ALTI := Color("d9bf94")
@@ -31,6 +33,7 @@ func _ready() -> void:
 	Genel.aktif_siparis = -1
 	if Siparisler.tahtayi_doldur(ilerleme, _rng):
 		ilerleme.kaydet()
+	add_child(Cadde.new())  # pencereden görünen cadde, oyuncunun saatine göre; müşterilerin arkasında
 
 	var geri := Tema.dugme(tr("Geri"), _geri)
 	geri.position = Vector2(8, 6)
@@ -247,7 +250,10 @@ class Tezgah extends Control:
 		if dolu.size() < Siparisler.masa(Genel.ilerleme) and acik < Siparisler.masa(Genel.ilerleme) \
 				and not dolu.is_empty():
 			var bos_x := dolu.size() * eni
-			var renk := Tema.KONTUR.lightened(0.35)
+			var renk := Tema.KONTUR.lightened(0.2)
+			var kart := Rect2(bos_x + (ekran.x - bos_x) / 2 - 70, TEZGAH_Y - 84, 140, 34)
+			draw_rect(kart, Color("fffaf0", 0.92))
+			draw_rect(kart, Tema.KONTUR, false, 1.0)
 			draw_string(yazi, Vector2(bos_x, TEZGAH_Y - 70), tr("Yeni bölümler açtıkça"),
 					HORIZONTAL_ALIGNMENT_CENTER, ekran.x - bos_x, 10, renk)
 			draw_string(yazi, Vector2(bos_x, TEZGAH_Y - 57), tr("yeni müşteriler gelir."),
