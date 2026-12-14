@@ -19,10 +19,13 @@ const TEN := Color("f6c7a1")  # aşçının yüzü (çizimdeki renk)
 ## Aşçının karşılama sözleri; menü her açıldığında biri seçilir.
 const SELAMLAR := [
 	"Bugün nasıl bir pizza yapalım?",
-	"Fırın kızdı! Ne pizza istersiniz?",
-	"Hamur hazır. Hangi pizzayı yapalım?",
-	"Ne pizza istersiniz? Peynir bol mu?",
+	"Fırın hazır, hamur hazır. Ya sen?",
+	"Bugün hangi pizzayı pişiriyoruz?",
+	"Taş fırın kızdı, haydi başlayalım!",
 ]
+
+## Dükkânın tabelası. Lilita One'da ş yok: tabelada s yazılıp çengeli elle çizilir.
+const DUKKAN_ADI := "Taş Fırın Pizzacısı"
 
 # Dükkânın renkleri
 const GOK := Color("243039")
@@ -181,11 +184,31 @@ func _tabela() -> void:
 	draw_rect(alan, TABELA)
 	draw_rect(alan.grow(-3), ALTIN, false, 1.0)
 	var yazi := Tema.LOGO_YAZISI
+	var metin := DUKKAN_ADI.replace("ş", "s")
+	var boy := 26
+	while boy > 12 and yazi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > alan.size.x - 18:
+		boy -= 1
+	var sol := alan.get_center().x - yazi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x / 2
+	var taban := alan.get_center().y + yazi.get_ascent(boy) * 0.36
+	# ş'lerin çengeli: s'nin ortasından aşağı küçük bir kanca
+	var cengeller: Array[float] = []
+	for i in DUKKAN_ADI.length():
+		if DUKKAN_ADI[i] == "ş":
+			var once := yazi.get_string_size(metin.substr(0, i), HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
+			var s_genislik := yazi.get_string_size("s", HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
+			cengeller.append(sol + once + s_genislik / 2)
 	# Koyu gölge, üstünde altın harfler
-	draw_string(yazi, Vector2(alan.position.x + 1, 40), "Pizza Oyunu",
-			HORIZONTAL_ALIGNMENT_CENTER, alan.size.x, 26, TABELA.darkened(0.5))
-	draw_string(yazi, Vector2(alan.position.x, 38), "Pizza Oyunu",
-			HORIZONTAL_ALIGNMENT_CENTER, alan.size.x, 26, Color("f4d46a"))
+	for kat in [[Vector2(1, 2), TABELA.darkened(0.5)], [Vector2.ZERO, Color("f4d46a")]]:
+		var kay: Vector2 = kat[0]
+		draw_string(yazi, Vector2(sol, taban) + kay, metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, kat[1])
+		var k := boy / 26.0
+		for x in cengeller:
+			var u := Vector2(x, taban) + kay
+			var cengel := PackedVector2Array()
+			for nokta in [Vector2(0, -1.5), Vector2(0.4, 1.6), Vector2(2.1, 3.0), Vector2(1.6, 4.9),
+					Vector2(-1.8, 5.6)]:
+				cengel.append(u + nokta * k)
+			draw_polyline(cengel, kat[1], 2.6 * k, true)
 
 
 ## Kırmızı-beyaz çizgili tente, alt kenarı dalgalı.

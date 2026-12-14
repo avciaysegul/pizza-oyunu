@@ -1,4 +1,4 @@
-# Pizza Oyunu
+# Taş Fırın Pizzacısı
 
 Game Design Document
 

@@ -4,7 +4,7 @@ config_version=5
 
 [application]
 
-config/name="Pizza Oyunu"
+config/name="Taş Fırın Pizzacısı"
 run/main_scene="res://sahneler/menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"

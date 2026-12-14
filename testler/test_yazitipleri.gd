@@ -4,6 +4,7 @@ extends "res://testler/temel_test.gd"
 
 const Tema := preload("res://betikler/tema.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
+const Menu := preload("res://betikler/menu.gd")
 
 const TURKCE := "çÇğĞıİöÖşŞüÜ"
 
@@ -14,10 +15,11 @@ func test_metin_yazisinda_turkce_harfler_var() -> void:
 		dogru(font.has_char(harf.unicode_at(0)), "Baloo 2'de '%s' var" % harf)
 
 
-## Lilita One yalnızca tabelada; oyunun adı ve "Açık" onun harfleriyle yazılabilmeli.
+## Lilita One yalnızca tabelada; dükkânın adı ve "Açık" onun harfleriyle yazılabilmeli.
+## Lilita One'da ş yok; menü tabelaya s yazıp çengelini kendisi çiziyor.
 func test_tabela_yazilari_lilita_onede_var() -> void:
 	var font: FontFile = Tema.LOGO_YAZISI
-	for metin in ["Pizza Oyunu", "Açık"]:
+	for metin in [Menu.DUKKAN_ADI.replace("ş", "s"), "Açık"]:
 		for harf in metin:
 			dogru(font.has_char(harf.unicode_at(0)), "Lilita One'da '%s' var (%s)" % [harf, metin])
 

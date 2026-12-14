@@ -1,4 +1,4 @@
-# Pizza Oyunu
+# Taş Fırın Pizzacısı
 
 Küçük bir aşçıyı mutfakta kare kare yürütüp malzemeleri hamura ittiğimiz, tarifi tamamlayıp pizzayı
 fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: Ayşegül Avcı ve Aylin Öztürk.
@@ -21,7 +21,7 @@ fırına götürdüğümüz bir bulmaca oyunu. Oyun Programlama dersi projesi: A
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
 Kenney paketlerinden 13 efekt sesi, OpenGameArt'tan müzik ve kedi sesi var (kaynaklar `varliklar/sesler/BENIOKU.md`). Ayarlar ekranından ses düzeyleri ve tam ekran değiştirilebilir.
 
-İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Pizza Oyunu\ilerleme.json`. Baştan başlamak için
+İlerleme dosyası Windows'ta `%APPDATA%\Godot\app_userdata\Taş Fırın Pizzacısı\ilerleme.json`. Baştan başlamak için
 bu dosyayı silin. Ayarlar aynı klasörde `ayarlar.json` dosyasında.
 
 ## Kontroller
