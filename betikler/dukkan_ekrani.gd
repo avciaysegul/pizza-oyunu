@@ -1,21 +1,25 @@
 extends Control
-## Dükkân ekranı: pizzacının duvarındaki tebeşirli fiyat tahtası. Üstteki iki sekme: dükkânı büyüten
-## yükseltmeler ve vitrin süsleri. Her satırda tebeşirle çizilmiş bir simge, ad, ne işe yaradığı ve
-## fiyatı. Satıra basınca (bahşiş yetiyorsa) alınır; alınan süs hemen dükkânın önüne konur, satırına
-## yine basınca depoya kaldırılır ya da yerine konur. Kurallar betikler/dukkan.gd'de. Esc ya da Geri: tahta.
+## Dükkân ekranı: pizzacının duvarındaki tebeşirli fiyat tahtası. Üstte dört sayfa (dükkânı büyüten
+## yükseltmeler, vitrin süsleri, kaldırım, aşçı) ve sağda ayrı bir Depo bölümü. Her satırda tebeşirle
+## çizilmiş bir simge, ad, ne işe yaradığı ve fiyatı; satıra basınca (bahşiş yetiyorsa) alınır. Alınan
+## süs hemen dükkânın önüne konur. Depo bölümünde alınan süsler listelenir: birine basınca dükkânın
+## önünden kaldırılır ya da yerine konur. Kurallar betikler/dukkan.gd'de. Q/E ya da Tab: sayfalar arasında.
+## Esc ya da Geri: sipariş tahtası.
 
 const Tema := preload("res://betikler/tema.gd")
 const Dukkan := preload("res://betikler/dukkan.gd")
 
 const DUVAR := Color("ead9bd")
-const TAHTA := Rect2(14, 32, 452, 226)
+const TAHTA := Rect2(14, 40, 452, 220)  # üstünde Geri, başlık ve bahşiş için boşluk
 const KARA := Color("2f3b33")
 const TEBESIR := Color("eef0e8")
 const SOLUK_TEBESIR := Color(0.93, 0.94, 0.9, 0.55)
 const SARI_TEBESIR := Color("f6d86b")
 const YESIL_TEBESIR := Color("9fdc8c")
-const SATIR_Y := 62.0
-const SATIR_BOYU := 47.0
+const SATIR_Y := 72.0
+const SATIR_BOYU := 43.0
+const DEPO_SATIRI := 34.0
+const SEKMELER := ["yukseltme", "sus", "kaldirim", "asci", "depo"]
 
 var _satirlar: Array = []
 var _kayan_yazilar: Array = []  # [konum, metin, yaş]
@@ -31,18 +35,21 @@ func _ready() -> void:
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
 	add_child(geri)
-	var x := TAHTA.position.x + 12
-	for tur in ["yukseltme", "sus"]:
-		var sekme := Sekme.new(tr("Dükkân için") if tur == "yukseltme" else tr("Vitrin süsleri"))
+	var x := TAHTA.position.x + 10
+	for tur in SEKMELER:
+		var depo: bool = tur == "depo"
+		var sekme := Sekme.new(tr("Depo") if depo else tr(Dukkan.SAYFA_ADLARI[tur]), depo)
 		sekme.position = Vector2(x, TAHTA.position.y + 4)
+		if depo:  # Depo ayrı: tahtanın sağ ucunda
+			sekme.position.x = TAHTA.end.x - 10 - sekme.size.x
 		sekme.pressed.connect(_sekmeyi_ac.bind(tur))
 		add_child(sekme)
 		_sekmeler[tur] = sekme
-		x += sekme.size.x + 14
+		x += sekme.size.x + 12
 	_sekmeyi_ac("yukseltme")
 
 
-## Bir sekmenin ürünlerini iki sütunda dizer; Q ve E ya da sekmelere basmak sekmeyi değiştirir.
+## Bir sayfanın ürünlerini iki sütunda dizer (Depo: alınan süsleri üç sütunda).
 func _sekmeyi_ac(tur: String) -> void:
 	_sekme = tur
 	for tur_ in _sekmeler:
@@ -51,6 +58,9 @@ func _sekmeyi_ac(tur: String) -> void:
 	for eski in _satirlar:
 		eski.queue_free()
 	_satirlar.clear()
+	if tur == "depo":
+		_depoyu_diz()
+		return
 	var urunler: Array = Dukkan.URUNLER.filter(func(u): return u["tur"] == tur)
 	var satir_sayisi := ceili(urunler.size() / 2.0)
 	for i in urunler.size():
@@ -71,14 +81,34 @@ func _sekmeyi_ac(tur: String) -> void:
 	queue_redraw()
 
 
+## Depo: alınan bütün süsler; her biri dükkânın önünde ya da depoda.
+func _depoyu_diz() -> void:
+	var susler := Dukkan.alinan_susler(Genel.ilerleme)
+	var en := (TAHTA.size.x - 24) / 3.0
+	for i in susler.size():
+		var satir := Satir.new(susler[i], true)
+		satir.position = Vector2(TAHTA.position.x + 12 + (i % 3) * en, SATIR_Y + (i / 3) * DEPO_SATIRI)
+		satir.size = Vector2(en - 8, DEPO_SATIRI - 4)
+		satir.pressed.connect(_yerini_degistir.bind(satir))
+		add_child(satir)
+		_satirlar.append(satir)
+	if not _satirlar.is_empty():
+		_satirlar[0].grab_focus()
+	else:
+		_sekmeler["depo"].grab_focus()
+	queue_redraw()
+
+
+func _yerini_degistir(satir: Satir) -> void:
+	var yerinde: bool = Dukkan.sus_degistir(Genel.ilerleme, satir.urun["id"])
+	Genel.ilerleme.kaydet()
+	Ses.cal("itme" if yerinde else "geri")
+	satir.queue_redraw()
+
+
 func _al(satir: Satir) -> void:
 	var id: String = satir.urun["id"]
 	if Genel.ilerleme.alindi_mi(id):
-		if satir.urun["tur"] == "sus":  # alınmış süs: kaldır ya da yerine koy
-			var yerinde: bool = Dukkan.sus_degistir(Genel.ilerleme, id)
-			Genel.ilerleme.kaydet()
-			Ses.cal("itme" if yerinde else "geri")
-			satir.queue_redraw()
 		return
 	if not Dukkan.satin_al(Genel.ilerleme, id):
 		satir.salla()
@@ -103,7 +133,8 @@ func _unhandled_input(olay: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	var tus := olay as InputEventKey
 	if tus and tus.pressed and not tus.echo and tus.keycode in [KEY_Q, KEY_E, KEY_TAB]:
-		_sekmeyi_ac("sus" if _sekme == "yukseltme" else "yukseltme")
+		var yon := -1 if tus.keycode == KEY_Q or tus.shift_pressed else 1
+		_sekmeyi_ac(SEKMELER[(SEKMELER.find(_sekme) + yon + SEKMELER.size()) % SEKMELER.size()])
 		get_viewport().set_input_as_handled()
 
 
@@ -125,11 +156,6 @@ func _draw() -> void:
 	var eni := baslik.get_string_size(bahsis, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_string(baslik, Vector2(ekran.x - 10 - eni, 20), bahsis, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Tema.KONTUR)
 	Satir.bozuk_para(self, Vector2(ekran.x - 20 - eni, 16), 6.0)
-	# Tahtayı asan ip ve çivi
-	var orta := TAHTA.get_center().x
-	draw_polyline(PackedVector2Array([Vector2(orta - 90, TAHTA.position.y + 2), Vector2(orta, 22),
-			Vector2(orta + 90, TAHTA.position.y + 2)]), Color("8a6a48"), 1.2)
-	draw_circle(Vector2(orta, 22), 2.2, Tema.KONTUR)
 	# Ahşap çerçeve ve kara tahta
 	draw_rect(TAHTA.grow(6), Color("8a5a32"))
 	draw_rect(TAHTA.grow(6), Tema.KONTUR, false, 1.5)
@@ -139,10 +165,23 @@ func _draw() -> void:
 	var metin := Tema.metin_yazisi()
 	draw_line(Vector2(TAHTA.position.x + 10, TAHTA.position.y + 26), Vector2(TAHTA.end.x - 10, TAHTA.position.y + 27),
 			SOLUK_TEBESIR, 1.0)
-	draw_line(Vector2(TAHTA.get_center().x - 2, TAHTA.position.y + 34),
-			Vector2(TAHTA.get_center().x + 1, TAHTA.end.y - 16), SOLUK_TEBESIR, 1.0)
-	var ipucu := tr("Bahşişini dükkânına yatır. Bölümler yalnızca pizza yaparak açılır.") if _sekme == "yukseltme" \
-			else tr("Alınan süs hemen dükkânın önüne konur. Yine basarsan depoya kaldırılır.")
+	# Depo bölümünü öbür sayfalardan ayıran dikey çizgi
+	var depo_x: float = _sekmeler["depo"].position.x - 8
+	draw_line(Vector2(depo_x, TAHTA.position.y + 6), Vector2(depo_x, TAHTA.position.y + 24), SOLUK_TEBESIR, 1.0)
+	var ipucu := ""
+	match _sekme:
+		"yukseltme":
+			ipucu = tr("Bahşişini dükkânına yatır. Bölümler yalnızca pizza yaparak açılır.")
+		"depo":
+			ipucu = tr("Bir süse basınca dükkânın önünden kaldırılır ya da yerine konur.")
+			if _satirlar.is_empty():
+				draw_string(metin, Vector2(TAHTA.position.x, TAHTA.get_center().y), tr("Depo boş. Aldığın süsler burada durur."),
+						HORIZONTAL_ALIGNMENT_CENTER, TAHTA.size.x, 10, SOLUK_TEBESIR)
+		_:
+			ipucu = tr("Alınan süs hemen dükkânın önüne konur. Depodan istediğin zaman kaldırabilirsin.")
+	if _sekme != "depo":
+		draw_line(Vector2(TAHTA.get_center().x - 2, TAHTA.position.y + 34),
+				Vector2(TAHTA.get_center().x + 1, TAHTA.end.y - 16), SOLUK_TEBESIR, 1.0)
 	draw_string(metin, Vector2(TAHTA.position.x, TAHTA.end.y - 4),
 			ipucu, HORIZONTAL_ALIGNMENT_CENTER, TAHTA.size.x, 8, SOLUK_TEBESIR)
 	for k in _kayan_yazilar:
@@ -156,24 +195,33 @@ class Sekme extends Button:
 	const Tema := preload("res://betikler/tema.gd")
 	var secili := false
 	var _metin: String
+	var _depo := false
 
-	func _init(metin: String) -> void:
+	func _init(metin: String, depo := false) -> void:
 		_metin = metin
+		_depo = depo
 		focus_mode = Control.FOCUS_ALL
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var bos := StyleBoxEmpty.new()
 		for durum in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
 			add_theme_stylebox_override(durum, bos)
-		size = Vector2(Tema.baslik_yazisi().get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 4, 22)
+		size = Vector2(Tema.baslik_yazisi().get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 4
+				+ (14.0 if depo else 0.0), 22)
 
 	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
 		var renk := Color("f6d86b") if secili else Color(0.93, 0.94, 0.9, 0.5 if not is_hovered() else 0.8)
-		draw_string(Tema.baslik_yazisi(), Vector2(2, 15), _metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, renk)
+		var x := 2.0
+		if _depo:  # küçük bir sandık
+			draw_rect(Rect2(2, 6, 11, 9), renk, false, 1.2)
+			draw_line(Vector2(2, 9.5), Vector2(13, 9.5), renk, 1.0)
+			draw_line(Vector2(6.5, 9.5), Vector2(8.5, 9.5), renk, 2.5)
+			x = 16.0
+		draw_string(Tema.baslik_yazisi(), Vector2(x, 15), _metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, renk)
 		if secili:
-			draw_line(Vector2(2, 19), Vector2(size.x - 2, 20), renk, 1.5)
+			draw_line(Vector2(x, 19), Vector2(size.x - 2, 20), renk, 1.5)
 		if has_focus():
 			draw_line(Vector2(2, 21), Vector2(size.x - 2, 21), renk, 1.0)
 
@@ -188,11 +236,13 @@ class Satir extends Button:
 	const PEMBE_TEBESIR := Color("f2a1a8")
 
 	var urun: Dictionary
+	var depo := false  # Depo bölümündeki satır: yalnızca simge, ad ve yerinde/depoda
 	var _salla := -1.0
 	var _parilti := -1.0  # yeni alındı: kısa bir parıltı
 
-	func _init(u: Dictionary) -> void:
+	func _init(u: Dictionary, depoda := false) -> void:
 		urun = u
+		depo = depoda
 		focus_mode = Control.FOCUS_ALL
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var bos := StyleBoxEmpty.new()
@@ -222,9 +272,8 @@ class Satir extends Button:
 		var yetiyor: bool = ilerleme.bahsis >= urun["fiyat"]
 		var kay := Vector2(sin(_salla * 50.0) * 2.5 * (1.0 - _salla / 0.35), 0) if _salla >= 0.0 else Vector2.ZERO
 		draw_set_transform(kay)
-		var sus: bool = urun["tur"] == "sus"
-		var yerinde: bool = sus and alindi and not urun["id"] in ilerleme.depodakiler
-		var secili := (is_hovered() or has_focus()) and (not alindi or sus)
+		var yerinde: bool = depo and not urun["id"] in ilerleme.depodakiler
+		var secili := (is_hovered() or has_focus()) and (not alindi or depo)
 		if _parilti >= 0.0:
 			draw_rect(Rect2(Vector2(-4, -2), size + Vector2(6, 2)), Color(1, 0.9, 0.5, 0.25 * (1.0 - _parilti / 0.8)))
 		if secili:  # tebeşirle çizilmiş bir çerçeve
@@ -232,26 +281,28 @@ class Satir extends Button:
 			draw_polyline(PackedVector2Array([r.position + Vector2(2, 1), Vector2(r.end.x, r.position.y),
 					r.end - Vector2(1, 0), Vector2(r.position.x, r.end.y - 1), r.position + Vector2(2, 1)]),
 					SARI_TEBESIR, 1.0)
-		var yazi_rengi := SOLUK_TEBESIR if alindi and not yerinde else TEBESIR
-		_simge(Vector2(14, 17), yazi_rengi if alindi else Color.WHITE)
+		var yazi_rengi := TEBESIR if yerinde or not alindi else SOLUK_TEBESIR
+		_simge(Vector2(14, 15 if depo else 17), Color.WHITE if yerinde or not alindi else SOLUK_TEBESIR)
 		var baslik := Tema.baslik_yazisi()
 		var metin := Tema.metin_yazisi()
+		if depo:
+			draw_string(baslik, Vector2(34, 12), tr(urun["ad"]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 36, 9, yazi_rengi)
+			var t := tr("Dükkânın önünde") if yerinde else tr("Depoda")
+			var renk := YESIL_TEBESIR if yerinde else SOLUK_TEBESIR
+			var kutu := Rect2(34, 17, 8, 8)
+			draw_rect(kutu, renk, false, 1.2)
+			if yerinde:
+				draw_polyline(PackedVector2Array([kutu.position + Vector2(1.5, 4), kutu.position + Vector2(3.5, 6.5),
+						kutu.position + Vector2(7.5, 0.5)]), renk, 1.5)
+			draw_string(metin, Vector2(46, 25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, renk)
+			draw_set_transform(Vector2.ZERO)
+			tooltip_text = tr("Depoya kaldır") if yerinde else tr("Dükkânın önüne koy")
+			return
 		draw_string(baslik, Vector2(34, 13), tr(urun["ad"]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 84, 10, yazi_rengi)
 		draw_multiline_string(metin, Vector2(34, 24), tr(urun["aciklama"]), HORIZONTAL_ALIGNMENT_LEFT,
 				size.x - 40, 8, 2, SOLUK_TEBESIR)
 		# Fiyat ya da Alındı, sağ üstte
-		if sus and alindi:
-			# Vitrinde / Depoda anahtarı: tebeşirle bir kutu, içinde tik
-			var t := tr("Vitrinde") if yerinde else tr("Depoda")
-			var renk := YESIL_TEBESIR if yerinde else SOLUK_TEBESIR
-			var w := baslik.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-			draw_string(baslik, Vector2(size.x - w, 13), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, renk)
-			var kutu := Rect2(size.x - w - 13, 4, 9, 9)
-			draw_rect(kutu, renk, false, 1.2)
-			if yerinde:
-				draw_polyline(PackedVector2Array([kutu.position + Vector2(1.5, 4.5), kutu.position + Vector2(4, 7),
-						kutu.position + Vector2(8.5, 0.5)]), renk, 1.6)
-		elif alindi:
+		if alindi:
 			var t := tr("Alındı")
 			var w := baslik.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 			draw_string(baslik, Vector2(size.x - w, 13), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, YESIL_TEBESIR)
@@ -270,10 +321,7 @@ class Satir extends Button:
 				draw_circle(Vector2(x, 12), 0.6, SOLUK_TEBESIR)
 				x += 4.0
 		draw_set_transform(Vector2.ZERO)
-		if sus and alindi:
-			tooltip_text = tr("Depoya kaldır") if yerinde else tr("Dükkânın önüne koy")
-		else:
-			tooltip_text = "" if alindi or yetiyor else tr("Bahşiş yetmiyor: %d daha gerek") % (urun["fiyat"] - ilerleme.bahsis)
+		tooltip_text = "" if alindi or yetiyor else tr("Bahşiş yetmiyor: %d daha gerek") % (urun["fiyat"] - ilerleme.bahsis)
 
 	## Tebeşirle çizilmiş küçük simge; m: ortası.
 	func _simge(m: Vector2, renk: Color) -> void:
@@ -359,6 +407,55 @@ class Satir extends Button:
 						m + Vector2(7, 5)]), renk, k)
 				draw_line(m + Vector2(-1, -3), m + Vector2(0, 5), renk, k)
 				draw_rect(Rect2(m + Vector2(4, -8), Vector2(7, 5)), SARI_TEBESIR, false, 1.2)
+			"defter":
+				draw_rect(Rect2(m + Vector2(-8, -10), Vector2(16, 20)), renk, false, k)
+				draw_line(m + Vector2(-5, -10), m + Vector2(-5, 10), renk, 1.0)
+				for dy in [-4.0, 0.0, 4.0]:
+					draw_line(m + Vector2(-2, dy), m + Vector2(5, dy), SOLUK_TEBESIR, 1.0)
+				draw_line(m + Vector2(3, -12), m + Vector2(3, -6), PEMBE_TEBESIR, 1.5)
+			"kurek":
+				draw_line(m + Vector2(-10, 10), m + Vector2(4, -4), SARI_TEBESIR, 2.0)
+				draw_polyline(PackedVector2Array([m + Vector2(2, -8), m + Vector2(10, -12), m + Vector2(12, -6),
+						m + Vector2(8, 2), m + Vector2(2, -8)]), SARI_TEBESIR, k)
+			"cicek":
+				draw_rect(Rect2(m + Vector2(-12, 2), Vector2(24, 7)), renk, false, k)
+				for dx in [-8.0, -2.0, 4.0, 9.0]:
+					draw_line(m + Vector2(dx, 2), m + Vector2(dx, -4), YESIL_TEBESIR, 1.0)
+					draw_circle(m + Vector2(dx, -6), 2.4, [PEMBE_TEBESIR, SARI_TEBESIR][int(dx) % 2 & 1])
+			"neon":
+				var dilim := PackedVector2Array([m + Vector2(-9, -8), m + Vector2(9, -8), m + Vector2(0, 11), m + Vector2(-9, -8)])
+				draw_polyline(dilim, PEMBE_TEBESIR, 2.0)
+				draw_line(m + Vector2(-9, -6), m + Vector2(9, -6), SARI_TEBESIR, 1.5)
+				draw_circle(m + Vector2(-2, -2), 1.6, PEMBE_TEBESIR)
+				draw_circle(m + Vector2(3, 1), 1.6, PEMBE_TEBESIR)
+			"masa":
+				draw_arc(m + Vector2(0, -4), 12, PI, TAU, 14, PEMBE_TEBESIR, k)
+				draw_line(m + Vector2(-12, -4), m + Vector2(12, -4), PEMBE_TEBESIR, k)
+				draw_line(m + Vector2(0, -4), m + Vector2(0, 10), renk, k)
+				draw_line(m + Vector2(-7, 4), m + Vector2(7, 4), renk, k)
+				draw_line(m + Vector2(-5, 4), m + Vector2(-6, 10), renk, 1.0)
+				draw_line(m + Vector2(5, 4), m + Vector2(6, 10), renk, 1.0)
+			"vespa":
+				draw_arc(m + Vector2(-8, 6), 4.0, 0, TAU, 12, renk, k)
+				draw_arc(m + Vector2(8, 6), 4.0, 0, TAU, 12, renk, k)
+				draw_polyline(PackedVector2Array([m + Vector2(-12, 3), m + Vector2(-10, -2), m + Vector2(0, -2),
+						m + Vector2(4, 3), m + Vector2(8, -8), m + Vector2(11, -8)]), PEMBE_TEBESIR, 1.6)
+				draw_line(m + Vector2(-9, -4), m + Vector2(-2, -4), renk, 2.0)
+			"fular":
+				draw_colored_polygon(PackedVector2Array([m + Vector2(-9, -6), m + Vector2(9, -6), m + Vector2(0, 8)]),
+						Color(PEMBE_TEBESIR, 0.6))
+				draw_polyline(PackedVector2Array([m + Vector2(-9, -6), m + Vector2(9, -6), m + Vector2(0, 8),
+						m + Vector2(-9, -6)]), PEMBE_TEBESIR, k)
+				draw_circle(m + Vector2(0, -5), 2.5, PEMBE_TEBESIR)
+			"biyik":
+				for yon in [-1.0, 1.0]:
+					draw_polyline(PackedVector2Array([m + Vector2(0, 0), m + Vector2(5 * yon, 2), m + Vector2(10 * yon, 0),
+							m + Vector2(12 * yon, -4), m + Vector2(9 * yon, -6)]), renk, 2.0)
+			"onluk":
+				draw_polyline(PackedVector2Array([m + Vector2(-5, -10), m + Vector2(5, -10), m + Vector2(5, -5),
+						m + Vector2(9, -2), m + Vector2(8, 11), m + Vector2(-8, 11), m + Vector2(-9, -2),
+						m + Vector2(-5, -5), m + Vector2(-5, -10)]), PEMBE_TEBESIR, k)
+				draw_arc(m + Vector2(0, 3), 3.5, 0, TAU, 10, SARI_TEBESIR, 1.2)
 			"sapka":
 				for dx in [-5, 0, 5]:
 					draw_arc(m + Vector2(dx, -5), 5, PI * 0.9, PI * 2.1, 10, SARI_TEBESIR, k)

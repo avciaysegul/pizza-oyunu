@@ -2,7 +2,8 @@ extends RefCounted
 ## Dükkân: bahşişle alınan yükseltmeler ve süsler. Her şey bir kez alınır; alınanlar ilerlemeyle
 ## kaydedilir (betikler/ilerleme.gd, "alinanlar"). Yükseltmeler sipariş kurallarını değiştirir
 ## (betikler/siparisler.gd); süsler alınınca hemen ana menüdeki dükkânın önüne konur (betikler/menu.gd).
-## Oyuncu bir süsü istediğinde kaldırıp depoya koyabilir, sonra yine yerine koyabilir ("depodakiler").
+## Süsler üç sayfada: vitrin süsleri, kaldırım ve aşçı. Oyuncu Depo bölümünde bir süsü kaldırıp depoya
+## koyabilir, sonra yine yerine koyabilir ("depodakiler").
 ## Bahşiş bölüm açmaz: bölümler yalnızca bulmaca çözerek açılır.
 
 const TABURE_SABRI := 15  # rahat tabureler: müşteriler bu kadar dakika daha bekler
@@ -10,6 +11,11 @@ const USTA_HAMLESI := 2  # taş fırın ustalığı: her siparişin hamle sını
 const TABELA_ACELECI := 0.15  # ışıklı tabela: aceleci müşteri olasılığına eklenir
 const KAVANOZ_BAHSISI := 5  # bahşiş kavanozu: her teslimde bu kadar fazla
 const CAYLI_DAKIKA := 0.4  # çay ocağı: bekleyenler için bir hamlede geçen dakika (normalde 0,5)
+const KUREK_BAHSISI := 10  # altın kürek: aceleci müşterilerin bahşişine eklenir
+
+## Dükkânın sayfaları (sırasıyla); "yukseltme" dışındakiler süstür.
+const SAYFALAR := ["yukseltme", "sus", "kaldirim", "asci"]
+const SAYFA_ADLARI := {"yukseltme": "Dükkân için", "sus": "Vitrin süsleri", "kaldirim": "Kaldırım", "asci": "Aşçı"}
 
 ## Adlar ve açıklamalar çevrilir (betikler/ceviri.gd).
 const URUNLER := [
@@ -25,6 +31,10 @@ const URUNLER := [
 			"aciklama": "Her teslimde 5 bahşiş fazla."},
 	{"id": "cay", "tur": "yukseltme", "fiyat": 180, "ad": "Çay ocağı",
 			"aciklama": "Bekleyenlere çay: zaman daha yavaş geçer."},
+	{"id": "defter", "tur": "yukseltme", "fiyat": 400, "ad": "Müşteri defteri",
+			"aciklama": "Müdavimler gelir: günde bir müşteri daha."},
+	{"id": "kurek", "tur": "yukseltme", "fiyat": 450, "ad": "Altın kürek",
+			"aciklama": "Acelesi olanlar 10 bahşiş fazla bırakır."},
 	{"id": "paspas", "tur": "sus", "fiyat": 40, "ad": "Hoş geldin paspası",
 			"aciklama": "Kapının önüne kırmızı bir paspas."},
 	{"id": "saksi", "tur": "sus", "fiyat": 50, "ad": "Sardunya saksıları",
@@ -39,7 +49,21 @@ const URUNLER := [
 			"aciklama": "Kapı önünde günün pizzası yazar."},
 	{"id": "bisiklet", "tur": "sus", "fiyat": 110, "ad": "Teslimat bisikleti",
 			"aciklama": "Kaldırımda sepetli bir bisiklet."},
-	{"id": "sapka", "tur": "sus", "fiyat": 120, "ad": "Altın aşçı şapkası",
+	{"id": "cicek", "tur": "kaldirim", "fiyat": 180, "ad": "Pencere çiçekliği",
+			"aciklama": "Vitrinin altında rengârenk çiçekler."},
+	{"id": "neon", "tur": "kaldirim", "fiyat": 250, "ad": "Neon dilim",
+			"aciklama": "Cephede yanıp sönen bir pizza dilimi."},
+	{"id": "masa", "tur": "kaldirim", "fiyat": 350, "ad": "Kaldırım masası",
+			"aciklama": "Şemsiyeli bir masa, iki sandalye."},
+	{"id": "vespa", "tur": "kaldirim", "fiyat": 500, "ad": "Vespa",
+			"aciklama": "Kapının önünde kırmızı bir motor."},
+	{"id": "fular", "tur": "asci", "fiyat": 150, "ad": "Yeşil fular",
+			"aciklama": "Aşçının boynuna İtalyan fuları."},
+	{"id": "biyik", "tur": "asci", "fiyat": 200, "ad": "Kıvrık bıyık",
+			"aciklama": "Uçları kıvrılmış usta bıyığı."},
+	{"id": "onluk", "tur": "asci", "fiyat": 260, "ad": "Pizzacı önlüğü",
+			"aciklama": "Göğsünde pizza olan kırmızı önlük."},
+	{"id": "sapka", "tur": "asci", "fiyat": 320, "ad": "Altın aşçı şapkası",
 			"aciklama": "Ustaya yakışır bir şapka."},
 ]
 
@@ -59,13 +83,23 @@ static func yerinde_mi(ilerleme, id: String) -> bool:
 ## Alınmış bir süsü depoya kaldırır ya da yerine koyar; yeni durumunu (yerinde mi) döndürür.
 ## Alınmamış ya da süs olmayan bir şeyde hiçbir şey değişmez, false döner.
 static func sus_degistir(ilerleme, id: String) -> bool:
-	if not ilerleme.alindi_mi(id) or urun(id).get("tur") != "sus":
+	if not sus_mu(id) or not ilerleme.alindi_mi(id):
 		return false
 	if id in ilerleme.depodakiler:
 		ilerleme.depodakiler.erase(id)
 		return true
 	ilerleme.depodakiler.append(id)
 	return false
+
+
+static func sus_mu(id: String) -> bool:
+	var u := urun(id)
+	return not u.is_empty() and u["tur"] != "yukseltme"
+
+
+## Oyuncunun aldığı süsler, dükkândaki sırasıyla (Depo bölümünde listelenir).
+static func alinan_susler(ilerleme) -> Array:
+	return URUNLER.filter(func(u): return u["tur"] != "yukseltme" and ilerleme.alindi_mi(u["id"]))
 
 
 static func alinabilir_mi(ilerleme, id: String) -> bool:

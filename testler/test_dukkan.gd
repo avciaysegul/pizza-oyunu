@@ -22,9 +22,24 @@ func test_urunler_duzgun() -> void:
 	var kimlikler := {}
 	for u in Dukkan.URUNLER:
 		dogru(u["fiyat"] > 0, "%s fiyatı" % u["id"])
-		dogru(u["tur"] in ["yukseltme", "sus"], "%s türü" % u["id"])
+		dogru(u["tur"] in Dukkan.SAYFALAR, "%s türü" % u["id"])
 		kimlikler[u["id"]] = true
 	esit(kimlikler.size(), Dukkan.URUNLER.size(), "kimlikler tekrarlanmaz")
+	for sayfa in Dukkan.SAYFALAR:
+		var sayi := Dukkan.URUNLER.filter(func(u): return u["tur"] == sayfa).size()
+		dogru(sayi >= 4 and sayi <= 8, "%s sayfası tahtaya sığar (%d)" % [sayfa, sayi])
+
+
+func test_depoda_alinan_susler() -> void:
+	var i := _ilerleme()
+	esit(Dukkan.alinan_susler(i), [], "depo boş")
+	Dukkan.satin_al(i, "vespa")
+	Dukkan.satin_al(i, "usta")
+	Dukkan.satin_al(i, "fular")
+	esit(Dukkan.alinan_susler(i).map(func(u): return u["id"]), ["vespa", "fular"], "yalnızca süsler")
+	dogru(Dukkan.yerinde_mi(i, "vespa"), "alınca dükkânın önünde")
+	Dukkan.sus_degistir(i, "vespa")
+	yanlis(Dukkan.yerinde_mi(i, "vespa"), "depodan kaldırıldı")
 
 
 func test_satin_alma() -> void:
@@ -98,6 +113,19 @@ func test_kavanoz_ve_cay() -> void:
 	esit(Siparisler.dakika(40, i), 20, "çaysız: hamle başına yarım dakika")
 	Dukkan.satin_al(i, "cay")
 	esit(Siparisler.dakika(40, i), 16, "çayla zaman yavaş geçer")
+
+
+func test_defter_ve_kurek() -> void:
+	var i := _ilerleme()
+	Dukkan.satin_al(i, "defter")
+	Siparisler.yeni_gun(i, RandomNumberGenerator.new())
+	esit(Siparisler.bekleyen(i), Siparisler.GUNLUK_MUSTERI + 1, "defter: günde bir müşteri fazla")
+	var aceleci := {"aceleci": true}
+	var normal := {"aceleci": false}
+	var once := Siparisler.bahsis(aceleci, i)
+	Dukkan.satin_al(i, "kurek")
+	esit(Siparisler.bahsis(aceleci, i), once + Dukkan.KUREK_BAHSISI, "kürek acelecinin bahşişine ekler")
+	esit(Siparisler.bahsis(normal, i), Siparisler.NORMAL_BAHSIS, "normal müşteriye eklemez")
 
 
 func test_tabela() -> void:

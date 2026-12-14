@@ -223,7 +223,11 @@ func _draw() -> void:
 	var ilerleme = Genel.ilerleme
 	_tabela()
 	_tente()
+	if Dukkan.yerinde_mi(ilerleme, "neon"):
+		_neon_dilim(Vector2(79, 37))
 	_vitrin()
+	if Dukkan.yerinde_mi(ilerleme, "cicek"):
+		_ciceklik()
 	_kapi_ciz()
 	if Dukkan.yerinde_mi(ilerleme, "fener"):
 		_fener_dizisi()
@@ -235,6 +239,10 @@ func _draw() -> void:
 		draw_rect(paspas, KONTUR, false, 1.0)
 	if Dukkan.yerinde_mi(ilerleme, "bisiklet"):
 		_bisiklet(Vector2(30, ZEMIN_Y + 26))
+	if Dukkan.yerinde_mi(ilerleme, "masa"):
+		_masa(Vector2(120, ZEMIN_Y + 28))
+	if Dukkan.yerinde_mi(ilerleme, "vespa"):
+		_vespa(Vector2(180, ZEMIN_Y + 27))
 	if Dukkan.yerinde_mi(ilerleme, "pano"):
 		_pano(Vector2(236, ZEMIN_Y + 30))
 	var saksi := Dukkan.yerinde_mi(ilerleme, "saksi")
@@ -416,6 +424,7 @@ func _vitrin() -> void:
 		draw_set_transform_matrix(donus * Transform2D(0.0, Vector2(olcek, olcek), 0.0,
 				Vector2(-ASCI_YERI.size.x / 2, -ASCI_YERI.size.y)))
 		draw_texture_rect(_cizimler["asci"], Rect2(0, 0, 128, 128), false)
+		_asci_kiyafeti()
 		if Dukkan.yerinde_mi(Genel.ilerleme, "sapka"):
 			_altin_sapka()
 		if _gulme >= 0.0:
@@ -477,6 +486,94 @@ func _gulen_yuz(ha: float) -> void:
 	draw_colored_polygon(agiz, Color("7a1f1f"))
 	draw_rect(Rect2(57.5, 75, 13, minf(2.2, derinlik * 0.4)), Color("fff8ec"))  # üst dişler
 	draw_polyline(agiz + PackedVector2Array([agiz[0]]), KONTUR, 1.2)
+
+
+## Aşçının dükkândan alınan giysileri (aşçı çiziminin 128'lik birimleriyle): önlük, fular, kıvrık bıyık.
+func _asci_kiyafeti() -> void:
+	var ilerleme = Genel.ilerleme
+	if Dukkan.yerinde_mi(ilerleme, "onluk"):
+		var onluk := PackedVector2Array([Vector2(46, 88), Vector2(82, 88), Vector2(86, 124), Vector2(42, 124)])
+		draw_colored_polygon(onluk, KIRMIZI)
+		draw_polyline(onluk + PackedVector2Array([onluk[0]]), KONTUR, 2.0)
+		draw_circle(Vector2(64, 106), 9.0, Color("e8a24a"))  # göğsündeki pizza
+		draw_circle(Vector2(64, 106), 7.0, Color("f6d26b"))
+		for c in [Vector2(61, 103), Vector2(67, 105), Vector2(62, 109)]:
+			draw_circle(c, 1.8, KIRMIZI)
+	if Dukkan.yerinde_mi(ilerleme, "fular"):
+		var fular := PackedVector2Array([Vector2(50, 84), Vector2(78, 84), Vector2(64, 100)])
+		draw_colored_polygon(fular, Color("1f8a4c"))
+		draw_polyline(fular + PackedVector2Array([fular[0]]), KONTUR, 2.0)
+		draw_circle(Vector2(64, 86), 4.5, Color("1f8a4c"))
+		draw_arc(Vector2(64, 86), 4.5, 0, TAU, 12, KONTUR, 1.5)
+	if Dukkan.yerinde_mi(ilerleme, "biyik"):
+		for yon in [-1.0, 1.0]:  # bıyığın uçları yukarı kıvrılır
+			var uc := Vector2(64 + 21 * yon, 69)
+			draw_arc(uc + Vector2(4 * yon, -4), 5.0, PI * 0.5 if yon > 0 else 0.0,
+					PI * 2.0 if yon > 0 else PI * 1.5, 12, Color("5a3320"), 4.0)
+
+
+## Cephede, tabelanın solunda yanıp sönen neon pizza dilimi.
+func _neon_dilim(m: Vector2) -> void:
+	var yanik := fposmod(_zaman, 3.0) > 0.25  # arada bir göz kırpar
+	var pembe := Color("ff5fa2") if yanik else Color("7a3a55")
+	var sari := Color("ffd23f") if yanik else Color("7a6a3a")
+	var dilim := PackedVector2Array([m + Vector2(-12, -9), m + Vector2(12, -9), m + Vector2(0, 12)])
+	draw_rect(Rect2(m + Vector2(-16, -12), Vector2(32, 26)), Color("2b1d16"))
+	if yanik:
+		draw_colored_polygon(dilim, Color(1.0, 0.37, 0.64, 0.18))
+	draw_polyline(dilim + PackedVector2Array([dilim[0]]), pembe, 2.0)
+	draw_line(m + Vector2(-12, -6), m + Vector2(12, -6), sari, 2.0)
+	for c in [Vector2(-4, -2), Vector2(3, 0), Vector2(-1, 5)]:
+		draw_arc(m + c, 1.8, 0, TAU, 8, pembe, 1.2)
+
+
+## Vitrinin altında rengârenk çiçekli saksı kutusu.
+func _ciceklik() -> void:
+	var kutu := Rect2(VITRIN.position.x + 6, VITRIN.end.y + 4, VITRIN.size.x - 12, 7)
+	var renkler := [Color("e2384d"), Color("ffd23f"), Color("ff8ac0"), Color("f5f0e6")]
+	for i in 22:
+		var x := kutu.position.x + 5 + i * (kutu.size.x - 10) / 21.0
+		draw_circle(Vector2(x, kutu.position.y - 1), 3.0, Color("2e6b34"))
+		draw_circle(Vector2(x + 1, kutu.position.y - 4 - (i % 3)), 2.2, renkler[i % renkler.size()])
+	draw_rect(kutu, Color("8a5a32"))
+	draw_rect(kutu, KONTUR, false, 1.0)
+
+
+## Kaldırımda şemsiyeli masa ve iki sandalye; taban: masanın ayağının altı.
+func _masa(taban: Vector2) -> void:
+	for yon in [-1.0, 1.0]:  # sandalyeler
+		var s := taban + Vector2(17 * yon, 0)
+		draw_line(s + Vector2(-4, 0), s + Vector2(-4, -9), AHSAP, 2.0)
+		draw_line(s + Vector2(4, 0), s + Vector2(4, -9), AHSAP, 2.0)
+		draw_rect(Rect2(s + Vector2(-5, -10), Vector2(10, 2.5)), AHSAP)
+		draw_line(s + Vector2(5 * yon, -10), s + Vector2(5 * yon, -19), AHSAP, 2.0)
+	draw_line(taban, taban + Vector2(0, -56), Color("cfcfcf"), 1.5)  # şemsiye direği
+	draw_rect(Rect2(taban + Vector2(-11, -15), Vector2(22, 3)), KREM)
+	draw_rect(Rect2(taban + Vector2(-11, -15), Vector2(22, 3)), KONTUR, false, 1.0)
+	draw_line(taban + Vector2(-1, -12), taban + Vector2(-1, 0), KONTUR, 2.0)
+	var semsiye := PackedVector2Array([taban + Vector2(-26, -46), taban + Vector2(0, -58), taban + Vector2(26, -46)])
+	for i in 4:  # kırmızı-beyaz dilimler
+		var a := semsiye[0].lerp(semsiye[2], i / 4.0)
+		var b := semsiye[0].lerp(semsiye[2], (i + 1) / 4.0)
+		draw_colored_polygon(PackedVector2Array([semsiye[1], a, b]), KIRMIZI if i % 2 == 0 else KREM)
+	draw_polyline(semsiye + PackedVector2Array([semsiye[0]]), KONTUR, 1.0)
+
+
+## Kırmızı Vespa; taban: tekerleklerin altı, ortası.
+func _vespa(taban: Vector2) -> void:
+	var arka := taban + Vector2(-13, -5)
+	var on := taban + Vector2(14, -5)
+	for teker in [arka, on]:
+		draw_circle(teker, 5.5, KONTUR)
+		draw_circle(teker, 2.5, Color("9a9a9a"))
+	var govde := PackedVector2Array([taban + Vector2(-20, -8), taban + Vector2(-18, -17), taban + Vector2(-4, -18),
+			taban + Vector2(-2, -10), taban + Vector2(8, -10), taban + Vector2(13, -28), taban + Vector2(17, -28),
+			taban + Vector2(18, -9), taban + Vector2(-20, -8)])
+	draw_colored_polygon(govde, KIRMIZI)
+	draw_polyline(govde, KONTUR, 1.2)
+	draw_rect(Rect2(taban + Vector2(-17, -21), Vector2(12, 3.5)), Color("5a3320"))  # sele
+	draw_line(taban + Vector2(10, -30), taban + Vector2(21, -30), KONTUR, 2.0)  # gidon
+	draw_circle(taban + Vector2(18, -24), 2.2, Color("fff3b0"))  # far
 
 
 ## Aşçının beyaz şapkasının üstüne altın şapka (aşçı çiziminin 128'lik birimleriyle).

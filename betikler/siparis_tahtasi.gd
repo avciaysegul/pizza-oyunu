@@ -3,7 +3,7 @@ extends Control
 ## göre sabah, öğle, akşam ya da gece olan cadde görünür (betikler/cadde.gd). Yeni gelen müşteriler sırayla
 ## tezgâhın arkasından çıkar, gülümseyip el sallar, sonra sipariş balonları açılır. Balonda istenen
 ## pizza, hamle sınırı, bahşiş ve müşterinin kalan sabrı (saatler) yazar. Balona (ya da müşteriye)
-## basınca o bölüm sipariş olarak açılır. Üstte günün kaçıncı gün olduğu ve kapıda sırada bekleyenler;
+## basınca o bölüm sipariş olarak açılır. Üstte kapıda sırada bekleyenler;
 ## gün bitince gün sonu özeti. Kurallar betikler/siparisler.gd'de. Esc ya da Geri: önceki ekran.
 
 const Tema := preload("res://betikler/tema.gd")
@@ -202,13 +202,11 @@ func _draw() -> void:
 	var eni := font.get_string_size(bahsis, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_string(font, Vector2(_dukkan_x - 6 - eni, 20), bahsis, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Tema.KONTUR)
 	MusteriYeri.bozuk_para(self, Vector2(_dukkan_x - 16 - eni, 16), 6.0)
-	# Sol üstte gün ve kapıdaki sıra
+	# Sol üstte kapıdaki sıra
 	var ilerleme = Genel.ilerleme
-	var gun := tr("%d. gün") % ilerleme.gun["no"]
-	draw_string(font, Vector2(50, 19), gun, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Tema.KONTUR)
 	var kuyruk: int = ilerleme.gun["kuyruk"]
 	if kuyruk > 0:
-		var x := 58.0 + font.get_string_size(gun, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var x := 50.0
 		var renk := Tema.KONTUR.lightened(0.25)
 		for i in mini(kuyruk, 4):  # kapıda sıradakilerin minik başları
 			var bas := Vector2(x + 4 + i * 8, 14)
@@ -260,7 +258,7 @@ class Tezgah extends Control:
 					HORIZONTAL_ALIGNMENT_CENTER, ekran.x - bos_x, 10, renk)
 		if ipucu:
 			draw_string(yazi, Vector2(0, ekran.y - 14),
-					tr("Sen pizza yaptıkça bekleyenlerin sabrı azalır. Kimi önce doyuracaksın?"),
+					tr("Fırın boş durmasın, bekleyen müşteriler acıkıyor!"),
 					HORIZONTAL_ALIGNMENT_CENTER, ekran.x, 9, Color("f3dfbf"))
 
 

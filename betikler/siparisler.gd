@@ -80,13 +80,18 @@ static func masa(ilerleme) -> int:
 
 
 static func gunluk_musteri(ilerleme) -> int:
-	return GUNLUK_MUSTERI + (1 if ilerleme.alindi_mi("tabela") else 0)
+	return GUNLUK_MUSTERI + (1 if ilerleme.alindi_mi("tabela") else 0) + (1 if ilerleme.alindi_mi("defter") else 0)
 
 
-## Siparişin bahşişi; bahşiş kavanozu her bahşişe ekler.
+## Siparişin bahşişi; bahşiş kavanozu her bahşişe, altın kürek aceleci müşterinin bahşişine ekler.
 static func bahsis(siparis: Dictionary, ilerleme = null) -> int:
-	var kavanoz: int = Dukkan.KAVANOZ_BAHSISI if ilerleme != null and ilerleme.alindi_mi("kavanoz") else 0
-	return (ACELECI_BAHSIS if siparis["aceleci"] else NORMAL_BAHSIS) + kavanoz
+	var ek := 0
+	if ilerleme != null:
+		if ilerleme.alindi_mi("kavanoz"):
+			ek += Dukkan.KAVANOZ_BAHSISI
+		if ilerleme.alindi_mi("kurek") and siparis["aceleci"]:
+			ek += Dukkan.KUREK_BAHSISI
+	return (ACELECI_BAHSIS if siparis["aceleci"] else NORMAL_BAHSIS) + ek
 
 
 static func musteri(siparis: Dictionary) -> Dictionary:
