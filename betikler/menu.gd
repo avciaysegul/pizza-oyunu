@@ -12,6 +12,9 @@ const Alev := preload("res://betikler/alev.gd")
 const KAPI_BEKLEME := 0.5  # saniye: ekran açıldıktan sonra kapı açılmadan önce
 const KAPI_SURESI := 0.7
 const BALON_BEKLEME := 0.25  # saniye: aşçının konuşma balonu belirmeden önce
+const GULME_SURESI := 1.5  # saniye: aşçı bu sürede üç kez "ha" diye zıplar
+const ASCI_YERI := Rect2(74, 148, 60, 60)  # vitrindeki aşçı çizimi
+const TEN := Color("f6c7a1")  # aşçının yüzü (çizimdeki renk)
 
 ## Aşçının karşılama sözleri; menü her açıldığında biri seçilir.
 const SELAMLAR := [
@@ -52,6 +55,8 @@ var _kapi_alani: Control  # kapalı kapının üstünde görünmez alan: fare ü
 var _cizimler := {}
 var _tween: Tween
 var _zaman := 0.0  # vitrindeki fırın ateşi için
+var _gulme := -1.0  # aşçı gülmeye başlayalı geçen süre; gülmüyorsa eksi
+var _fare_ascida := false
 
 
 func _ready() -> void:
@@ -95,6 +100,7 @@ func _ready() -> void:
 	# Aşçının konuşma balonu biraz bekleyip belirir.
 	var balon := create_tween()
 	balon.tween_interval(BALON_BEKLEME)
+	balon.tween_callback(_gul)  # aşçı selam verirken güler
 	balon.tween_property(self, "_balon", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	# Kapı kendiliğinden de açılır.
@@ -133,9 +139,23 @@ func _unhandled_input(olay: InputEvent) -> void:
 
 
 ## Fırının ateşi sürekli yanar; her karede yeniden çizilir.
+## Aşçının gülmesi de burada ilerler; fare aşçının üstüne gelince yeniden güler.
 func _process(delta: float) -> void:
 	_zaman += delta
+	if _gulme >= 0.0:
+		_gulme += delta
+		if _gulme > GULME_SURESI:
+			_gulme = -1.0
+	var ustunde := ASCI_YERI.has_point(get_local_mouse_position())
+	if ustunde and not _fare_ascida:
+		_gul()
+	_fare_ascida = ustunde
 	queue_redraw()
+
+
+func _gul() -> void:
+	if _gulme < 0.0:
+		_gulme = 0.0
 
 
 # --- Çizim ---
@@ -198,7 +218,18 @@ func _vitrin() -> void:
 	draw_rect(Rect2(cam.position.x, cam.end.y - 4, cam.size.x, 4), Color("8a3b22"))
 	# Tezgâhın arkasındaki aşçı
 	if _cizimler.has("asci"):
-		draw_texture_rect(_cizimler["asci"], Rect2(cam.position.x + 18, cam.end.y - 62, 60, 60), false)
+		# Gülerken her "ha"da hafifçe yukarı esner ve başını geriye atar; ayakları yerinde kalır.
+		var ha := absf(sin(_gulme / GULME_SURESI * PI * 3.0)) if _gulme >= 0.0 else 0.0
+		var ayak := Vector2(ASCI_YERI.get_center().x, ASCI_YERI.end.y)
+		var donus := Transform2D(-0.06 * ha, Vector2(1.0 - 0.02 * ha, 1.0 + 0.05 * ha), 0.0,
+				ayak + Vector2(0, -1.5 * ha))
+		var olcek := ASCI_YERI.size.x / 128.0
+		draw_set_transform_matrix(donus * Transform2D(0.0, Vector2(olcek, olcek), 0.0,
+				Vector2(-ASCI_YERI.size.x / 2, -ASCI_YERI.size.y)))
+		draw_texture_rect(_cizimler["asci"], Rect2(0, 0, 128, 128), false)
+		if _gulme >= 0.0:
+			_gulen_yuz(ha)
+		draw_set_transform(Vector2.ZERO)
 	# Camdaki yansımalar
 	var yansima := Color(1, 1, 1, 0.22)
 	draw_line(cam.position + Vector2(150, 24), cam.position + Vector2(120, 70), yansima, 6.0)
@@ -236,6 +267,25 @@ func _konusma_balonu(cam: Rect2) -> void:
 	draw_string(yazi, Vector2(alan.position.x, alan.position.y + 16), _selam,
 			HORIZONTAL_ALIGNMENT_CENTER, alan.size.x, BOY, KONTUR)
 	draw_set_transform(Vector2.ZERO)
+
+
+## Gülen aşçının yüzü, çizimin üstüne ve onun 128x128'lik ölçüsünde: mutlu kapanmış gözler,
+## kızaran yanaklar ve bıyığın altında her "ha"da açılan, üst dişleri görünen geniş bir ağız.
+func _gulen_yuz(ha: float) -> void:
+	for x in [52.0, 76.0]:
+		draw_circle(Vector2(x, 57), 6.5, TEN)  # açık gözü kapat
+		draw_arc(Vector2(x, 61), 5.0, PI * 1.12, PI * 1.88, 10, KONTUR, 2.6)  # ^ biçiminde göz
+	for x in [44.0, 84.0]:
+		draw_circle(Vector2(x, 66), 6.0, Color("f49a8a", 0.25 + 0.3 * ha))
+	# D biçimli ağız: üstü bıyığın altında düz, altı yuvarlak
+	var derinlik := 3.5 + 5.0 * ha
+	var agiz := PackedVector2Array([Vector2(55, 75), Vector2(73, 75)])
+	for i in range(1, 12):
+		var aci := PI * i / 12.0
+		agiz.append(Vector2(64 + cos(aci) * 9.0, 75 + sin(aci) * derinlik))
+	draw_colored_polygon(agiz, Color("7a1f1f"))
+	draw_rect(Rect2(57.5, 75, 13, minf(2.2, derinlik * 0.4)), Color("fff8ec"))  # üst dişler
+	draw_polyline(agiz + PackedVector2Array([agiz[0]]), KONTUR, 1.2)
 
 
 func _yarim_daire(merkez: Vector2, yaricap: float, renk: Color) -> void:
