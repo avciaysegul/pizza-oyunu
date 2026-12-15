@@ -47,10 +47,14 @@ func _ready() -> void:
 		_calarlar.append(calar)
 	_muzik_calar = AudioStreamPlayer.new()
 	_muzik_calar.bus = MUZIK_KANALI
+	# Web'de varsayılan "örnek" (sample) çalma döngüyü tutmuyor: müzik bir kez çalıp susuyordu. Godot'nun
+	# kendi karıştırıcısıyla (stream) çalınca döngü ve kanal düzeyi her yerde aynı çalışır.
+	_muzik_calar.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(_muzik_calar)
 	_ortam_calar = AudioStreamPlayer.new()
 	_ortam_calar.bus = EFEKT_KANALI
 	_ortam_calar.volume_db = ORTAM_DB
+	_ortam_calar.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(_ortam_calar)
 
 	Ceviri.yukle()
