@@ -39,6 +39,7 @@ func _ready() -> void:
 	geri.position = Vector2(8, 3)
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
+	Tema.parmaga_gore(geri, 11, 24)  # altındaki tabelalara (y 27) değmesin
 	add_child(geri)
 	var x := 14.0
 	for tur in SEKMELER:

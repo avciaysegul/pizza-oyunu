@@ -14,6 +14,7 @@ const Yildizlar := preload("res://betikler/yildizlar.gd")
 const Alev := preload("res://betikler/alev.gd")
 const YumusakHareket := preload("res://betikler/yumusak_hareket.gd")
 const Dokunma := preload("res://betikler/dokunma.gd")
+const Sevme := preload("res://betikler/sevme.gd")
 const Siparisler := preload("res://betikler/siparisler.gd")
 
 const KARE := 32
@@ -137,6 +138,7 @@ var _kendi_izleme := false  # oynatılan, oyuncunun kendi çözümü: bitince ye
 var _izleme_sayaci := 0.0
 var _dokunma_basi = null  # Vector2: parmağın (ya da farenin) indiği yer; basılı değilse null
 var _suruklerken_yurudu := false  # parmak kalkmadan sürüklenerek yüründü: bırakınca bir adım daha atılmaz
+var _sevmeler := {}  # kedinin sırası -> Sevme: dokunulan kedi keyifle yaylanır, kalpler çıkar
 var _cozum_izlendi := false  # bu bölüm yüklendiğinden beri çözüm izlendiyse yıldız ve rekor verilmez
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
@@ -200,6 +202,7 @@ func _bolumu_yukle(no: int) -> void:
 	_duraklatma.hide()
 	_bolum_sonu.hide()
 	_efektleri_sil()
+	_sevmeler.clear()  # yeni bölümün kedileri başka
 	_yerler.esitle(bolum)
 	_izlenen = ""
 	_cozum_izlendi = false
@@ -318,8 +321,11 @@ func _unhandled_input(olay: InputEvent) -> void:
 			_suruklerken_yurudu = false
 		elif _dokunma_basi != null:
 			var yon := Dokunma.yon(_dokunma_basi, fare.position, _yerler.asci)
+			var kedi := -1 if _suruklerken_yurudu else _dokunulan_kedi(_dokunma_basi, fare.position)
 			_dokunma_basi = null
-			if yon != Vector2i.ZERO and not _suruklerken_yurudu and not bolum.bitti and not _siparis_bitti:
+			if kedi >= 0:  # kediye kısa bir dokunuş: aşçı yürümez, kedi sevilir
+				_kediyi_sev(kedi)
+			elif yon != Vector2i.ZERO and not _suruklerken_yurudu and not bolum.bitti and not _siparis_bitti:
 				_hamle_yap(yon)
 				queue_redraw()
 		get_viewport().set_input_as_handled()
@@ -385,6 +391,27 @@ func _komut(tus: Key, tekrar := false) -> bool:
 		get_viewport().gui_release_focus()
 	queue_redraw()
 	return true
+
+
+## Parmak (ya da fare) bir kedinin üstüne inip orada kalktıysa o kedinin sırası; değilse -1.
+## Kaydırma sayılan uzun bir hareket kediyi sevmez, aşçıyı yürütür.
+func _dokunulan_kedi(bas: Vector2, son: Vector2) -> int:
+	if (son - bas).length() >= Dokunma.KAYDIRMA_ESIGI:
+		return -1
+	for i in _yerler.kediler.size():
+		var yer: Vector2 = _yerler.kediler[i]
+		if yer.distance_to(bas) <= KARE * 0.55 and yer.distance_to(son) <= KARE * 0.55:
+			return i
+	return -1
+
+
+## Kediyi sever: kedi yaylanır, başından kalpler çıkar ve her zamanki miyavı duyulur.
+func _kediyi_sev(i: int) -> void:
+	if not _sevmeler.has(i):
+		_sevmeler[i] = Sevme.new()
+	_sevmeler[i].sev()
+	Ses.cal("miyav")
+	queue_redraw()
 
 
 ## Hamleyi kurallara iletir, sonucuna göre ses çalar; pizza piştiyse bölüm sonunu gösterir.
@@ -558,14 +585,15 @@ func _duraklat_dugmesi() -> Button:
 	var d := Button.new()
 	d.focus_mode = Control.FOCUS_NONE
 	d.tooltip_text = tr("Duraklat (Esc)")
-	d.position = Vector2(EKRAN.x - 30, 3)
-	d.size = Vector2(26, 26)  # parmakla rahat basılsın
+	var boy := 34.0 if Tema.dokunmatik() else 26.0  # parmakla rahat basılsın; telefonda daha da büyük
+	d.position = Vector2(EKRAN.x - boy - 4, 3 if boy < 30 else 2)
+	d.size = Vector2(boy, boy)
 	d.pressed.connect(func():
 		if not bolum.bitti and not _duraklatma.visible:
 			_duraklat())
 	d.draw.connect(func():
-		for x in [9.0, 14.0]:
-			d.draw_rect(Rect2(x, 7, 3, 12), KONTUR))
+		for x in [d.size.x / 2 - 4, d.size.x / 2 + 1]:
+			d.draw_rect(Rect2(x, d.size.y / 2 - 6, 3, 12), KONTUR))
 	return d
 
 
@@ -581,6 +609,7 @@ func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: 
 	d.tooltip_text = ipucu
 	d.add_theme_font_size_override("font_size", 10)
 	d.custom_minimum_size = Vector2(52, 24)  # parmakla rahat basılsın
+	Tema.parmaga_gore(d, 12)  # telefonda daha da büyük
 	kok.add_child(d)
 	d.size = d.get_combined_minimum_size()
 	d.position = Vector2(EKRAN.x - 4 - d.size.x if sagda else 4.0, EKRAN.y - 4 - d.size.y - kat * (d.size.y + 4))
@@ -949,6 +978,8 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	_islemeler = _islemeler.filter(func(i: Dictionary) -> bool: return i["zaman"] < ISLEME_SURESI)
 	_sarsinti = maxf(_sarsinti - delta, 0.0)
+	for sevme: Sevme in _sevmeler.values():
+		sevme.ilerlet(delta)
 	_yerler.ilerlet(bolum, delta)
 	if _izlenen != "":
 		_izleme_sayaci += delta
@@ -1109,7 +1140,7 @@ func _draw() -> void:
 	_islemeleri_ciz()
 	_firin_isigini_ciz()
 	for i in bolum.kediler.size():
-		_kediyi_ciz(_yerler.kediler[i] if i < _yerler.kediler.size() else _merkez(bolum.kedi_konumu(i)))
+		_kediyi_ciz(_yerler.kediler[i] if i < _yerler.kediler.size() else _merkez(bolum.kedi_konumu(i)), i)
 	_asciyi_ciz()
 	_ipucunu_ciz()
 	_tarif_kartini_ciz()
@@ -1183,7 +1214,19 @@ func _kedi_yollarini_ciz() -> void:
 				draw_dashed_line(_merkez(yol[j - 1]), merkez, KEDI_YOLU, 1.5, 3.0)
 
 
-func _kediyi_ciz(merkez: Vector2) -> void:
+## i: kedinin sırası. Sevilen kedi tabanı yerinde kalarak yaylanır, başından kalpler yükselir.
+func _kediyi_ciz(merkez: Vector2, i: int) -> void:
+	var sevme: Sevme = _sevmeler.get(i)
+	var az: bool = Ses.ayarlar.az_hareket
+	var taban := merkez + Vector2(0, KARE * 0.4)
+	draw_set_transform(taban, 0.0, sevme.olcek(az) if sevme else Vector2.ONE)
+	_kedi_govdesi(merkez - taban)
+	draw_set_transform(Vector2.ZERO)
+	if sevme:
+		sevme.kalpleri_ciz(self, merkez + Vector2(0, -KARE * 0.42), 8.0, az)
+
+
+func _kedi_govdesi(merkez: Vector2) -> void:
 	if _cizim("kedi", merkez):
 		return
 	# Kulaklar
@@ -1376,7 +1419,7 @@ func _geri_sarmayi_ciz() -> void:
 
 
 func _sag_ustu_ciz() -> void:
-	var sag := EKRAN.x - 32
+	var sag := EKRAN.x - (40 if Tema.dokunmatik() else 32)  # duraklat düğmesinin solunda
 	draw_string(Tema.baslik_yazisi(), Vector2(sag - 160, 16),
 			_bolum_basligi(), HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
 	_yazi_ciz(Vector2(sag - 100, 29), tr("Hamle: %d") % _hamle(), PEYNIR_SARISI,

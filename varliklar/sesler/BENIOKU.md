@@ -8,7 +8,7 @@ Dosyası olmayan ses çalmaz, hata da vermez; sesler birer birer eklenebilir.
 | `adim` | Aşçı bir kare yürüyünce (perdesi her seferinde biraz değişir) |
 | `itme` | Malzeme ya da hamur itilince; ayarlarda efekt sesi değişince de |
 | `carpma` | Duvara ya da itilemeyen bir şeye yürüyünce |
-| `miyav` | Aşçı kedinin karesine yürümeye çalışınca |
+| `miyav` | Aşçı kedinin karesine yürümeye çalışınca; bir kediye dokunulunca (sevilince); menüde fare ya da parmak kediye gelince |
 | `hamur` | Malzeme hamura düşünce (her yeni malzemede perdesi biraz yükselir) |
 | `bozuldu` | Pizza bozulunca |
 | `rende`, `bicak` | Malzeme rendelenince, dilimlenince |

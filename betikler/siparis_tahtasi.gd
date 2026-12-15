@@ -39,11 +39,13 @@ func _ready() -> void:
 	geri.position = Vector2(8, 3)
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
+	Tema.parmaga_gore(geri)
 	add_child(geri)
 	var dukkan := Tema.dugme(tr("Dükkân"), func(): Genel.ekrana_git(Genel.DUKKAN))
 	dukkan.focus_mode = Control.FOCUS_NONE
 	dukkan.add_theme_font_size_override("font_size", 9)
 	dukkan.tooltip_text = tr("Bahşişlerle dükkânı büyüt")
+	Tema.parmaga_gore(dukkan)
 	add_child(dukkan)
 	dukkan.position = Vector2(480 - 8 - dukkan.get_combined_minimum_size().x, 3)
 	_dukkan_x = dukkan.position.x

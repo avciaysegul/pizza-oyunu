@@ -88,6 +88,28 @@ static func _kutu(ic: Color, kenar: Color, bosluk := 4) -> StyleBoxFlat:
 	return k
 
 
+## Dokunmatik ekranda (telefon, tablet) küçük düğmelerin en az yüksekliği, ekran pikseliyle (480x270).
+## Telefon yatayken bu yaklaşık 45 nokta eder: parmak rahat sığar.
+const PARMAK_BOYU := 31.0
+
+
+## Oyun dokunmatik bir ekranda mı (telefon, tablet)?
+static func dokunmatik() -> bool:
+	return DisplayServer.is_touchscreen_available()
+
+
+## Dokunmatik ekranda düğmeyi parmağa göre büyütür: en az PARMAK_BOYU yüksekliğinde, yazısı en az
+## yazi_boyu, yanlarında da biraz boşluk. Bilgisayarda bir şey değiştirmez. Düğmenin yerini
+## boyutu belli olduktan sonra (get_combined_minimum_size ile) hesaplayın.
+static func parmaga_gore(d: Button, yazi_boyu := 11, boy := PARMAK_BOYU) -> void:
+	if not dokunmatik():
+		return
+	d.custom_minimum_size = Vector2(maxf(d.custom_minimum_size.x, boy * 1.6), maxf(d.custom_minimum_size.y, boy))
+	var simdiki := d.get_theme_font_size("font_size")
+	if simdiki < yazi_boyu:
+		d.add_theme_font_size_override("font_size", yazi_boyu)
+
+
 static func dugme(metin: String, tiklaninca: Callable) -> Button:
 	var d := Button.new()
 	d.text = metin

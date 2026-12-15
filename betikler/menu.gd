@@ -17,6 +17,7 @@ const Dukkan := preload("res://betikler/dukkan.gd")
 const UrunResmi := preload("res://betikler/urun_resmi.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Duzenleyici := preload("res://betikler/duzenleyici.gd")
+const Sevme := preload("res://betikler/sevme.gd")
 
 const KAPI_BEKLEME := 1.0  # saniye: ekran açıldıktan sonra kapı açılmadan önce (kapalı kapı görünsün)
 const KAPI_SURESI := 0.9
@@ -64,6 +65,7 @@ var _kapi := 0.0:  # 0 kapalı, 1 açık
 			_on.queue_redraw()
 var _balon := 0.0  # aşçının konuşma balonu: 0 görünmez, 1 tam
 var _fare_kedide := false
+var _sevme := Sevme.new()  # kediye dokununca (ya da tıklayınca) kedi yaylanır, kalpler çıkar
 var _selam := ""  # _ready'de, dil ayarı uygulandıktan sonra seçilir
 var _dugmeler: VBoxContainer  # kapının ardında: Oyuna başla, Ayarlar, Çıkış
 var _kapi_alani: Control  # kapalı kapının üstünde görünmez alan: fare üstüne gelince kapıyı açar
@@ -129,6 +131,10 @@ func _ready() -> void:
 	# Dört düğme kapıya sığsın: ikincil düğmelerin üst ve alt boşlukları az. Web'de (telefonda) Çıkış
 	# yok; kalan üç düğme parmakla rahat basılsın diye birincil düğme kadar yüksek.
 	var ikincil_boy := 18 if _dugmeler.get_child_count() > 3 else 23
+	# Telefonda (üç düğme) hepsi daha da yüksek: kapıya yine sığar (124'ten 218'e).
+	if Tema.dokunmatik() and _dugmeler.get_child_count() <= 3:
+		ikincil_boy = 28
+		basla.custom_minimum_size.y = 28
 	for d: Button in _dugmeler.get_children().slice(1):
 		d.add_theme_font_size_override("font_size", 9)
 		d.custom_minimum_size.y = ikincil_boy
@@ -213,6 +219,17 @@ func _dugmeleri_goster() -> void:
 	(_dugmeler.get_child(0) as Button).grab_focus()
 
 
+## Kediye dokunmak (ya da tıklamak) onu sever. Olay işlenmiş sayılmaz: kapı yine açılır.
+func _input(olay: InputEvent) -> void:
+	var fare := olay as InputEventMouseButton
+	if fare and fare.pressed and fare.button_index == MOUSE_BUTTON_LEFT and _cizimler.has("kedi") \
+			and _kedi_yeri().grow(4).has_point(get_local_mouse_position()):
+		_sevme.sev()
+		Ses.cal("miyav")
+		_fare_kedide = true  # parmak kediye indi diye bir kez daha miyavlamasın
+		_on_suresi = maxf(_on_suresi, Sevme.SURE + 0.1)  # kedi _on katmanında: sevilirken her kare çizilsin
+
+
 ## Kapı açılırken basılan tuş ya da tıklama kapıyı hemen açar.
 func _unhandled_input(olay: InputEvent) -> void:
 	if _dugmeler.visible:
@@ -227,6 +244,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 ## Aşçının gülmesi de burada ilerler; fare aşçının üstüne gelince yeniden güler.
 func _process(delta: float) -> void:
 	_zaman += delta
+	_sevme.ilerlet(delta)
 	if _gulme >= 0.0:
 		_gulme += delta
 		if _gulme > GULME_SURESI:
@@ -325,6 +343,7 @@ func _on_ciz() -> void:
 		_saksi(Vector2(436, ZEMIN_Y))
 	if _cizimler.has("kedi"):
 		var kedi := _kedi_yeri()
+		var govde := _sevme.alan(kedi, Ses.ayarlar.az_hareket)  # sevilirken yaylanır; süsleri de onunla
 		var sepet := Dukkan.yerinde_mi(ilerleme, "yatak")
 		if sepet:
 			_kedi_sepeti(Vector2(kedi.get_center().x, ZEMIN_Y + 5), true)
@@ -334,21 +353,22 @@ func _on_ciz() -> void:
 			_mama_kabi(Vector2(kedi.position.x - 2, ZEMIN_Y + 21))
 		if Dukkan.yerinde_mi(ilerleme, "yumak"):
 			_yumak(Vector2(kedi.end.x - 4, ZEMIN_Y + 23))
-		_t.draw_texture_rect(_cizimler["kedi"], kedi, false)
+		_t.draw_texture_rect(_cizimler["kedi"], govde, false)
 		if sepet:
 			_kedi_sepeti(Vector2(kedi.get_center().x, ZEMIN_Y + 5), false)
 		if Dukkan.yerinde_mi(ilerleme, "fiyonk"):
-			_t.draw_set_transform(kedi.position, 0.0, kedi.size / 128.0)
+			_t.draw_set_transform(govde.position, 0.0, govde.size / 128.0)
 			_fiyonk(Vector2(100, 22))
 			_t.draw_set_transform(Vector2.ZERO)
 		if Dukkan.yerinde_mi(ilerleme, "tasma"):
-			_t.draw_set_transform(kedi.position, 0.0, kedi.size / 128.0)  # kedi çiziminin birimleriyle
+			_t.draw_set_transform(govde.position, 0.0, govde.size / 128.0)  # kedi çiziminin birimleriyle
 			_t.draw_arc(Vector2(64, 30), 52.0, PI * 0.36, PI * 0.64, 14, KONTUR, 9.0)
 			_t.draw_arc(Vector2(64, 30), 52.0, PI * 0.36, PI * 0.64, 14, KIRMIZI, 6.0)
 			_t.draw_circle(Vector2(64, 90), 7.0, KONTUR)
 			_t.draw_circle(Vector2(64, 90), 5.5, ALTIN)
 			_t.draw_line(Vector2(59, 91), Vector2(69, 91), KONTUR, 1.5)
 			_t.draw_set_transform(Vector2.ZERO)
+		_sevme.kalpleri_ciz(_t, Vector2(kedi.get_center().x, kedi.position.y + 2), 8.0, Ses.ayarlar.az_hareket)
 
 
 ## Sürekli kıpırdayan küçük şeyler, en üstte: her karede.

@@ -7,6 +7,7 @@ extends Control
 
 const Tema := preload("res://betikler/tema.gd")
 const Ceviri := preload("res://betikler/ceviri.gd")
+const Sevme := preload("res://betikler/sevme.gd")
 
 const FAYANS := Color("f4efe6")
 const DERZ := Color("d8cdbb")
@@ -22,6 +23,7 @@ const KEDI_YERI := Rect2(392, RAF_Y - 42, 46, 42)  # sağdaki raftaki kedi
 var _zaman := 0.0
 var _kedi: Texture2D
 var _fare_kedide := false
+var _sevme := Sevme.new()  # kediye dokununca (ya da tıklayınca) kedi yaylanır, kalpler çıkar
 var _arka: Control  # duvar, raflar, radyo ve kedi; kartın arkasında
 var _pizza_katmanlari: Array[Texture2D] = []
 
@@ -118,6 +120,7 @@ func _ready() -> void:
 	alt.alignment = BoxContainer.ALIGNMENT_CENTER
 	var geri := Tema.dugme(tr("Geri"), _geri)
 	geri.add_theme_font_size_override("font_size", 9)
+	Tema.parmaga_gore(geri, 11, 28)
 	alt.add_child(geri)
 	kutu.add_child(alt)
 	if _dil_secili:
@@ -180,6 +183,16 @@ func _geri() -> void:
 	Genel.ekrana_git(Genel.ANA_MENU)
 
 
+## Kediye dokunmak (ya da tıklamak) onu sever.
+func _input(olay: InputEvent) -> void:
+	var fare := olay as InputEventMouseButton
+	if fare and fare.pressed and fare.button_index == MOUSE_BUTTON_LEFT and _kedi \
+			and KEDI_YERI.has_point(get_local_mouse_position()):
+		_sevme.sev()
+		Ses.cal("miyav")
+		_fare_kedide = true  # parmak kediye indi diye bir kez daha miyavlamasın
+
+
 func _unhandled_input(olay: InputEvent) -> void:
 	if olay.is_action_pressed("ui_cancel"):
 		_geri()
@@ -228,6 +241,7 @@ func _pizzayi_ciz(k: HSlider) -> void:
 
 func _process(delta: float) -> void:
 	_zaman += delta
+	_sevme.ilerlet(delta)
 	# Fare ya da parmak rafın üstündeki kediye her gelişinde kedi miyavlar.
 	var kedide := _kedi != null and KEDI_YERI.has_point(get_local_mouse_position())
 	if kedide and not _fare_kedide:
@@ -270,7 +284,9 @@ func _arkayi_ciz() -> void:
 	_radyo(Vector2(66, RAF_Y))
 	if _kedi:
 		# çizimin üst kenarındaki gölgesiz kısmı al: kedi rafa otursun
-		a.draw_texture_rect_region(_kedi, KEDI_YERI, Rect2(0, 10, 128, 118))
+		var az: bool = Ses.ayarlar.az_hareket
+		a.draw_texture_rect_region(_kedi, _sevme.alan(KEDI_YERI, az), Rect2(0, 10, 128, 118))
+		_sevme.kalpleri_ciz(a, Vector2(KEDI_YERI.get_center().x, KEDI_YERI.position.y + 4), 9.0, az)
 
 
 ## Eski bir radyo; müzik açıksa hoparlöründen notalar yükselir (ses arttıkça daha çok).
