@@ -375,9 +375,9 @@ class Urun extends Button:
 		var yazi := ""
 		var renk := Tema.KONTUR
 		var fiyat := not depo and not alindi
-		if depo:  # yalnızca işaret: ✓ dükkânın önünde, ✗ depoda (ne olduğu alttaki şeritte yazar)
-			yazi = "✗" if depoda else "✓"
-			renk = Tema.KIRMIZI if depoda else Tema.FESLEGEN_YESILI
+		if depo:  # "Depoda" kutucuğu: depodaysa ✓, dükkânın önündeyse ✗ (alttaki şerit de yazar)
+			yazi = tr("Depoda") + (" ✓" if depoda else " ✗")
+			renk = Tema.FESLEGEN_YESILI if depoda else Tema.KIRMIZI
 		elif alindi:
 			yazi = "✓ " + tr("Alındı")
 			renk = Tema.FESLEGEN_YESILI
