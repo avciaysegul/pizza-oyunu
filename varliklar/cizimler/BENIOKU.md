@@ -23,6 +23,13 @@ bir şekil çizer, yani çizimler birer birer değiştirilebilir.
 | `ustu_sos_zikzak.png` | Tarifte mayonez de olan bölümlerde `ustu_sos.png` yerine çizilen ketçap: şişeden sıkılmış zikzaklar (mayonezin zikzaklarıyla iç içe) |
 | `sos.png`, `mayonez.png`, `peynir.png`, `mantar.png`, `sucuk.png`, `zeytin.png`, `biber.png`, `domates.png`, `misir.png`, `feslegen.png` | İşlenmiş malzemeler (sos bir ketçap şişesi, mayonez bir mayonez şişesi, mısır bir kâsede) |
 | `blok_peynir.png`, `butun_mantar.png`, `butun_sucuk.png`, `butun_zeytin.png`, `butun_biber.png`, `butun_domates.png` | İşlenmemiş malzemeler (rendeye ya da bıçağa gidecek) |
+| `soyacak.png`, `tava.png` | 19. bölümden sonraki istasyonlar: soyacak soğanı, ananası ve karidesi soyar; tavada yumurta kırılır, tavuk pişer |
+| `pesto.png`, `bbq.png`, `parmesan.png`, `gorgonzola.png`, `beyaz_peynir.png`, `salam.png`, `jambon.png`, `tavuk.png`, `ton.png`, `karides.png`, `kavurma.png`, `pastirma.png`, `sogan.png`, `ananas.png`, `roka.png`, `jalapeno.png`, `ispanak.png`, `yumurta.png`, `patlican.png`, `enginar.png` | 19-50. bölümlerin işlenmiş malzemeleri; pesto ve barbekü sosu kırmızı sosun yerine tabana sürülür |
+| `blok_parmesan.png`, `blok_beyaz_peynir.png` (rendeye), `butun_salam.png`, `butun_jalapeno.png`, `butun_patlican.png`, `butun_enginar.png` (bıçağa), `butun_sogan.png`, `butun_ananas.png`, `butun_karides.png` (soyacağa), `butun_yumurta.png`, `butun_tavuk.png` (tavaya) | 19-50. bölümlerin işlenmemiş malzemeleri |
+| `ustu_pesto.png` ... `ustu_enginar.png` | Yeni malzemelerin pizzadaki görünüşü |
+
+Yeni malzemelerin çizimleri `araclar/cizim/yeni_malzemeler.py` ile üretildi
+(`python yeni_malzemeler.py <klasör> onizleme.png`; çizim yardımcıları `araclar/cizim/ciz.py`'de).
 
 Malzemeler istasyonun üstündeyken %60 büyüklükte çizilir. Kenarlarına koyu bir çizgi
 (`#2b1d16`) çekmek, kırmızı zeminde ve yağlı zeminde de seçilmelerini sağlar.
