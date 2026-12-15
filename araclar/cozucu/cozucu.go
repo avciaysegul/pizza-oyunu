@@ -8,29 +8,54 @@ import (
 	"strings"
 )
 
-var ADLAR = map[byte]string{'s': "sos", 'y': "mayonez", 'p': "peynir", 'm': "mantar", 'u': "sucuk", 'z': "zeytin", 'b': "biber", 't': "domates", 'i': "misir", 'l': "feslegen", 'P': "blok_peynir", 'M': "butun_mantar", 'U': "butun_sucuk", 'Z': "butun_zeytin", 'G': "butun_biber", 'T': "butun_domates"}
-var TURLER = []string{"", "sos", "mayonez", "peynir", "mantar", "sucuk", "zeytin", "biber", "domates", "misir", "feslegen", "blok_peynir", "butun_mantar", "butun_sucuk", "butun_zeytin", "butun_biber", "butun_domates"}
+// Haritadaki harf -> malzeme (betikler/harita.gd MALZEMELER ile aynı).
+var ADLAR = map[byte]string{
+	's': "sos", 'y': "mayonez", 'v': "pesto", 'x': "bbq",
+	'p': "peynir", 'w': "parmesan", 'g': "gorgonzola", '3': "beyaz_peynir",
+	'm': "mantar", 'u': "sucuk", 'z': "zeytin", 'b': "biber", 't': "domates", 'i': "misir", 'l': "feslegen",
+	'e': "salam", 'j': "jambon", 'a': "tavuk", 'o': "ton", 'k': "karides", 'c': "kavurma", 'f': "pastirma",
+	'n': "sogan", 'h': "ananas", 'r': "roka", 'q': "jalapeno", 'd': "ispanak", '4': "yumurta", '1': "patlican", '2': "enginar",
+	'P': "blok_peynir", 'W': "blok_parmesan", 'Y': "blok_beyaz_peynir",
+	'M': "butun_mantar", 'U': "butun_sucuk", 'Z': "butun_zeytin", 'G': "butun_biber", 'T': "butun_domates",
+	'E': "butun_salam", 'Q': "butun_jalapeno", 'L': "butun_patlican", 'O': "butun_enginar",
+	'N': "butun_sogan", 'H': "butun_ananas", 'J': "butun_karides",
+	'X': "butun_yumurta", 'A': "butun_tavuk",
+}
+
+// İstasyonlar (betikler/bolum.gd ISLEMLER ile aynı): harf -> ham -> işlenmiş.
+var ISLEMLER = map[byte]map[string]string{
+	'R': {"blok_peynir": "peynir", "blok_parmesan": "parmesan", "blok_beyaz_peynir": "beyaz_peynir"},
+	'B': {"butun_mantar": "mantar", "butun_sucuk": "sucuk", "butun_zeytin": "zeytin", "butun_biber": "biber",
+		"butun_domates": "domates", "butun_salam": "salam", "butun_jalapeno": "jalapeno",
+		"butun_patlican": "patlican", "butun_enginar": "enginar"},
+	'S': {"butun_sogan": "sogan", "butun_ananas": "ananas", "butun_karides": "karides"},
+	'V': {"butun_yumurta": "yumurta", "butun_tavuk": "tavuk"},
+}
+
+var TURLER = []string{""}
+var ham = map[string]string{}
 var turNo = map[string]byte{}
-var ham = map[string]string{"blok_peynir": "peynir", "butun_mantar": "mantar", "butun_sucuk": "sucuk", "butun_zeytin": "zeytin", "butun_biber": "biber", "butun_domates": "domates"}
+
+const TUR = 64 // en çok bu kadar malzeme türü (tarif bit maskesi uint64)
 
 const BOS = 0
 
 type Harita struct {
 	w, h              int
 	duvar, firin, yag [128]bool
-	ist               [128]byte // 0, 'R', 'B', 'C'
-	islem             [128][17]byte
+	ist               [128]byte // 0, 'R', 'B', 'S', 'V', 'C'
+	islem             [128][TUR]byte
 	kose              [128]bool
-	tarif             uint32
-	yasak             [17]bool
+	tarif             uint64
+	yasak             [TUR]bool
 	yollar            [][]int
-	hamKarsilik       [17]byte // tür -> işlenmiş tür
+	hamKarsilik       [TUR]byte // tür -> işlenmiş tür
 }
 
 type Durum struct {
 	asci, hamur int // hamur -1: bitti
 	mal         [128]byte
-	eklenen     uint32
+	eklenen     uint64
 	bozuk       bool
 	kedi        []int // sira*2 + (yon==1 ? 1 : 0)
 }
@@ -50,9 +75,9 @@ func (h *Harita) anahtar(d *Durum) string {
 	var sb strings.Builder
 	sb.WriteByte(byte(d.asci))
 	sb.WriteByte(byte(d.hamur + 1))
-	sb.WriteByte(byte(d.eklenen))
-	sb.WriteByte(byte(d.eklenen >> 8))
-	sb.WriteByte(byte(d.eklenen >> 16))
+	for i := 0; i < 64; i += 8 {
+		sb.WriteByte(byte(d.eklenen >> i))
+	}
 	for _, k := range d.kedi {
 		sb.WriteByte(byte(k))
 	}
@@ -82,7 +107,7 @@ func (h *Harita) bos(d *Durum, p int) bool {
 // 0 geçersiz, 1 hamur, 2 çöp, 3 işlendi, 4 yer
 func (h *Harita) birak(d *Durum, a byte, hedef int) int {
 	if hedef >= 0 && hedef == d.hamur {
-		bit := uint32(1) << a
+		bit := uint64(1) << a
 		if h.tarif&bit != 0 && d.eklenen&bit == 0 {
 			d.eklenen |= bit
 		} else {
@@ -200,14 +225,14 @@ func (h *Harita) olu(d *Durum) bool {
 		return false
 	}
 	kalan := h.tarif &^ d.eklenen
-	var var_ uint32
+	var var_ uint64
 	for p := 0; p < h.w*h.h; p++ {
 		a := d.mal[p]
 		if a == BOS {
 			continue
 		}
 		k := h.hamKarsilik[a]
-		bit := uint32(1) << k
+		bit := uint64(1) << k
 		if kalan&bit != 0 && (!h.kose[p] || h.ist[p] != 0) {
 			var_ |= bit
 		}
@@ -234,6 +259,20 @@ type Sonuc struct {
 }
 
 func init() {
+	adlar := []string{}
+	for _, a := range ADLAR {
+		adlar = append(adlar, a)
+	}
+	sort.Strings(adlar)
+	TURLER = append(TURLER, adlar...)
+	if len(TURLER) > TUR {
+		panic("çok fazla malzeme türü")
+	}
+	for _, is := range ISLEMLER {
+		for k, v := range is {
+			ham[k] = v
+		}
+	}
 	for i, t := range TURLER {
 		turNo[t] = byte(i)
 	}
@@ -277,7 +316,7 @@ func Coz(g Girdi) Sonuc {
 				s.hamur = p
 			case c == 'F':
 				h.firin[p] = true
-			case c == 'R' || c == 'B' || c == 'C':
+			case c == 'R' || c == 'B' || c == 'S' || c == 'V' || c == 'C':
 				h.ist[p] = c
 			case c == '~':
 				h.yag[p] = true
@@ -289,17 +328,12 @@ func Coz(g Girdi) Sonuc {
 		}
 	}
 	for p := 0; p < h.w*h.h; p++ {
-		if h.ist[p] == 'R' {
-			h.islem[p][turNo["blok_peynir"]] = turNo["peynir"]
-		}
-		if h.ist[p] == 'B' {
-			for _, k := range []string{"butun_mantar", "butun_sucuk", "butun_zeytin", "butun_biber", "butun_domates"} {
-				h.islem[p][turNo[k]] = turNo[ham[k]]
-			}
+		for k, v := range ISLEMLER[h.ist[p]] {
+			h.islem[p][turNo[k]] = turNo[v]
 		}
 	}
 	for _, t := range g.Tarif {
-		h.tarif |= uint32(1) << turNo[t]
+		h.tarif |= uint64(1) << turNo[t]
 	}
 	for _, t := range g.Yasak {
 		h.yasak[turNo[t]] = true

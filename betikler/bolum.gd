@@ -6,7 +6,8 @@ extends RefCounted
 ## - Aşçı duvardan ve fırından geçemez. Malzemeye ya da hamura yürüyünce onu bir kare iter; çekemez.
 ## - Malzeme yalnızca boş kareye ya da hamura itilebilir. Hamura itilen malzeme hamura eklenir;
 ##   tarifte yoksa ya da tarifteki bir malzemenin ikincisiyse pizza bozulur.
-## - Rende ve bıçak uygun malzemeyi işler (RENDE / BICAK); işlenen malzeme istasyonun üstünde kalır.
+## - Rende, bıçak, soyacak ve tava uygun malzemeyi işler (RENDE / BICAK / SOYACAK / TAVA); işlenen
+##   malzeme istasyonun üstünde kalır.
 ##   Uygun olmayan malzeme ya da istasyonda zaten bir malzeme varsa itilemez.
 ## - Çöp kutusuna itilen malzeme yok olur.
 ## - Aşçı istasyonların ve çöp kutusunun üstüne yürüyemez. İstasyondaki malzemeyi iterken
@@ -35,15 +36,21 @@ enum Sonuc {
 # İstasyon türleri
 const RENDE := "rende"
 const BICAK := "bicak"
+const SOYACAK := "soyacak"
+const TAVA := "tava"
 const COP := "cop"
 
 ## Her istasyonun hangi malzemeyi neye çevirdiği. Tariflerde yalnızca işlenmiş hâller bulunur.
+## (araclar/cozucu/cozucu.go'daki ISLEMLER de aynısı olmalı.)
 const ISLEMLER := {
-	RENDE: {"blok_peynir": "peynir"},
+	RENDE: {"blok_peynir": "peynir", "blok_parmesan": "parmesan", "blok_beyaz_peynir": "beyaz_peynir"},
 	BICAK: {
 		"butun_mantar": "mantar", "butun_sucuk": "sucuk", "butun_zeytin": "zeytin",
-		"butun_biber": "biber", "butun_domates": "domates",
+		"butun_biber": "biber", "butun_domates": "domates", "butun_salam": "salam",
+		"butun_jalapeno": "jalapeno", "butun_patlican": "patlican", "butun_enginar": "enginar",
 	},
+	SOYACAK: {"butun_sogan": "sogan", "butun_ananas": "ananas", "butun_karides": "karides"},
+	TAVA: {"butun_yumurta": "yumurta", "butun_tavuk": "tavuk"},
 }
 
 const YOK := Vector2i(-1, -1)

@@ -20,11 +20,21 @@ const MUTFAK_NOTLARI := [
 const MALZEME_ADLARI := {
 	"sos": "Sos", "mayonez": "Mayonez", "peynir": "Peynir", "mantar": "Mantar", "sucuk": "Sucuk",
 	"zeytin": "Zeytin", "biber": "Biber", "domates": "Domates", "misir": "Mısır", "feslegen": "Fesleğen",
+	"pesto": "Pesto", "bbq": "Barbekü sosu", "parmesan": "Parmesan", "gorgonzola": "Gorgonzola",
+	"beyaz_peynir": "Beyaz peynir", "salam": "Salam", "jambon": "Jambon", "tavuk": "Tavuk", "ton": "Ton balığı",
+	"karides": "Karides", "kavurma": "Kavurma", "pastirma": "Pastırma", "sogan": "Soğan", "ananas": "Ananas",
+	"roka": "Roka", "jalapeno": "Jalapeño", "ispanak": "Ispanak", "yumurta": "Yumurta", "patlican": "Patlıcan",
+	"enginar": "Enginar",
 }
 ## Menü kartında bölümün altında yazan araçlar ve engeller: haritadaki karakter -> ad.
-const KATMAN_SIRASI := ["sos", "mayonez", "peynir", "domates", "mantar", "sucuk", "biber", "zeytin",
-		"misir", "feslegen"]
-const ETIKETLER := {"R": "rende", "B": "bıçak", "C": "çöp", "~": "yağlı zemin", "K": "kedi"}
+## Hamurun üstündeki katmanların sırası: önce soslar, sonra peynirler, sebzeler, etler... en üstte
+## fırından sonra serpilenler (roka, parmesan). betikler/oyun.gd'deki MALZEME_RENKLERI de bu sırada.
+const KATMAN_SIRASI := ["sos", "mayonez", "pesto", "bbq", "peynir", "gorgonzola", "beyaz_peynir", "domates",
+		"patlican", "ispanak", "mantar", "enginar", "sucuk", "salam", "jambon", "tavuk", "kavurma", "pastirma",
+		"ton", "karides", "biber", "sogan", "ananas", "jalapeno", "zeytin", "misir", "yumurta", "feslegen", "roka",
+		"parmesan"]
+const ETIKETLER := {"R": "rende", "B": "bıçak", "S": "soyacak", "V": "tava", "C": "çöp", "~": "yağlı zemin",
+		"K": "kedi"}
 
 ## Her bölüm: mutfak numarası, menü kartındaki pizza adı, tarif, en kısa çözümün hamle sayısı (yıldızlar için),
 ## harita ve en kısa çözümün kendisi (↑↓←→; oyundaki "Çözümü izle" bunu oynatır, testler de bununla bitirir).

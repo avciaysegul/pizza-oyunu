@@ -380,7 +380,8 @@ class MenuSatiri extends Button:
 	const Yildizlar := preload("res://betikler/yildizlar.gd")
 	const RESIMLER := "res://varliklar/cizimler/%s.png"
 	## Araçların ve engellerin resimleri (Bolumler.ETIKETLER'deki adlarla)
-	const ARAC_RESIMLERI := {"rende": "rende", "bıçak": "bicak", "çöp": "cop", "yağlı zemin": "yagli", "kedi": "kedi"}
+	const ARAC_RESIMLERI := {"rende": "rende", "bıçak": "bicak", "soyacak": "soyacak", "tava": "tava", "çöp": "cop",
+			"yağlı zemin": "yagli", "kedi": "kedi"}
 	const SOLUK_YAZI := Color("b3a593")
 
 	var no: int

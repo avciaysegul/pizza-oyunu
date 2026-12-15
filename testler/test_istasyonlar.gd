@@ -1,5 +1,5 @@
 extends "res://testler/temel_test.gd"
-## Rende, bıçak ve çöp kutusu. Bölümler haritadan kurulur (harfler için betikler/harita.gd).
+## Rende, bıçak, soyacak, tava ve çöp kutusu. Bölümler haritadan kurulur (harfler için betikler/harita.gd).
 
 const Harita := preload("res://betikler/harita.gd")
 const Bolum := preload("res://betikler/bolum.gd")
@@ -21,7 +21,7 @@ func _bolum(satir: String, tarif := []) -> Bolum:
 # --- Aşçı ---
 
 func test_asci_istasyonlarin_ustune_yuruyemez() -> void:
-	for harf in ["R", "B", "C"]:
+	for harf in ["R", "B", "S", "V", "C"]:
 		var b := _bolum("@%s." % harf)
 		esit(b.hamle_yap(SAG), Bolum.Sonuc.GECERSIZ, harf)
 		esit(b.asci, Vector2i(1, 1), "%s: aşçı yerinde" % harf)
@@ -47,8 +47,32 @@ func test_bicak_mantari_ve_sucugu_dilimler() -> void:
 	esit(b.malzemeler, {Vector2i(3, 1): "sucuk"}, "dilimlenmiş sucuk")
 
 
+func test_soyacak_sogani_ananasi_ve_karidesi_soyar() -> void:
+	for cift in [["N", "sogan"], ["H", "ananas"], ["J", "karides"]]:
+		var b := _bolum("@%sS." % cift[0])
+		esit(b.hamle_yap(SAG), Bolum.Sonuc.ISLENDI, cift[1])
+		esit(b.malzemeler, {Vector2i(3, 1): cift[1]}, "soyulmuş %s soyacağın üstünde" % cift[1])
+		esit(b.istasyon(Vector2i(3, 1)), Bolum.SOYACAK, "soyacak yerinde")
+
+
+func test_tava_yumurtayi_kirar_tavugu_pisirir() -> void:
+	for cift in [["X", "yumurta"], ["A", "tavuk"]]:
+		var b := _bolum("@%sV." % cift[0])
+		esit(b.hamle_yap(SAG), Bolum.Sonuc.ISLENDI, cift[1])
+		esit(b.malzemeler, {Vector2i(3, 1): cift[1]}, "%s tavada" % cift[1])
+
+
+func test_yeni_bloklar_rendelenir_yeni_butunler_dilimlenir() -> void:
+	for cift in [["W", "R", "parmesan"], ["Y", "R", "beyaz_peynir"], ["E", "B", "salam"], ["Q", "B", "jalapeno"],
+			["L", "B", "patlican"], ["O", "B", "enginar"]]:
+		var b := _bolum("@%s%s." % [cift[0], cift[1]])
+		esit(b.hamle_yap(SAG), Bolum.Sonuc.ISLENDI, cift[2])
+		esit(b.malzemeler, {Vector2i(3, 1): cift[2]}, cift[2])
+
+
 func test_uygun_olmayan_malzeme_istasyona_itilemez() -> void:
-	for satir in ["@MR.", "@UR.", "@pR.", "@sR.", "@PB.", "@mB.", "@uB.", "@sB."]:
+	for satir in ["@MR.", "@UR.", "@pR.", "@sR.", "@PB.", "@mB.", "@uB.", "@sB.", "@NB.", "@XS.", "@AS.",
+			"@NV.", "@MV.", "@PS.", "@nS.", "@4V.", "@aV."]:
 		var b := _bolum(satir)
 		esit(b.hamle_yap(SAG), Bolum.Sonuc.GECERSIZ, satir)
 		esit(b.asci, Vector2i(1, 1), "%s: aşçı yerinde" % satir)

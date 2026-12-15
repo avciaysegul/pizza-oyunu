@@ -77,7 +77,7 @@ func test_gecerli_harita() -> void:
 func test_hatali_haritalar() -> void:
 	dogru(Harita.denetle("") != "", "boş")
 	dogru(Harita.denetle("\n\n") != "", "yalnızca boş satır")
-	dogru(Harita.denetle("#@DFx#") != "", "bilinmeyen karakter")
+	dogru(Harita.denetle("#@DF?#") != "", "bilinmeyen karakter")
 	dogru(Harita.denetle("#DF#") != "", "aşçı yok")
 	dogru(Harita.denetle("#@@DF#") != "", "iki aşçı")
 	dogru(Harita.denetle("#@F#") != "", "hamur yok")

@@ -5,7 +5,14 @@ extends RefCounted
 ##   z dilimlenmiş zeytin   b doğranmış biber   t dilimlenmiş domates   i mısır   l fesleğen
 ##   P blok peynir   M bütün mantar   U bütün sucuk   Z bütün zeytin   G bütün biber
 ##   T bütün domates   (rende ya da bıçaktan geçmesi gerekenler)
-##   R rende   B bıçak   C çöp kutusu   ~ yağlı zemin
+##   v pesto   x barbekü sosu   w rendelenmiş parmesan   g gorgonzola   3 ufalanmış beyaz peynir
+##   e dilimlenmiş salam   j jambon   a pişmiş tavuk   o ton balığı   k soyulmuş karides   c kavurma
+##   f pastırma   n soyulmuş soğan   h soyulmuş ananas   r roka   q dilimlenmiş jalapeño   d ıspanak
+##   4 tavada pişmiş yumurta   1 dilimlenmiş patlıcan   2 dilimlenmiş enginar
+##   W blok parmesan   Y blok beyaz peynir (rendeye)   E bütün salam   Q bütün jalapeño
+##   L bütün patlıcan   O bütün enginar (bıçağa)   N bütün soğan   H bütün ananas
+##   J kabuklu karides (soyacağa)   X çiğ yumurta   A çiğ tavuk (tavaya)
+##   R rende   B bıçak   S soyacak   V tava   C çöp kutusu   ~ yağlı zemin
 ##   K kedi   : kedinin yolu (boş zemin). Kedinin karesi ve ona bağlı : kareleri dallanmayan bir yol
 ##   olmalı; kedi önce yolun okuma sırasında (yukarıdan aşağı, soldan sağa) ilk gelen ucundan
 ##   uzaklaşan yöne yürür: düz bir yolda sağa ya da aşağıya.
@@ -33,11 +40,44 @@ const MALZEMELER := {
 	"Z": "butun_zeytin",
 	"G": "butun_biber",
 	"T": "butun_domates",
+	"v": "pesto",
+	"x": "bbq",
+	"w": "parmesan",
+	"g": "gorgonzola",
+	"3": "beyaz_peynir",
+	"e": "salam",
+	"j": "jambon",
+	"a": "tavuk",
+	"o": "ton",
+	"k": "karides",
+	"c": "kavurma",
+	"f": "pastirma",
+	"n": "sogan",
+	"h": "ananas",
+	"r": "roka",
+	"q": "jalapeno",
+	"d": "ispanak",
+	"4": "yumurta",
+	"1": "patlican",
+	"2": "enginar",
+	"W": "blok_parmesan",
+	"Y": "blok_beyaz_peynir",
+	"E": "butun_salam",
+	"Q": "butun_jalapeno",
+	"L": "butun_patlican",
+	"O": "butun_enginar",
+	"N": "butun_sogan",
+	"H": "butun_ananas",
+	"J": "butun_karides",
+	"X": "butun_yumurta",
+	"A": "butun_tavuk",
 }
 
 const ISTASYONLAR := {
 	"R": Bolum.RENDE,
 	"B": Bolum.BICAK,
+	"S": Bolum.SOYACAK,
+	"V": Bolum.TAVA,
 	"C": Bolum.COP,
 }
 
