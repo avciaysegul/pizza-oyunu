@@ -105,6 +105,7 @@ func _bas(u: Urun) -> void:
 		var yerinde: bool = Dukkan.sus_degistir(Genel.ilerleme, id)
 		Genel.ilerleme.kaydet()
 		Ses.cal("itme" if yerinde else "geri")
+		u.queue_redraw()
 		queue_redraw()
 		return
 	if Genel.ilerleme.alindi_mi(id):
@@ -117,6 +118,8 @@ func _bas(u: Urun) -> void:
 	Ses.cal("miyav" if u.urun["tur"] == "kedi" else "bitti")
 	u.yeni_alindi()
 	_kayan_yazilar.append([u.position + Vector2(u.size.x / 2 + 10, 6), "-%d" % u.urun["fiyat"], 0.0])
+	for diger in _urunler:  # bahşiş azaldı: öbür etiketlerin rengi değişebilir
+		diger.queue_redraw()
 	queue_redraw()
 
 
@@ -210,8 +213,9 @@ func _seridi_ciz(baslik: Font, metin: Font) -> void:
 		var durum := ""
 		var renk := Tema.KONTUR
 		if u.depo:
-			durum = tr("Depoya kaldır") if Dukkan.yerinde_mi(ilerleme, id) else tr("Dükkânın önüne koy")
-			renk = Tema.FESLEGEN_YESILI
+			var yerinde: bool = Dukkan.yerinde_mi(ilerleme, id)
+			durum = tr("Dükkânın önünde") if yerinde else tr("Depoda")
+			renk = Tema.FESLEGEN_YESILI if yerinde else Tema.KIRMIZI
 		elif ilerleme.alindi_mi(id):
 			durum = "✓ " + tr("Alındı")
 			renk = Tema.FESLEGEN_YESILI
@@ -225,9 +229,12 @@ func _seridi_ciz(baslik: Font, metin: Font) -> void:
 		draw_string(baslik, Vector2(SERIT.end.x - 12 - w, SERIT.position.y + 18), durum, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, renk)
 	if _sekme == "depo":
 		var sayfa := ceili(Dukkan.alinan_susler(ilerleme).size() / float(RAFTA * RAFLAR.size()))
-		if sayfa > 1:
-			draw_string(metin, Vector2(SERIT.end.x - 130, SERIT.end.y - 8), tr("sayfa %d / %d") % [_depo_sayfasi + 1, sayfa],
-					HORIZONTAL_ALIGNMENT_RIGHT, 76, 9, Tema.KONTUR.lightened(0.3))
+		if sayfa > 1:  # sayfalar: yan yana noktalar, bulunulan dolu
+			for i in sayfa:
+				var m := Vector2(SERIT.end.x - 62 - (sayfa - 1 - i) * 9, SERIT.end.y - 12)
+				if i == _depo_sayfasi:
+					draw_circle(m, 3.0, Tema.KIRMIZI)
+				draw_arc(m, 3.0, 0, TAU, 12, Tema.KONTUR, 1.0)
 
 
 static func bozuk_para(c: CanvasItem, m: Vector2, r: float) -> void:
@@ -297,6 +304,9 @@ class Urun extends Button:
 	const Tema := preload("res://betikler/tema.gd")
 	const UrunResmi := preload("res://betikler/urun_resmi.gd")
 	const YUKSEKLIK := 50.0  # rafın üstündeki kısım; etiket bunun altında
+	## Resmi kıpırdayan ürünler (ateş, ışıklar, kelebek...). Yalnızca bunlar her karede yeniden çizilir;
+	## gerisi yalnızca bir şey değişince (seçilince, alınınca, sallanınca).
+	const HAREKETLI := ["usta", "tabela", "cay", "fener", "can", "neon", "lamba", "saat", "bayrak", "guvercin", "kelebek"]
 
 	var urun: Dictionary
 	var depo := false
@@ -313,12 +323,17 @@ class Urun extends Button:
 		for durum in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
 			add_theme_stylebox_override(durum, bos)
 		mouse_entered.connect(grab_focus)  # seçim fareyi ve parmağı izler
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+		set_process(u["id"] in HAREKETLI)
 
 	func salla() -> void:
 		_salla = 0.0
+		set_process(true)
 
 	func yeni_alindi() -> void:
 		_parilti = 0.0
+		set_process(true)
 
 	func _process(delta: float) -> void:
 		_zaman += delta
@@ -331,6 +346,8 @@ class Urun extends Button:
 			if _parilti > 0.9:
 				_parilti = -1.0
 		queue_redraw()
+		if _salla < 0.0 and _parilti < 0.0 and not urun["id"] in HAREKETLI:
+			set_process(false)  # kıpırdayan bir şey kalmadı: bir sonraki değişikliğe kadar çizim dinlenir
 
 	func _draw() -> void:
 		var ilerleme = Genel.ilerleme
@@ -358,9 +375,9 @@ class Urun extends Button:
 		var yazi := ""
 		var renk := Tema.KONTUR
 		var fiyat := not depo and not alindi
-		if depo:
-			yazi = tr("Depoda") if depoda else "✓ " + tr("Önde")
-			renk = Tema.KONTUR.lightened(0.35) if depoda else Tema.FESLEGEN_YESILI
+		if depo:  # yalnızca işaret: ✓ dükkânın önünde, ✗ depoda (ne olduğu alttaki şeritte yazar)
+			yazi = "✗" if depoda else "✓"
+			renk = Tema.KIRMIZI if depoda else Tema.FESLEGEN_YESILI
 		elif alindi:
 			yazi = "✓ " + tr("Alındı")
 			renk = Tema.FESLEGEN_YESILI
@@ -369,8 +386,7 @@ class Urun extends Button:
 			renk = Tema.KONTUR if ilerleme.bahsis >= urun["fiyat"] else Tema.KIRMIZI.darkened(0.1)
 		var boy := 10 if fiyat else 9
 		var en := font.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x + (20.0 if fiyat else 12.0)
-		var sallan := sin(_zaman * 1.7 + position.x) * 0.6
-		var r := Rect2(size.x / 2 - en / 2 + sallan, YUKSEKLIK + 10, en, 13)
+		var r := Rect2(size.x / 2 - en / 2, YUKSEKLIK + 10, en, 13)
 		draw_line(Vector2(size.x / 2, YUKSEKLIK + 6), r.position + Vector2(r.size.x / 2, 0), Tema.KONTUR, 0.8)
 		var kagit := Color("f6e2b6") if has_focus() else Color("e8cf9f")
 		var kose := PackedVector2Array([r.position + Vector2(4, 0), Vector2(r.end.x, r.position.y), r.end,
