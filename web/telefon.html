@@ -31,14 +31,17 @@
 		if (/iPhone|iPad|iPod/i.test(ua)) return 'x-safari-https://' + adres;
 		return location.href;
 	}
+	var iphone = /iPhone|iPad|iPod/i.test(ua);
+	var tarayici = iphone ? 'Safari' : (/Android/i.test(ua) ? 'Chrome' : '');
+	var acYazisi = turkce ? (tarayici ? tarayici + '\u2019de a\u00e7' : 'Taray\u0131c\u0131da a\u00e7') : (tarayici ? 'Open in ' + tarayici : 'Open in browser');
 	document.addEventListener('DOMContentLoaded', function () {
 		var d = document.createElement('div');
 		d.id = 'yan-cevir';
 		if (uygulamaIci) {
 			d.innerHTML = '<div class=tel></div><div>' + (turkce ? 'Bu uygulaman\u0131n i\u00e7inde ekran d\u00f6nm\u00fcyor.' : 'The screen does not turn inside this app.') +
-				'</div><a class=ac href="' + tarayicidaAcAdresi() + '">' + (turkce ? 'Taray\u0131c\u0131da a\u00e7' : 'Open in browser') + '</a>' +
-				'<div class=not>' + (turkce ? 'A\u00e7\u0131lmazsa sa\u011f \u00fcstteki \u2026 men\u00fcs\u00fcnden \u201cTaray\u0131c\u0131da a\u00e7\u201d\u0131 se\u00e7. Dik oynamak i\u00e7in bo\u015f bir yere dokun.'
-					: 'If nothing happens, choose \u201cOpen in browser\u201d from the \u2026 menu. Tap anywhere else to play upright.') + '</div>';
+				'</div><a class=ac href="' + tarayicidaAcAdresi() + '">' + acYazisi + '</a>' +
+				'<div class=not>' + (turkce ? 'A\u00e7\u0131lmazsa sa\u011f \u00fcstteki \u2026 men\u00fcs\u00fcnden \u201c' + acYazisi + '\u201d se\u00e7. Dik oynamak i\u00e7in bo\u015f bir yere dokun.'
+					: 'If nothing happens, choose \u201c' + acYazisi + '\u201d from the \u2026 menu. Tap anywhere else to play upright.') + '</div>';
 			d.querySelector('.ac').addEventListener('click', function (e) { e.stopPropagation(); });
 		} else {
 			d.innerHTML = '<div class=tel></div><div>' + (turkce ? 'Oynamak i\u00e7in telefonunu yan \u00e7evir' : 'Turn your phone sideways to play') +
