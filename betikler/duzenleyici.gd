@@ -10,6 +10,9 @@ extends Control
 ## son fırça darbesini, temizlemeyi ya da boyut değişikliğini geri alır. Izgara EN_AZ ile GENISLIK x
 ## YUKSEKLIK arasında büyütülüp küçültülür; kenarlar hep duvardır.
 ##
+## Telefonda (dokunmatik ekranda) palet kutuları büyür ve sayfalara bölünür (◀ ▶), düğmeler parmak
+## boyunda olur; ızgarada parmak bir kareden biraz kaymadıkça yan kareler boyanmaz.
+##
 ## Paylaşmak için önce yapanın kendisi pizzayı pişirmeli: böylece paylaşılan her harita çözülebilir,
 ## kodda yapanın hamle sayısı da rekor olarak gider.
 
@@ -51,6 +54,16 @@ var _paylas: Button
 var _geri_al: Button
 var _boyut_yazilari: Array[Label] = []  # genişlik ve yükseklik sayıları
 var _gecmis: Array = []  # [{"harita": satırlar, "rekor": int}, ...], en yenisi sonda
+## Paletin yerleşimi: bilgisayarda bütün palet tek parça; telefonda büyük kutular, sayfa sayfa.
+var _palet_yeri := PALET_YERI
+var _palet_kare := PALET_KARE
+var _palet_sutun := PALET_SUTUN
+var _sayfa_boyu := 0  # bir sayfadaki kutu sayısı; 0: palet tek sayfa
+var _sayfa := 0
+var _sayfa_yazisi: Label
+var _sayfa_dugmeleri: Array[Button] = []
+var _bas_noktasi := Vector2.ZERO  # parmağın ızgaraya indiği yer
+const SURUKLEME_ESIGI := 10.0  # telefonda parmak bu kadar kaymadan sürükleyip boyamaz (titreme)
 
 
 func _ready() -> void:
@@ -67,6 +80,12 @@ func _ready() -> void:
 		_cizimler["kirmizi"] = load("res://varliklar/cizimler/zemin_kirmizi.png")
 	if Genel.duzenlenen.is_empty():
 		Genel.duzenlenen = bos_harita()
+	var dokunmatik := Tema.dokunmatik()
+	if dokunmatik:  # 7 sütun x 4 satır büyük kutu; altında sayfa düğmeleri
+		_palet_yeri = Vector2(284, 30)
+		_palet_kare = 27
+		_palet_sutun = 7
+		_sayfa_boyu = _palet_sutun * 4
 
 	var baslik := Tema.yazi(tr("Mutfağını kur"), Tema.PEYNIR_SARISI, 14, true)
 	baslik.position = Vector2(10, 4)
@@ -76,7 +95,28 @@ func _ready() -> void:
 	_durum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_durum.position = Vector2(PALET_YERI.x, 194)
 	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 44)
+	if dokunmatik:  # sağ taraf palete ve düğmelere gitti: durum ızgaranın altında
+		_durum.position = Vector2(10, 213)
+		_durum.size = Vector2(GENISLIK * KARE, 26)
 	add_child(_durum)
+	if _sayfa_boyu > 0:
+		_sayfa = _palet.find(_secili) / _sayfa_boyu
+		var sira := HBoxContainer.new()
+		sira.add_theme_constant_override("separation", 4)
+		sira.position = Vector2(_palet_yeri.x, _palet_yeri.y + 4 * _palet_kare + 4)
+		add_child(sira)
+		for yon in [-1, 1]:
+			var d := Tema.dugme("◀" if yon < 0 else "▶", func(): _sayfayi_cevir(yon))
+			d.focus_mode = Control.FOCUS_NONE
+			d.custom_minimum_size = Vector2(52, 28)
+			d.add_theme_font_size_override("font_size", 11)
+			_sayfa_dugmeleri.append(d)
+			sira.add_child(d)
+			if yon < 0:
+				_sayfa_yazisi = Tema.yazi("", Tema.UN_BEYAZI, 10, true)
+				_sayfa_yazisi.custom_minimum_size = Vector2(_palet_sutun * _palet_kare - 2 * 52 - 8, 28)
+				_sayfa_yazisi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				sira.add_child(_sayfa_yazisi)
 
 	# Boyut: paletin altında iki satır, "Genişlik  −  12  +" ve "Yükseklik  −  7  +".
 	for satir in [["Genişlik", Vector2i(1, 0)], ["Yükseklik", Vector2i(0, 1)]]:
@@ -84,6 +124,8 @@ func _ready() -> void:
 		var kutu := HBoxContainer.new()
 		kutu.add_theme_constant_override("separation", 6)
 		kutu.position = Vector2(PALET_YERI.x, 142 + yon.y * 25)  # satırlar üst üste binmesin
+		if dokunmatik:  # sayfa düğmelerinin altında, parmak boyunda
+			kutu.position = Vector2(_palet_yeri.x, 174 + yon.y * 32)
 		add_child(kutu)
 		var ad := Tema.yazi(tr(satir[0]), Tema.UN_BEYAZI, 9, true)
 		ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -95,6 +137,9 @@ func _ready() -> void:
 			var d := Tema.dugme("−" if fark < 0 else "+", func(): _boyutlandir(yon * fark))
 			d.add_theme_font_size_override("font_size", 9)
 			d.custom_minimum_size.x = 26  # parmakla rahat basılsın
+			if dokunmatik:
+				d.custom_minimum_size = Vector2(34, 28)
+				d.add_theme_font_size_override("font_size", 12)
 			d.focus_mode = Control.FOCUS_NONE
 			kutu.add_child(d)
 			if fark < 0:
@@ -103,7 +148,7 @@ func _ready() -> void:
 
 	var alt := HBoxContainer.new()
 	alt.add_theme_constant_override("separation", 5)
-	alt.position = Vector2(10, 240)
+	alt.position = Vector2(10, 240 if not dokunmatik else 241)
 	add_child(alt)
 	var pisir := Tema.dugme(tr("Pişir ve dene"), _pisir)
 	Tema.birincil_yap(pisir)
@@ -111,15 +156,18 @@ func _ready() -> void:
 			Tema.dugme(tr("Temizle"), _temizle)]:
 		d.add_theme_font_size_override("font_size", 9)
 		d.focus_mode = Control.FOCUS_NONE
+		Tema.parmaga_gore(d, 9, 28)
 		alt.add_child(d)
 	_geri_al = Tema.dugme(tr("Geri al"), geri_al)
 	_geri_al.tooltip_text = "Ctrl+Z"
 	_geri_al.add_theme_font_size_override("font_size", 9)
 	_geri_al.focus_mode = Control.FOCUS_NONE
+	Tema.parmaga_gore(_geri_al, 9, 28)
 	alt.add_child(_geri_al)
 	_paylas = Tema.dugme(tr("Paylaş"), _paylas_bas)
 	_paylas.add_theme_font_size_override("font_size", 9)
 	_paylas.focus_mode = Control.FOCUS_NONE
+	Tema.parmaga_gore(_paylas, 9, 28)
 	alt.add_child(_paylas)
 	_guncelle()
 
@@ -317,6 +365,10 @@ func _guncelle() -> void:
 	_geri_al.disabled = _gecmis.is_empty()
 	_boyut_yazilari[0].text = str(String(Genel.duzenlenen[0]).length())
 	_boyut_yazilari[1].text = str(Genel.duzenlenen.size())
+	if _sayfa_yazisi:
+		_sayfa_yazisi.text = "%d / %d" % [_sayfa + 1, _sayfa_sayisi()]
+		_sayfa_dugmeleri[0].disabled = _sayfa == 0
+		_sayfa_dugmeleri[1].disabled = _sayfa == _sayfa_sayisi() - 1
 	queue_redraw()
 
 
@@ -328,11 +380,33 @@ func _kare(nokta: Vector2) -> Vector2i:
 
 
 func _palet_sirasi(nokta: Vector2) -> int:
-	var k := Vector2i(((nokta - PALET_YERI) / PALET_KARE).floor())
-	if k.x < 0 or k.y < 0 or k.x >= PALET_SUTUN:
+	var k := Vector2i(((nokta - _palet_yeri) / _palet_kare).floor())
+	if k.x < 0 or k.y < 0 or k.x >= _palet_sutun:
 		return -1
-	var i := k.y * PALET_SUTUN + k.x
+	var i := k.y * _palet_sutun + k.x
+	if _sayfa_boyu > 0:
+		if i >= _sayfa_boyu:
+			return -1
+		i += _sayfa * _sayfa_boyu
 	return i if i < _palet.size() else -1
+
+
+## Paletin sayfası (telefonda); yon -1 önceki, 1 sonraki.
+func _sayfayi_cevir(yon: int) -> void:
+	_sayfa = clampi(_sayfa + yon, 0, _sayfa_sayisi() - 1)
+	Ses.cal("kayma")
+	_guncelle()
+
+
+func _sayfa_sayisi() -> int:
+	return 1 if _sayfa_boyu == 0 else ceili(_palet.size() / float(_sayfa_boyu))
+
+
+## Parmak (betikler/parmak.gd) bu ekranın neresine düşerse yakındaki düğmeye kayabilir: ızgara ve palet
+## dışındaki her yere.
+func dokunma_bos_mu(nokta: Vector2) -> bool:
+	var yerel := nokta - global_position
+	return _palet_sirasi(yerel) == -1 and _kare(yerel).x == -1
 
 
 func _koy(kare: Vector2i, c: String) -> void:
@@ -359,6 +433,7 @@ func _gui_input(olay: InputEvent) -> void:
 		var kare := _kare(olay.position)
 		if kare.x == -1:
 			return
+		_bas_noktasi = olay.position
 		_boyuyor = "." if olay.button_index == MOUSE_BUTTON_RIGHT else _secili
 		_hatirla()  # bir sürükleme tek adımda geri alınır
 		_koy(kare, _boyuyor)
@@ -368,6 +443,8 @@ func _gui_input(olay: InputEvent) -> void:
 	elif olay is InputEventMouseButton and not olay.pressed:
 		_boyuyor = ""
 	elif olay is InputEventMouseMotion and _boyuyor != "" and not _boyuyor in ["@", "D", "K"]:
+		if Tema.dokunmatik() and olay.position.distance_to(_bas_noktasi) < SURUKLEME_ESIGI:
+			return  # parmağın titremesi: yan kare boyanmasın
 		var kare := _kare(olay.position)
 		if kare.x != -1:
 			_koy(kare, _boyuyor)
@@ -403,10 +480,13 @@ func _draw() -> void:
 			if not c in "#.~:" and _cizimler.has(c):
 				draw_texture_rect(_cizimler[c], yer, false)
 	# Palet
-	for i in _palet.size():
+	var ilk := _sayfa * _sayfa_boyu
+	var son := _palet.size() if _sayfa_boyu == 0 else mini(ilk + _sayfa_boyu, _palet.size())
+	for i in range(ilk, son):
 		var c: String = _palet[i]
-		var yer := Rect2(PALET_YERI + Vector2(i % PALET_SUTUN, i / PALET_SUTUN) * PALET_KARE,
-				Vector2(PALET_KARE, PALET_KARE))
+		var j := i - ilk
+		var yer := Rect2(_palet_yeri + Vector2(j % _palet_sutun, j / _palet_sutun) * _palet_kare,
+				Vector2(_palet_kare, _palet_kare))
 		draw_rect(yer, Tema.UN_BEYAZI if c != _secili else SECILI)
 		draw_rect(yer, KONTUR, false, 1.0)
 		if _cizimler.has(c):
@@ -415,7 +495,7 @@ func _draw() -> void:
 			_yolu_ciz(["...", ".:.", "..."], Vector2i(1, 1), yer.grow(-2))
 	var ad: String = ARAC_ADLARI.get(_secili, "")
 	ad = tr(ad) if ad != "" else Bolumler.malzeme_adi(Harita.MALZEMELER[_secili])
-	draw_string(Tema.baslik_yazisi(), Vector2(PALET_YERI.x, 24), tr("Seçili: %s") % ad,
+	draw_string(Tema.baslik_yazisi(), Vector2(_palet_yeri.x, 24), tr("Seçili: %s") % ad,
 			HORIZONTAL_ALIGNMENT_LEFT, 182, 10, Tema.UN_BEYAZI)
 
 

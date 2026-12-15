@@ -168,7 +168,7 @@ func _kaydirac(kutu: VBoxContainer, simge: String, ad: String, deger: float, deg
 	k.max_value = 1.0
 	k.step = 0.1
 	k.value = deger
-	k.custom_minimum_size = Vector2(120, 16)
+	k.custom_minimum_size = Vector2(120, 24 if Tema.dokunmatik() else 16)  # telefonda parmak boyunda
 	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_kaydirac_gorunusu(k)
 	k.value_changed.connect(degisince)
