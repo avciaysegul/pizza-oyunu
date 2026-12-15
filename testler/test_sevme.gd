@@ -19,7 +19,7 @@ func test_sevilen_kedi_yaylanir_tabani_yerinde_kalir() -> void:
 	dogru(s.suruyor(), "sevilirken")
 	dogru(s.olcek() != Vector2.ONE, "yaylanıyor")
 	var alan := s.alan(KEDI)
-	esit(alan.end.y, KEDI.end.y, "taban yerinde")
+	dogru(absf(alan.end.y - KEDI.end.y) < 0.001, "taban yerinde")
 	dogru(absf(alan.get_center().x - KEDI.get_center().x) < 0.001, "ortası aynı hizada")
 
 
