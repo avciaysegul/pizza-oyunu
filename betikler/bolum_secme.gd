@@ -11,6 +11,7 @@ extends Control
 const Tema := preload("res://betikler/tema.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
+const Istatistik := preload("res://betikler/istatistik.gd")
 
 const MASA := Color("7a1020")
 const KAGIT := Color("fbf4e4")
@@ -36,6 +37,7 @@ var _sayfalar: Array[Control] = []  # soldan sağa: çift sıradakiler sol, tekl
 var _sayfa_no := {}  # bölüm no -> içinde bulunduğu sayfanın sırası (0'dan)
 var _satirlar := {}  # bölüm no -> MenuSatiri
 var _toplam_metni := ""
+var _istatistik: ColorRect  # yıldız toplamına basınca açılan istatistik penceresi
 var _onceki: Button
 var _sonraki: Button
 var _ust: Control  # çevrilen yaprak ve mühür, satırların önünde çizilir
@@ -105,6 +107,19 @@ func _ready() -> void:
 	toplam_yazi.position = Vector2(KART.end.x - 80, 2)
 	toplam_yazi.size = Vector2(80, 20)
 	add_child(toplam_yazi)
+	# Yıldız toplamına basınca oynanış istatistikleri açılır.
+	var ist_dugme := Button.new()
+	ist_dugme.flat = true
+	ist_dugme.focus_mode = Control.FOCUS_NONE
+	ist_dugme.tooltip_text = tr("İstatistiklerin")
+	ist_dugme.position = Vector2(KART.end.x - 96, 2)
+	ist_dugme.size = Vector2(96, 20)
+	ist_dugme.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	ist_dugme.pressed.connect(_istatistikleri_ac)
+	add_child(ist_dugme)
+	_istatistik = Tema.pencere()
+	_istatistik.hide()
+	add_child(_istatistik)
 
 	_odak_sirasini_kur()
 
@@ -265,7 +280,52 @@ func _oyna(no: int) -> void:
 
 
 func _geri() -> void:
+	if _istatistik.visible:
+		_istatistik.hide()
+		return
 	Genel.ekrana_git(Genel.ANA_MENU)
+
+
+## Oynanış istatistikleri: toplamlar, en çok uğraştıran bölümler, CSV olarak kopyalama.
+func _istatistikleri_ac() -> void:
+	var icerik: VBoxContainer = _istatistik.get_meta("icerik")
+	for eski in icerik.get_children():
+		icerik.remove_child(eski)
+		eski.queue_free()
+	icerik.add_theme_constant_override("separation", 3)
+	var ilerleme = Genel.ilerleme
+	var t := Istatistik.toplam(ilerleme)
+	icerik.add_child(Tema.yazi(tr("İstatistiklerin"), Tema.KIRMIZI, 15, true))
+	for satir in [
+		tr("Oynanan süre: %s") % Istatistik.sure_metni(t["sure"]),
+		tr("Biten bölüm: %d / %d") % [t["biten"], Bolumler.sayi()],
+		tr("Deneme: %d   Geri alma: %d   İpucu: %d") % [t["deneme"], t["geri"], t["ipucu"]],
+	]:
+		icerik.add_child(Tema.yazi(satir, Tema.KONTUR, 10))
+	var zorlar := Istatistik.en_zorlar(ilerleme)
+	if not zorlar.is_empty():
+		icerik.add_child(Tema.yazi(tr("En çok uğraştıranlar:"), Tema.KONTUR, 10, true))
+		for no in zorlar:
+			var i: Dictionary = ilerleme.istatistigi(no)
+			icerik.add_child(Tema.yazi("%d. %s: %s, %d %s" % [no, Bolumler.bolum_adi(no),
+					Istatistik.sure_metni(i["sure"]), i["deneme"], tr("deneme")], Tema.KONTUR, 9))
+	icerik.add_child(Tema.yazi(tr("Bu sayılar yalnızca bu cihazdaki kayıtta durur."), Tema.KONTUR.lightened(0.4), 8))
+	var sira := HBoxContainer.new()
+	sira.alignment = BoxContainer.ALIGNMENT_CENTER
+	sira.add_theme_constant_override("separation", 6)
+	var kopyala := Tema.dugme(tr("CSV olarak kopyala"), func(): pass)
+	kopyala.pressed.connect(func():
+		DisplayServer.clipboard_set(Istatistik.csv(ilerleme))
+		kopyala.text = tr("Kopyalandı!")
+		Ses.cal("tik"))
+	var kapat := Tema.dugme(tr("Kapat"), func(): _istatistik.hide())
+	Tema.birincil_yap(kapat)
+	for d: Button in [kopyala, kapat]:
+		d.add_theme_font_size_override("font_size", 9)
+		sira.add_child(d)
+	icerik.add_child(sira)
+	_istatistik.show()
+	kapat.grab_focus()
 
 
 ## Sol sayfada sola, sağ sayfada (ya da tek sayfalı yaprakta) sağa basınca sayfa çevrilir.

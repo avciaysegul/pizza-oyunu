@@ -63,9 +63,9 @@ func bolum_bitti(no: int, hamle: int) -> bool:
 			ilerleme.bahsis += son_seri_bahsisi
 		ilerleme.kaydet()
 		return gunluk_rekor
+	ilerleme.say(no, "bitis")
 	var rekor := ilerleme.bolum_bitti(no, hamle)
-	if rekor:
-		ilerleme.kaydet()
+	ilerleme.kaydet()  # rekor olmasa da: istatistik değişti
 	return rekor
 
 

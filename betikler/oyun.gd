@@ -136,6 +136,7 @@ var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki dü�
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 var _tanitim: ColorRect  # yeni mutfağın ilk bölümünde çıkan tanıtım kartı
 var _ipucu := {}  # gösterilen ipucu (Ipucu.bul) ve "zaman"; gösterilmiyorsa boş
+var _sure := 0.0  # istatistiğe henüz yazılmamış oynama süresi (saniye)
 var _ipucu_sayisi := 0  # bu denemede alınan ipucu: her biri Ipucu.BEDEL hamle sayılır
 var _bedel_zamani := -1.0  # sayacın yanında uçan "+3" yazısının yaşı; görünmüyorsa eksi
 var _ipucu_yolu := {}  # bu bölümün çözüm yolu (Ipucu.yol), ilk ipucunda hesaplanır
@@ -175,7 +176,9 @@ func _ready() -> void:
 
 
 func _bolumu_yukle(no: int) -> void:
+	_sureyi_yaz()
 	bolum_no = no
+	_say("deneme")
 	Genel.secili_bolum = no
 	bolum = Bolumler.yukle(no)
 	var boyut := Vector2(bolum.izgara.genislik, bolum.izgara.yukseklik) * KARE
@@ -319,6 +322,7 @@ func _komut(tus: Key, tekrar := false) -> bool:
 	if tus == KEY_Z:
 		_efektleri_sil()
 		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
+			_say("geri")
 			Ses.cal("geri")
 			_yerler.esitle(bolum)
 	elif tekrar:
@@ -390,6 +394,24 @@ func _hamle_yap(yon: Vector2i) -> void:
 		get_tree().create_timer(GITME_BEKLEMESI).timeout.connect(_musteri_gitti)
 
 
+## Bu bölümün oynanış istatistiğine ekler (ilerleme.istatistik); yalnızca kitaptaki bölümlerde.
+func _say(alan: String, miktar := 1.0) -> void:
+	if bolum_no >= 1 and bolum_no <= Bolumler.sayi():
+		Genel.ilerleme.say(bolum_no, alan, miktar)
+
+
+## Biriken oynama süresini istatistiğe yazar.
+func _sureyi_yaz() -> void:
+	if _sure > 0.0:
+		_say("sure", snappedf(_sure, 0.1))
+	_sure = 0.0
+
+
+func _exit_tree() -> void:
+	_sureyi_yaz()
+	Genel.ilerleme.kaydet()
+
+
 ## Sayılan hamle: yapılan hamleler ve alınan ipuçlarının bedeli. İpucunun bedeli geri alınınca ya da
 ## baştan başlanınca silinmez (bölüm yeniden yüklenince sıfırlanır).
 func _hamle() -> int:
@@ -407,6 +429,7 @@ func _ipucu_ver() -> void:
 	_ipucu["zaman"] = 0.0
 	_ipucu_sayisi += 1
 	_bedel_zamani = 0.0
+	_say("ipucu")
 	Ses.cal("tik")
 
 
@@ -791,6 +814,8 @@ func _pizza_katmanlari() -> Array:
 ## Fırının ateşi sürekli yandığı için ekran her karede yeniden çizilir.
 func _process(delta: float) -> void:
 	_zaman += delta
+	if not bolum.bitti and _izlenen == "" and not _duraklatma.visible and not _tanitim.visible:
+		_sure += delta
 	for pof in _poflar:
 		pof["zaman"] += delta
 	_poflar = _poflar.filter(func(pof: Dictionary) -> bool: return pof["zaman"] < POF_SURESI)

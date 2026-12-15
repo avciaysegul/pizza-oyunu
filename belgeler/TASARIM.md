@@ -1007,6 +1007,16 @@ yapanın hamle sayısını taşır (`PZ1.` ile başlar). Web sürümünde kod bi
 arkadaş "Kod yapıştır" ile açar. Bitirince yapanın hamle sayısıyla karşılaştırma görünür; yıldız
 verilmez.
 
+### Oynanış İstatistikleri
+
+Oyun her bölüm için kaç kez açıldığını, bitirildiğini, geri alındığını, ipucu alındığını ve bölümde
+ne kadar süre geçtiğini sayar (duraklatma, tanıtım kartı ve çözüm izleme sayılmaz). Sayılar yalnızca
+oyuncunun kendi kayıt dosyasında durur, hiçbir yere gönderilmez. Bölüm kitabında yıldız toplamına
+basınca özet açılır: toplam süre, biten bölüm, deneme, geri alma, ipucu ve en çok süre harcanan üç
+bölüm. "CSV olarak kopyala" bütün bölümlerin tablosunu panoya koyar
+(`bolum,ad,deneme,bitis,geri_al,ipucu,sure_sn,en_iyi,en_kisa`). Oynatma testlerinden sonra bu tablo,
+zorluk eğrisini tahminle değil veriyle düzeltmek için kullanılır.
+
 ### Yıldızlar
 
 Yıldızlar, bölümün en kısa çözümüne (yukarıdaki haritalarda yazan hamle sayısı) göre verilir:

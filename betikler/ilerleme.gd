@@ -31,6 +31,11 @@ var bahsis := 0
 var teslim_sayisi := 0
 ## Günün Pizzası rekorları: tarih ("2026-12-15") -> o günün bölümündeki en az hamle.
 var gunluk := {}
+## Oynanış istatistikleri, yalnızca bu kayıtta (hiçbir yere gönderilmez): bölüm no -> her ISTATISTIK
+## alanının toplamı. deneme: bölümün açılması, bitis: bitirilmesi, geri: geri alma, ipucu: alınan
+## ipucu, sure: bölümde geçen saniye.
+var istatistik := {}
+const ISTATISTIK := ["deneme", "bitis", "geri", "ipucu", "sure"]
 
 
 func bitti_mi(no: int) -> bool:
@@ -52,6 +57,21 @@ func bolum_bitti(no: int, hamle: int) -> bool:
 		return false
 	_en_iyi[no] = hamle
 	return true
+
+
+## no bölümünün istatistiğine ekler: say(3, "geri") ya da say(3, "sure", 1.5).
+func say(no: int, alan: String, miktar := 1.0) -> void:
+	if not istatistik.has(no):
+		istatistik[no] = {}
+	istatistik[no][alan] = istatistik[no].get(alan, 0.0) + miktar
+
+
+## no bölümünün istatistiği; olmayan alanlar 0.
+func istatistigi(no: int) -> Dictionary:
+	var sonuc := {}
+	for alan in ISTATISTIK:
+		sonuc[alan] = istatistik.get(no, {}).get(alan, 0.0)
+	return sonuc
 
 
 ## Günün Pizzası bitince çağrılır; bolum_bitti gibi, ama rekor tarihe göre tutulur.
@@ -81,7 +101,15 @@ func sozluk() -> Dictionary:
 		en_iyi_metin[str(no)] = _en_iyi[no]
 	return {"surum": SURUM, "yeni_surum": YENI_SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
 			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "gun": gun.duplicate(true),
-			"alinanlar": alinanlar.duplicate(), "depodakiler": depodakiler.duplicate(), "gunluk": gunluk.duplicate()}
+			"alinanlar": alinanlar.duplicate(), "depodakiler": depodakiler.duplicate(), "gunluk": gunluk.duplicate(),
+			"istatistik": _istatistik_metni()}
+
+
+func _istatistik_metni() -> Dictionary:
+	var metin := {}
+	for no in istatistik:
+		metin[str(no)] = istatistik[no].duplicate()
+	return metin
 
 
 static func _bos_gun() -> Dictionary:
@@ -98,6 +126,7 @@ func sozlukten(veri: Variant) -> void:
 	alinanlar = []
 	depodakiler = []
 	gunluk = {}
+	istatistik = {}
 	if not veri is Dictionary or not veri.get("en_iyi") is Dictionary:
 		return
 	var surum: Variant = veri.get("surum")
@@ -129,6 +158,15 @@ func sozlukten(veri: Variant) -> void:
 			var hamle := _sayi(veri["gunluk"][tarih])
 			if tarih is String and tarih.length() == 10 and hamle > 0:
 				gunluk[tarih] = hamle
+	if veri.get("istatistik") is Dictionary:
+		for anahtar in veri["istatistik"]:
+			var alanlar: Variant = veri["istatistik"][anahtar]
+			if not String(anahtar).is_valid_int() or not alanlar is Dictionary:
+				continue
+			for alan in ISTATISTIK:
+				var deger: Variant = alanlar.get(alan)
+				if (deger is float or deger is int) and deger > 0:
+					say(String(anahtar).to_int(), alan, float(deger))
 	if veri.get("depodakiler") is Array:
 		for id in veri["depodakiler"]:
 			if id is String and id in alinanlar and not id in depodakiler:
@@ -137,6 +175,9 @@ func sozlukten(veri: Variant) -> void:
 		for no in _en_iyi.keys():
 			if no >= YENI_ILK:
 				_en_iyi.erase(no)
+		for no in istatistik.keys():
+			if no >= YENI_ILK:
+				istatistik.erase(no)
 		siparisler = siparisler.filter(func(s: Dictionary) -> bool: return s["bolum"] < YENI_ILK)
 	if veri.get("gun") is Dictionary:
 		var g: Dictionary = veri["gun"]
