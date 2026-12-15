@@ -1170,6 +1170,15 @@ Müzik sakin olacak, mandolin ve akordeonlu İtalyan havasında bir şey. Efektl
 
 Ek efektler: geri alma, çöpe atma, pizzanın bozulması, malzemenin yağlı zeminde kayması.
 
+Küçük his ayrıntıları:
+- Hamura giren her yeni malzemede "hamur" sesi biraz daha ince çalar (her malzemede %7); pizza
+  doldukça tarifin sonuna yaklaşıldığı kulaktan da anlaşılır.
+- Art arda hızlı geri alınca (0,7 saniyeden kısa arayla) "geri" sesi her seferinde biraz daha pes
+  çalar, bant geri sarılıyormuş gibi; oyun alanından yukarı akan soluk çizgiler ve köşede ◀◀ görünür
+  (az hareket ayarı açıksa çizgiler çıkmaz).
+- Mutfakta, müziğin altında kısık bir fırın uğultusu ve odun çıtırtıları döngüyle çalar (efekt
+  kanalında; `araclar/ses/sesler.py` ile sentezlendi). Menülerde çalmaz.
+
 ## Kullanacağımız Hazır Asset ve Sesler
 
 | Ne için | Kaynak |

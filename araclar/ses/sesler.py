@@ -1,4 +1,4 @@
-"""Soyacak, tava ve yumurta seslerini sentezler (gürültü ve sinüslerden; kayıt kullanılmadı).
+"""Soyacak, tava, yumurta seslerini ve fırın çıtırtısını sentezler (gürültü ve sinüslerden; kayıt kullanılmadı).
 
     python sesler.py ../../varliklar/sesler
 
@@ -72,8 +72,27 @@ def yumurta(r):
     return out
 
 
+def firin_citirti(r):
+    """Mutfağın arka planı: taş fırının alçak uğultusu ve seyrek odun çıtırtıları. 8 saniyelik,
+    uçları birbirine karışarak eklenmiş, kesintisiz döngü."""
+    n = int(HZ * 8)
+    ek = int(HZ * 0.5)  # döngü eki: sonu başına karışır
+    ugul = alcak(alcak([r.uniform(-1, 1) for _ in range(n + ek)], 0.01), 0.02)
+    tepe = max(abs(v) for v in ugul)
+    out = [v / tepe * 0.25 for v in ugul]
+    for _ in range(46):  # çıtırtılar: kısa, boğuk patlamalar
+        b = r.randint(0, n + ek - 900); g = r.uniform(0.15, 0.6)
+        pat = alcak([r.uniform(-1, 1) for _ in range(800)], r.uniform(0.25, 0.6))
+        for j in range(800):
+            out[b + j] += g * pat[j] * math.exp(-j / r.uniform(60, 160))
+    for j in range(ek):  # ekin sonunu başa karıştır
+        k = j / ek
+        out[j] = out[j] * k + out[n + j] * (1 - k)
+    return out[:n]
+
+
 if __name__ == '__main__':
     klasor = sys.argv[1]
-    for ad, f in (('soyacak', soyacak), ('tava', tava), ('yumurta', yumurta)):
+    for ad, f in (('soyacak', soyacak), ('tava', tava), ('yumurta', yumurta), ('firin_citirti', firin_citirti)):
         yaz(ad, f(random.Random(ad)), klasor)
         print(ad)

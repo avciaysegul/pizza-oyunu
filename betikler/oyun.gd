@@ -23,6 +23,7 @@ const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
 const ISLEME_SURESI := 0.7  # saniye: istasyon malzemeyi işlerken (kabuk dökülür, yumurta kırılır, tava cızırdar)
 ## Soyacakta dökülen kabukların rengi (işlenmemiş malzemenin dışı).
 const KABUK_RENKLERI := {"sogan": Color("b0703c"), "ananas": Color("8a6a2a"), "karides": Color("ff7a52")}
+const GERI_SARMA_SURESI := 0.25  # saniye: geri alınca oyun alanından geçen çizgiler
 const SARSINTI_SURESI := 0.18  # saniye: aşçı duvara yürüyünce yerinde sarsılır
 const PISME_SURESI := 0.9  # saniye: pizza fırına girince ateş parlar, sonra bölüm sonu penceresi açılır
 const IZLEME_ADIMI := 0.22  # saniye: "Çözümü izle"de iki hamle arası
@@ -138,6 +139,9 @@ var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 var _tanitim: ColorRect  # yeni mutfağın ilk bölümünde çıkan tanıtım kartı
 var _ipucu := {}  # gösterilen ipucu (Ipucu.bul) ve "zaman"; gösterilmiyorsa boş
 var _sure := 0.0  # istatistiğe henüz yazılmamış oynama süresi (saniye)
+var _geri_sarma := -1.0  # geri alma çizgilerinin yaşı (saniye); -1 ise yok
+var _son_geri := -10.0  # son geri almanın _zaman'ı
+var _geri_perdesi := 1.0  # art arda geri aldıkça iner: bant geri sarılıyormuş gibi
 var _kok: Control  # menülerin katmanı; başarım şeritleri de buraya
 var _ipucu_sayisi := 0  # bu denemede alınan ipucu: her biri Ipucu.BEDEL hamle sayılır
 var _bedel_zamani := -1.0  # sayacın yanında uçan "+3" yazısının yaşı; görünmüyorsa eksi
@@ -175,6 +179,7 @@ func _ready() -> void:
 	_tanitim.hide()
 	kok.add_child(_tanitim)
 	_kok = kok
+	Ses.ortam(true)
 	_bolumu_yukle(Genel.secili_bolum)
 
 
@@ -326,7 +331,11 @@ func _komut(tus: Key, tekrar := false) -> bool:
 		_efektleri_sil()
 		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
 			_say("geri")
-			Ses.cal("geri")
+			_geri_perdesi = maxf(_geri_perdesi - 0.06, 0.7) if _zaman - _son_geri < 0.7 else 1.0
+			_son_geri = _zaman
+			Ses.cal("geri", _geri_perdesi)
+			if not Ses.ayarlar.az_hareket:
+				_geri_sarma = 0.0
 			_yerler.esitle(bolum)
 	elif tekrar:
 		return false
@@ -371,7 +380,8 @@ func _hamle_yap(yon: Vector2i) -> void:
 		Bolum.Sonuc.MALZEME_ITTI, Bolum.Sonuc.HAMUR_ITTI:
 			Ses.cal("itme")
 		Bolum.Sonuc.HAMURA_EKLEDI:
-			Ses.cal("hamur")
+			# Pizza doldukça her malzeme biraz daha ince öter: tarifin sonuna yaklaşıldığı duyulur.
+			Ses.cal("hamur", 1.0 + 0.07 * (bolum.hamurdakiler.size() - 1))
 			if not Ses.ayarlar.az_hareket:
 				_poflar.append({"kare": bolum.hamur, "zaman": 0.0})
 		Bolum.Sonuc.PIZZA_BOZULDU:
@@ -449,6 +459,7 @@ func _sureyi_yaz() -> void:
 
 
 func _exit_tree() -> void:
+	Ses.ortam(false)
 	_sureyi_yaz()
 	Genel.ilerleme.kaydet()
 
@@ -870,6 +881,11 @@ func _process(delta: float) -> void:
 		isleme["zaman"] += delta
 	if not _ipucu.is_empty():
 		_ipucu["zaman"] += delta
+	if _geri_sarma >= 0.0:
+		_geri_sarma += delta
+		if _geri_sarma > GERI_SARMA_SURESI:
+			_geri_sarma = -1.0
+		queue_redraw()
 	if _bedel_zamani >= 0.0:
 		_bedel_zamani += delta
 		if _bedel_zamani > 1.0:
@@ -1042,6 +1058,7 @@ func _draw() -> void:
 	_ipucunu_ciz()
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
+	_geri_sarmayi_ciz()
 	if _izlenen != "":
 		_yazi_ciz(Vector2(0, EKRAN.y - 6), tr("Çözüm oynatılıyor. Durdurmak için bir tuşa bas ya da dokun."),
 				PEYNIR_SARISI, HORIZONTAL_ALIGNMENT_CENTER, EKRAN.x)
@@ -1282,6 +1299,24 @@ func _bolum_basligi() -> String:
 
 
 ## Sağ üstte, duraklat düğmesinin solunda: bölümün numarası ve adı, altında hamle sayısı.
+## Geri alınınca oyun alanının üstünden yukarı akan soluk çizgiler ve köşede ◀◀: bant geri sarılıyor.
+func _geri_sarmayi_ciz() -> void:
+	if _geri_sarma < 0.0:
+		return
+	var t := _geri_sarma / GERI_SARMA_SURESI
+	var alan := _kare(Vector2i.ZERO).merge(_kare(Vector2i(bolum.izgara.genislik - 1, bolum.izgara.yukseklik - 1)))
+	var renk := Color(1, 1, 1, 0.16 * (1.0 - t))
+	var y := alan.position.y + 8.0 - fmod(t * 40.0, 8.0)
+	while y < alan.end.y:
+		draw_line(Vector2(alan.position.x, y), Vector2(alan.end.x, y), renk, 1.0)
+		y += 8.0
+	var ok := Color(1, 1, 1, 0.7 * (1.0 - t))
+	var k := alan.position + Vector2(6, 6)
+	for i in 2:
+		var x := k.x + i * 7
+		draw_colored_polygon(PackedVector2Array([Vector2(x, k.y + 4), Vector2(x + 7, k.y), Vector2(x + 7, k.y + 8)]), ok)
+
+
 func _sag_ustu_ciz() -> void:
 	var sag := EKRAN.x - 32
 	draw_string(Tema.baslik_yazisi(), Vector2(sag - 160, 16),

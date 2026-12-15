@@ -9,7 +9,7 @@ Dosyası olmayan ses çalmaz, hata da vermez; sesler birer birer eklenebilir.
 | `itme` | Malzeme ya da hamur itilince; ayarlarda efekt sesi değişince de |
 | `carpma` | Duvara ya da itilemeyen bir şeye yürüyünce |
 | `miyav` | Aşçı kedinin karesine yürümeye çalışınca |
-| `hamur` | Malzeme hamura düşünce |
+| `hamur` | Malzeme hamura düşünce (her yeni malzemede perdesi biraz yükselir) |
 | `bozuldu` | Pizza bozulunca |
 | `rende`, `bicak` | Malzeme rendelenince, dilimlenince |
 | `soyacak`, `tava` | Malzeme soyulunca; tavada pişince (cızırtı) |
@@ -18,9 +18,10 @@ Dosyası olmayan ses çalmaz, hata da vermez; sesler birer birer eklenebilir.
 | `kayma` | Malzeme yağlı zeminde kayınca |
 | `firin` | Pizza fırına girince |
 | `bitti` | Bölüm sonu penceresi açılınca (kısa melodi) |
-| `geri` | Z ile geri alınca ya da R ile baştan başlayınca |
+| `geri` | Z ile geri alınca (art arda geri aldıkça perdesi iner) ya da R ile baştan başlayınca |
 | `tik` | Herhangi bir menü düğmesine basılınca |
 | `muzik` | Oyun açılınca başlar ve döngüyle çalar |
+| `firin_citirti` | Mutfakta (oyun ekranında) müziğin altında kısık, döngüyle: fırının uğultusu ve çıtırtıları |
 
 Ses düzeyleri ayarlar ekranından değiştirilir (Müzik ve Efektler ayrı).
 Her dosyanın nereden geldiği ve lisansı aşağıya yazılmalı.
@@ -48,7 +49,7 @@ Efektler Kenney'nin paketlerinden (www.kenney.nl):
 | `geri.ogg` | Interface Sounds | `back_002.ogg` |
 | `tik.ogg` | Interface Sounds | `click_001.ogg` |
 
-`soyacak.wav`, `tava.wav` ve `yumurta.wav` bu projede `araclar/ses/sesler.py` ile gürültü ve
+`soyacak.wav`, `tava.wav`, `yumurta.wav` ve `firin_citirti.wav` bu projede `araclar/ses/sesler.py` ile gürültü ve
 sinüslerden sentezlendi; kayıt kullanılmadı.
 
 Müzik ve kedi sesi OpenGameArt'tan:

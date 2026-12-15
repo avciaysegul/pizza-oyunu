@@ -11,7 +11,10 @@ const Ceviri := preload("res://betikler/ceviri.gd")
 const SESLER := "res://varliklar/sesler/%s"
 ## Oyunun çaldığı bütün sesler (dosya adları, uzantısız).
 const ADLAR := ["adim", "itme", "carpma", "miyav", "hamur", "bozuldu", "rende", "bicak", "soyacak", "tava",
-		"yumurta", "cop", "kayma", "firin", "bitti", "geri", "tik", "muzik"]
+		"yumurta", "cop", "kayma", "firin", "bitti", "geri", "tik", "muzik", "firin_citirti"]
+## Mutfakta döngüyle çalan arka plan (efekt kanalında, müziğin altında kalacak kadar kısık).
+const ORTAM := "firin_citirti"
+const ORTAM_DB := -14.0
 const MUZIK := "muzik"
 const MUZIK_KANALI := "Muzik"
 const EFEKT_KANALI := "Efekt"
@@ -25,6 +28,7 @@ var _akislar := {}  # ad -> AudioStream; dosyası olmayanlar null
 var _calarlar: Array[AudioStreamPlayer] = []
 var _sira := 0
 var _muzik_calar: AudioStreamPlayer
+var _ortam_calar: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -41,6 +45,10 @@ func _ready() -> void:
 	_muzik_calar = AudioStreamPlayer.new()
 	_muzik_calar.bus = MUZIK_KANALI
 	add_child(_muzik_calar)
+	_ortam_calar = AudioStreamPlayer.new()
+	_ortam_calar.bus = EFEKT_KANALI
+	_ortam_calar.volume_db = ORTAM_DB
+	add_child(_ortam_calar)
 
 	Ceviri.yukle()
 	ayarlar.yukle()
@@ -52,15 +60,35 @@ func _ready() -> void:
 		muzigi_baslat()
 
 
-func cal(ad: String) -> void:
+## perde 0 değilse sesin perdesi odur (1 asıl perde); değilse PERDESI_DEGISEN sesler rastgele oynar.
+func cal(ad: String, perde := 0.0) -> void:
 	var akis := _akis(ad)
 	if akis == null:
 		return
 	var calar := _calarlar[_sira]
 	_sira = (_sira + 1) % _calarlar.size()
 	calar.stream = akis
-	calar.pitch_scale = randf_range(0.92, 1.08) if ad in PERDESI_DEGISEN else 1.0
+	if perde > 0.0:
+		calar.pitch_scale = perde
+	else:
+		calar.pitch_scale = randf_range(0.92, 1.08) if ad in PERDESI_DEGISEN else 1.0
 	calar.play()
+
+
+## Mutfağın arka plan sesini başlatır (acik) ya da durdurur. Ekransız çalışırken çalmaz.
+func ortam(acik: bool) -> void:
+	if not acik or DisplayServer.get_name() == "headless":
+		_ortam_calar.stop()
+		return
+	var akis := _akis(ORTAM)
+	if akis == null or _ortam_calar.playing:
+		return
+	if akis is AudioStreamWAV and akis.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+		akis.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		akis.loop_begin = 0
+		akis.loop_end = akis.data.size() / 2  # 16 bit, tek kanal: örnek sayısı
+	_ortam_calar.stream = akis
+	_ortam_calar.play()
 
 
 func muzigi_baslat() -> void:
