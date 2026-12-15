@@ -15,6 +15,8 @@ const Dokunma := preload("res://betikler/dokunma.gd")
 const Siparisler := preload("res://betikler/siparisler.gd")
 
 const KARE := 32
+## Ayarlarda "Sade zemin" açıkken kareli zeminin iki tonu.
+const SADE_ZEMIN := [Color("dcc9a6"), Color("efe3cc")]
 const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
 const ISLEME_SURESI := 0.7  # saniye: istasyon malzemeyi işlerken (kabuk dökülür, yumurta kırılır, tava cızırdar)
 ## Soyacakta dökülen kabukların rengi (işlenmemiş malzemenin dışı).
@@ -219,6 +221,9 @@ func _tanitimi_goster(tanitim: Dictionary) -> void:
 		kutu.add_child(ad)
 		sira.add_child(kutu)
 		# Resimler sırayla zıplayarak gelir.
+		if Ses.ayarlar.az_hareket:
+			i += 1
+			continue
 		resim.scale = Vector2.ZERO
 		resim.create_tween().tween_property(resim, "scale", Vector2.ONE, 0.3).set_delay(0.12 * i) \
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -346,18 +351,21 @@ func _hamle_yap(yon: Vector2i) -> void:
 	match sonuc:
 		Bolum.Sonuc.GECERSIZ:
 			Ses.cal("miyav" if kedi_onunde else "carpma")
-			_sarsinti = SARSINTI_SURESI
-			_sarsinti_yonu = Vector2(yon)
+			if not Ses.ayarlar.az_hareket:
+				_sarsinti = SARSINTI_SURESI
+				_sarsinti_yonu = Vector2(yon)
 		Bolum.Sonuc.YURUDU:
 			Ses.cal("adim")
 		Bolum.Sonuc.MALZEME_ITTI, Bolum.Sonuc.HAMUR_ITTI:
 			Ses.cal("itme")
 		Bolum.Sonuc.HAMURA_EKLEDI:
 			Ses.cal("hamur")
-			_poflar.append({"kare": bolum.hamur, "zaman": 0.0})
+			if not Ses.ayarlar.az_hareket:
+				_poflar.append({"kare": bolum.hamur, "zaman": 0.0})
 		Bolum.Sonuc.PIZZA_BOZULDU:
 			Ses.cal("bozuldu")
-			_poflar.append({"kare": bolum.hamur, "zaman": 0.0})
+			if not Ses.ayarlar.az_hareket:
+				_poflar.append({"kare": bolum.hamur, "zaman": 0.0})
 		Bolum.Sonuc.ISLENDI:
 			var isleyen := _isleyen_istasyon(onceki)
 			_islemeler.append({"kare": _islenen_kare(onceki), "tur": isleyen, "zaman": 0.0})
@@ -397,7 +405,8 @@ func _ipucunu_ciz() -> void:
 	var t: float = _ipucu["zaman"]
 	if _ipucu.has("yon"):
 		var yon := Vector2(_ipucu["yon"])
-		var bas := _yerler.asci + yon * (12.0 + 3.0 * absf(sin(t * 6.0)))
+		var ziplama := 0.0 if Ses.ayarlar.az_hareket else 3.0 * absf(sin(t * 6.0))
+		var bas := _yerler.asci + yon * (12.0 + ziplama)
 		var uc := bas + yon * 12.0
 		var yan := yon.orthogonal() * 6.0
 		var ok := PackedVector2Array([bas + yan * 0.45, uc - yon * 6.0 + yan * 0.45, uc - yon * 6.0 + yan, uc,
@@ -962,6 +971,8 @@ func _zemini_ciz() -> void:
 				if bolum.yagli_mi(kare):
 					if not _cizim("yagli", merkez):
 						_yagi_ciz(alan)
+				elif Ses.ayarlar.sade_zemin:
+					draw_rect(alan, SADE_ZEMIN[(x + y) % 2])
 				elif not _cizim("zemin_kirmizi" if (x + y) % 2 == 0 else "zemin_beyaz", merkez):
 					draw_rect(alan, KIRMIZI if (x + y) % 2 == 0 else UN_BEYAZI)
 				var istasyon := bolum.istasyon(kare)

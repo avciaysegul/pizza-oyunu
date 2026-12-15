@@ -47,3 +47,19 @@ func test_dosyaya_kaydet_ve_yukle() -> void:
 	DirAccess.remove_absolute(TEST_DOSYASI)
 	b.yukle(TEST_DOSYASI)
 	esit(b.efekt, 0.8, "dosya yoksa varsayılan")
+
+
+func test_sade_zemin_ve_az_hareket_saklanir() -> void:
+	var a := Ayarlar.new()
+	yanlis(a.sade_zemin, "sade zemin kapalı başlar")
+	yanlis(a.az_hareket, "az hareket kapalı başlar")
+	a.sade_zemin = true
+	a.az_hareket = true
+	var b := Ayarlar.new()
+	b.sozlukten(JSON.parse_string(JSON.stringify(a.sozluk())))
+	dogru(b.sade_zemin, "sade zemin geri gelir")
+	dogru(b.az_hareket, "az hareket geri gelir")
+	b.sozlukten({"sade_zemin": "evet", "az_hareket": 1})
+	yanlis(b.sade_zemin or b.az_hareket, "bool olmayan değerler varsayılanda kalır")
+	b.sozlukten({"muzik": 0.6, "efekt": 0.8, "tam_ekran": false, "dil": "tr"})
+	yanlis(b.sade_zemin or b.az_hareket, "eski ayar dosyası da okunur")

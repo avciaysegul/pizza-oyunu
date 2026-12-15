@@ -62,7 +62,7 @@ func _ready() -> void:
 	kart.draw.connect(func(): _raptiye(kart))
 	orta.add_child(kart)
 	var kutu := VBoxContainer.new()
-	kutu.add_theme_constant_override("separation", 7)
+	kutu.add_theme_constant_override("separation", 4)
 	kart.add_child(kutu)
 
 	var baslik := Tema.yazi(tr("Ayarlar"), Tema.KIRMIZI, Tema.BASLIK_BOYU)
@@ -106,6 +106,13 @@ func _ready() -> void:
 		tam_sirasi.add_child(tam)
 		kutu.add_child(tam_sirasi)
 
+	kutu.add_child(_secenek("goz", tr("Sade zemin"),
+			tr("Kırmızı kareler yerine açık zemin: kırmızı malzemeler daha kolay seçilir."), ayarlar.sade_zemin,
+			func(acik: bool): Ses.ayarlar.sade_zemin = acik))
+	kutu.add_child(_secenek("hareket", tr("Az hareket"),
+			tr("Sarsıntı, zıplayan ok ve un bulutu olmaz."), ayarlar.az_hareket,
+			func(acik: bool): Ses.ayarlar.az_hareket = acik))
+
 	kutu.add_child(Control.new())  # boşluk
 	var geri := Tema.dugme(tr("Geri"), _geri)
 	geri.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -115,6 +122,23 @@ func _ready() -> void:
 		dil.grab_focus()
 	else:
 		muzik.grab_focus()
+
+
+## Simgeli, açılıp kapanan bir ayar satırı.
+func _secenek(simge: String, ad: String, ipucu: String, acik: bool, degisince: Callable) -> HBoxContainer:
+	var sira := HBoxContainer.new()
+	sira.add_theme_constant_override("separation", 8)
+	sira.add_child(Simge.new(simge))
+	var dugme := CheckButton.new()
+	dugme.text = ad
+	dugme.tooltip_text = ipucu
+	dugme.button_pressed = acik
+	for renk in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
+			"font_hover_pressed_color"]:
+		dugme.add_theme_color_override(renk, Tema.KONTUR)
+	dugme.toggled.connect(degisince)
+	sira.add_child(dugme)
+	return sira
 
 
 func _dili_degistir() -> void:
@@ -342,3 +366,13 @@ class Simge extends Control:
 					var ic := Vector2(-signf(kose.x), -signf(kose.y)) * 2.5
 					draw_line(m + kose, m + kose + Vector2(ic.x, 0), Tema.KIRMIZI, 1.2)
 					draw_line(m + kose, m + kose + Vector2(0, ic.y), Tema.KIRMIZI, 1.2)
+			"goz":  # sade zemin: iki açık kare
+				for i in 4:
+					var kare := Rect2(m + Vector2(-7 + (i % 2) * 7, -7 + (i / 2) * 7), Vector2(7, 7))
+					draw_rect(kare, Color("efe3cc") if (i % 3 == 0) else Color("dcc9a6"))
+				draw_rect(Rect2(m - Vector2(7, 7), Vector2(14, 14)), k, false, 1.2)
+				draw_circle(m + Vector2(3.5, 3.5), 2.2, Tema.KIRMIZI)
+			"hareket":  # az hareket: duran bir yay
+				draw_arc(m, 6.0, PI * 0.15, PI * 1.85, 14, k, 1.4)
+				draw_line(m + Vector2(-2, -3), m + Vector2(-2, 3), Tema.KIRMIZI, 1.6)
+				draw_line(m + Vector2(2, -3), m + Vector2(2, 3), Tema.KIRMIZI, 1.6)

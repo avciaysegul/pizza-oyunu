@@ -84,6 +84,10 @@ const INGILIZCE := {
 	"Günün Pizzası: %s": "Pizza of the Day: %s",
 	"Her gün yeni, kısa bir bölüm: %s": "A new short level every day: %s",
 	"Yarın yeni bir Günün Pizzası var.": "A new Pizza of the Day comes tomorrow.",
+	"Sade zemin": "Plain floor",
+	"Kırmızı kareler yerine açık zemin: kırmızı malzemeler daha kolay seçilir.": "A light floor instead of red tiles: red toppings stand out more.",
+	"Az hareket": "Reduced motion",
+	"Sarsıntı, zıplayan ok ve un bulutu olmaz.": "No shaking, bouncing arrow or flour puffs.",
 	# Bölüm düzenleyici
 	"Mutfağını kur": "Build a kitchen",
 	"Pişir ve dene": "Bake and try",

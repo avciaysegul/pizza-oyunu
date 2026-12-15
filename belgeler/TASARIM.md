@@ -1157,6 +1157,10 @@ Ekranlar:
 - **Bölüm sonu penceresi:** yıldızlar, hamle sayısı, sonraki bölüm.
 
 Ayarlar ekranı: müzik ve efekt sesi ayrı ayrı ayarlanır, tam ekran açılıp kapanır.
+İki erişilebilirlik ayarı var. "Sade zemin" kırmızı-beyaz kareli zemini iki açık bej tonuna çevirir,
+böylece kırmızı malzemeler (ketçap, domates, sucuk, salam) zeminden kolay ayrılır. "Az hareket"
+duvara çarpınca sarsılmayı, ipucu okunun zıplamasını, un bulutunu ve tanıtım kartındaki resimlerin
+büyüyerek gelmesini kapatır.
 
 - **Ok tuşları / WASD:** yürüme ve itme
 - **Z:** geri al

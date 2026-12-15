@@ -278,7 +278,9 @@ func _draw() -> void:
 				zemin = "#"
 			elif c == "~":
 				zemin = "~"
-			if _cizimler.has(zemin):
+			if Ses.ayarlar.sade_zemin and not c in "#~":
+				draw_rect(yer, [Color("dcc9a6"), Color("efe3cc")][(x + y) % 2])
+			elif _cizimler.has(zemin):
 				draw_texture_rect(_cizimler[zemin], yer, false)
 			if not c in "#.~" and _cizimler.has(c):
 				draw_texture_rect(_cizimler[c], yer, false)
