@@ -29,6 +29,9 @@ var _calarlar: Array[AudioStreamPlayer] = []
 var _sira := 0
 var _muzik_calar: AudioStreamPlayer
 var _ortam_calar: AudioStreamPlayer
+## Web'de tarayıcı, oyuncu bir yere dokunmadan ses çaldırmaz; açılışta başlatılan müzik orada kaçabilir.
+## İlk tıklamada, dokunuşta ya da tuşta müzik bir kez baştan başlatılır.
+var _ilk_dokunus_bekleniyor := OS.has_feature("web")
 
 
 func _ready() -> void:
@@ -89,6 +92,17 @@ func ortam(acik: bool) -> void:
 		akis.loop_end = akis.data.size() / 2  # 16 bit, tek kanal: örnek sayısı
 	_ortam_calar.stream = akis
 	_ortam_calar.play()
+
+
+func _input(olay: InputEvent) -> void:
+	if not _ilk_dokunus_bekleniyor:
+		return
+	var basildi: bool = (olay is InputEventMouseButton or olay is InputEventScreenTouch or olay is InputEventKey) \
+			and olay.is_pressed()
+	if basildi:
+		_ilk_dokunus_bekleniyor = false
+		_muzik_calar.stop()
+		muzigi_baslat()
 
 
 func muzigi_baslat() -> void:
