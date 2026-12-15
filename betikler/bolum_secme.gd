@@ -21,7 +21,8 @@ const KIRMIZI := Tema.KIRMIZI
 const KAPAK := Color("24402e")  # yeşil deri kapak
 const MUHUR := Color("a3141f")  # kırmızı mum
 
-const KART := Rect2(22, 30, 436, 232)
+const KART := Rect2(22, 30, 436, 222)
+const ALT_SERIT := 16.0  # kapağın sayfaların altında kalan kısmı: sayfa numarası ve oklar burada
 const SATIR_BOYU := 33.0
 const CEVIRME_SURESI := 0.38
 
@@ -82,9 +83,10 @@ func _ready() -> void:
 	add_child(_ust)
 
 	_onceki = _ok_dugmesi(tr("◀ önceki sayfa"), -1)
-	_onceki.position = Vector2(KART.position.x + 16, KART.end.y - 21)
+	var ok_y := KART.end.y + (ALT_SERIT - _onceki.get_combined_minimum_size().y) / 2 + 2
+	_onceki.position = Vector2(KART.position.x, ok_y)
 	_sonraki = _ok_dugmesi(tr("sonraki sayfa ▶"), 1)
-	_sonraki.position = Vector2(KART.end.x - 90, KART.end.y - 21)
+	_sonraki.position = Vector2(KART.end.x - _sonraki.get_combined_minimum_size().x, ok_y)
 
 	# Açılışta son oynanan bölüm (açıksa) ya da açık olan son bölüm seçili gelir.
 	var odak: int = Genel.secili_bolum
@@ -98,12 +100,15 @@ func _ok_dugmesi(metin: String, yon: int) -> Button:
 	var d := Button.new()
 	d.text = metin
 	d.flat = true
+	var bos := StyleBoxEmpty.new()  # şeride sığsın: iç boşluk yok
+	for durum in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+		d.add_theme_stylebox_override(durum, bos)
 	d.focus_mode = Control.FOCUS_NONE
 	d.add_theme_font_override("font", Tema.metin_yazisi())
 	d.add_theme_font_size_override("font_size", 9)
 	for ad in ["font_color", "font_focus_color", "font_pressed_color"]:
-		d.add_theme_color_override(ad, SOLUK.darkened(0.25))
-	d.add_theme_color_override("font_hover_color", KIRMIZI)
+		d.add_theme_color_override(ad, YALDIZ)  # kapağın derisinde yaldız
+	d.add_theme_color_override("font_hover_color", Tema.PEYNIR_SARISI)
 	d.pressed.connect(func(): _cevir(yon))
 	add_child(d)
 	return d
@@ -260,12 +265,12 @@ func _draw() -> void:
 		draw_line(Vector2(x, 0), Vector2(x, size.y), MASA.darkened(0.08), 1.0)
 	var orta := KART.get_center().x
 	# Masadaki gölge ve deri kapak (dikişli kenarıyla)
-	var kapak := KART.grow_individual(9, 5, 9, 7)
+	var kapak := KART.grow_individual(9, 5, 9, ALT_SERIT)
 	draw_rect(Rect2(kapak.position + Vector2(3, 6), kapak.size), MASA.darkened(0.5))
 	draw_rect(kapak, KAPAK)
 	draw_rect(kapak.grow(-3), KAPAK.lightened(0.25), false, 0.6)
 	draw_rect(kapak, Tema.KONTUR, false, 1.5)
-	draw_rect(Rect2(orta - 5, kapak.position.y, 10, kapak.size.y), KAPAK.darkened(0.3))  # sırt
+	draw_rect(Rect2(orta - 5, kapak.position.y, 10, KART.end.y + 6 - kapak.position.y), KAPAK.darkened(0.3))  # sırt
 	# Alttaki sayfaların kalınlığı: her yaprak biraz daha aşağıda ve dışarıda
 	for i in range(5, 0, -1):
 		for yan in [-1, 1]:
@@ -305,8 +310,9 @@ func _draw() -> void:
 	draw_colored_polygon(yildiz, Tema.PEYNIR_SARISI)
 	draw_polyline(yildiz + PackedVector2Array([yildiz[0]]), Tema.KONTUR, 1.0)
 	if _yaprak_sayisi > 1:
-		draw_string(Tema.metin_yazisi(), Vector2(KART.position.x, KART.end.y - 10),
-				tr("sayfa %d / %d") % [_yaprak + 1, _yaprak_sayisi], HORIZONTAL_ALIGNMENT_CENTER, KART.size.x, 8, SOLUK)
+		# Kapağın alt şeridinde, sayfaların altında ortada: hiçbir çizginin üstüne binmez
+		draw_string(Tema.metin_yazisi(), Vector2(KART.position.x, KART.end.y + ALT_SERIT - 3),
+				tr("sayfa %d / %d") % [_yaprak + 1, _yaprak_sayisi], HORIZONTAL_ALIGNMENT_CENTER, KART.size.x, 8, YALDIZ)
 
 
 ## Sayfanın alt köşesi hafifçe kalkmış: altında gölge, arkası biraz koyu (yon: köşeden içeri).
