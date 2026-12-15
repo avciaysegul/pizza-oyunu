@@ -12,6 +12,9 @@ extends Node
 
 const YAKALAMA := 16.0  # ekran pikseli (480x270): telefonda aşağı yukarı bir parmak ucu
 
+## Kaydırılıp yeniden gönderilen olayların aygıt numarası: kendi gönderdiklerimiz yeniden kaydırılmasın.
+const AYGIT := 7531
+
 var acik := false
 var _kayma := Vector2.ZERO
 var _basili := false
@@ -20,39 +23,41 @@ var _basili := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	acik = DisplayServer.is_touchscreen_available() and DisplayServer.get_name() != "headless"
-	_iz({"acik": acik})
 
 
 func _input(olay: InputEvent) -> void:
-	if not acik:
+	if not acik or olay.device == AYGIT:
 		return
 	var fare := olay as InputEventMouseButton
 	if fare and fare.button_index == MOUSE_BUTTON_LEFT:
 		if fare.pressed:
 			_kayma = hedef(get_tree().root, fare.position) - fare.position
 			_basili = true
-			_iz({"acik": acik, "nokta": str(fare.position), "kayma": str(_kayma),
-					"ustteki": str(_ustteki(_siradakiler(get_tree().root), fare.position))})
-		_kaydir(fare)
+		_kaydirip_gonder(fare)
 		if not fare.pressed:
 			_basili = false
 			_kayma = Vector2.ZERO
 		return
 	var hareket := olay as InputEventMouseMotion
 	if hareket and _basili:
-		_kaydir(hareket)
+		_kaydirip_gonder(hareket)
 
 
-## Web'de son dokunuşun hesabı tarayıcıda window.parmak'ta durur: telefonda neden yakalanmadığını görmek için.
-func _iz(bilgi: Dictionary) -> void:
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.parmak = %s" % JSON.stringify(bilgi))
-
-
-func _kaydir(olay: InputEventMouse) -> void:
-	if _kayma != Vector2.ZERO:
-		olay.position += _kayma
-		olay.global_position += _kayma
+## Olayın yerini değiştirmek düğmelere ulaşmıyor (Godot olayı kendi kopyasıyla işliyor): asıl olay
+## durdurulur, kaydırılmış kopyası aynı karenin sonunda ekrana yeniden verilir.
+func _kaydirip_gonder(olay: InputEventMouse) -> void:
+	if _kayma == Vector2.ZERO:
+		return
+	var kopya := olay.duplicate() as InputEventMouse
+	kopya.position += _kayma
+	kopya.global_position += _kayma
+	kopya.device = AYGIT
+	var gorunum := get_viewport()
+	gorunum.set_input_as_handled()
+	gorunum.push_input.call_deferred(kopya, true)
+	if OS.has_feature("web") and olay is InputEventMouseButton:  # telefonda denemek için iz: window.parmak
+		JavaScriptBridge.eval("window.parmak = %s" % JSON.stringify({"yer": str(kopya.position),
+				"basili": (olay as InputEventMouseButton).pressed}))
 
 
 ## Dokunuşun gideceği yer: boş bir yere düştüyse yakındaki düğmenin içi, değilse dokunulan yerin kendisi.
