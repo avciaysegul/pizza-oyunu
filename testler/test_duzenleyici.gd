@@ -72,8 +72,8 @@ func test_boyutlandirma_kenarlari_duvar_icini_korur() -> void:
 
 func test_zorluk_kitaptaki_bolumlere_gore() -> void:
 	esit(Duzenleyici.zorluk(10), "Kolay", "kısa")
-	esit(Duzenleyici.zorluk(40), "Orta", "ortalama")
-	esit(Duzenleyici.zorluk(48), "Zor", "uzun")
+	esit(Duzenleyici.zorluk(47), "Orta", "ortalama")
+	esit(Duzenleyici.zorluk(53), "Zor", "uzun")
 	esit(Duzenleyici.zorluk(90), "Çok zor", "çok uzun")
 
 
