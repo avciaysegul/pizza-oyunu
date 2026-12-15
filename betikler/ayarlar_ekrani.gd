@@ -18,8 +18,10 @@ const PIZZA := ["hamur", "ustu_sos", "ustu_peynir", "ustu_sucuk", "ustu_feslegen
 
 static var _dil_secili := false  # dil değişip ekran yeniden kurulunca odak dil düğmesinde kalsın
 
+const KEDI_YERI := Rect2(392, RAF_Y - 42, 46, 42)  # sağdaki raftaki kedi
 var _zaman := 0.0
 var _kedi: Texture2D
+var _fare_kedide := false
 var _arka: Control  # duvar, raflar, radyo ve kedi; kartın arkasında
 var _pizza_katmanlari: Array[Texture2D] = []
 
@@ -199,6 +201,11 @@ func _pizzayi_ciz(k: HSlider) -> void:
 
 func _process(delta: float) -> void:
 	_zaman += delta
+	# Fare ya da parmak rafın üstündeki kediye her gelişinde kedi miyavlar.
+	var kedide := _kedi != null and KEDI_YERI.has_point(get_local_mouse_position())
+	if kedide and not _fare_kedide:
+		Ses.cal("miyav")
+	_fare_kedide = kedide
 	_arka.queue_redraw()
 
 
@@ -236,7 +243,7 @@ func _arkayi_ciz() -> void:
 	_radyo(Vector2(66, RAF_Y))
 	if _kedi:
 		# çizimin üst kenarındaki gölgesiz kısmı al: kedi rafa otursun
-		a.draw_texture_rect_region(_kedi, Rect2(392, RAF_Y - 42, 46, 42), Rect2(0, 10, 128, 118))
+		a.draw_texture_rect_region(_kedi, KEDI_YERI, Rect2(0, 10, 128, 118))
 
 
 ## Eski bir radyo; müzik açıksa hoparlöründen notalar yükselir (ses arttıkça daha çok).
