@@ -132,3 +132,12 @@ static func pencere(karartma := 0.55) -> ColorRect:
 	panel.add_child(icerik)
 	perde.set_meta("icerik", icerik)
 	return perde
+
+
+## Oyuncudan bir kod alır: bilgisayarda panodan; web'de tarayıcı panoyu oyuna vermediği için
+## tarayıcının küçük giriş kutusuyla (oyuncu kodu oraya yapıştırır). Vazgeçilirse "".
+static func kod_iste(soru: String) -> String:
+	if OS.has_feature("web"):
+		var cevap: Variant = JavaScriptBridge.eval("window.prompt(%s, '') || ''" % JSON.stringify(soru))
+		return cevap if cevap is String else ""
+	return DisplayServer.clipboard_get()

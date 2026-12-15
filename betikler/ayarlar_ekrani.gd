@@ -7,6 +7,7 @@ extends Control
 
 const Tema := preload("res://betikler/tema.gd")
 const Ceviri := preload("res://betikler/ceviri.gd")
+const Ilerleme := preload("res://betikler/ilerleme.gd")
 
 const FAYANS := Color("f4efe6")
 const DERZ := Color("d8cdbb")
@@ -114,9 +115,24 @@ func _ready() -> void:
 			func(acik: bool): Ses.ayarlar.az_hareket = acik))
 
 	kutu.add_child(Control.new())  # boşluk
+	# Alt sıra: ilerlemeyi başka bir tarayıcıya ya da bilgisayara taşımak için kod; ortada Geri.
+	var alt := HBoxContainer.new()
+	alt.alignment = BoxContainer.ALIGNMENT_CENTER
+	alt.add_theme_constant_override("separation", 6)
+	var kopyala := Tema.dugme(tr("Kaydı kopyala"), func(): pass)
+	kopyala.pressed.connect(func():
+		DisplayServer.clipboard_set(Genel.ilerleme.kod())
+		kopyala.text = tr("Kopyalandı!")
+		Ses.cal("tik"))
+	kopyala.tooltip_text = tr("Bütün ilerlemeni bir koda çevirip panoya kopyalar: başka bir cihazda Kaydı yükle ile açılır.")
+	var yukle := Tema.dugme(tr("Kaydı yükle"), func(): pass)
+	yukle.tooltip_text = tr("Kaydı kopyala ile alınan kodu açar. Buradaki ilerlemenin yerine geçer.")
+	yukle.pressed.connect(func(): _kaydi_yukle(yukle))
 	var geri := Tema.dugme(tr("Geri"), _geri)
-	geri.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	kutu.add_child(geri)
+	for d: Button in [kopyala, geri, yukle]:
+		d.add_theme_font_size_override("font_size", 9)
+		alt.add_child(d)
+	kutu.add_child(alt)
 	if _dil_secili:
 		_dil_secili = false
 		dil.grab_focus()
@@ -170,6 +186,25 @@ func _kaydirac(kutu: VBoxContainer, simge: String, ad: String, deger: float, deg
 	sira.add_child(k)
 	kutu.add_child(sira)
 	return k
+
+
+## İlk basışta onay ister (buradaki ilerleme silinecek), ikincisinde kodu alıp yükler.
+func _kaydi_yukle(dugme: Button) -> void:
+	if not dugme.has_meta("onay"):
+		dugme.set_meta("onay", true)
+		dugme.text = tr("Emin misin? Tekrar bas")
+		Ses.cal("carpma")
+		return
+	dugme.remove_meta("onay")
+	var yeni := Ilerleme.new()
+	if yeni.koddan_yukle(Tema.kod_iste(tr("Kayıt kodunu buraya yapıştır:"))):
+		Genel.ilerleme.sozlukten(yeni.sozluk())
+		Genel.ilerleme.kaydet()
+		dugme.text = tr("Yüklendi!")
+		Ses.cal("bitti")
+	else:
+		dugme.text = tr("Geçerli bir kayıt kodu yok")
+		Ses.cal("bozuldu")
 
 
 func _geri() -> void:

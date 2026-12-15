@@ -183,7 +183,7 @@ func _temizle() -> void:
 
 
 func _kod_yapistir() -> void:
-	var bulunan := koddan(DisplayServer.clipboard_get())
+	var bulunan := koddan(Tema.kod_iste(tr("Mutfak kodunu buraya yapıştır:")))
 	if bulunan.is_empty():
 		_durum.text = tr("Panoda geçerli bir mutfak kodu yok.")
 		return

@@ -159,6 +159,55 @@ func alindi_mi(id: String) -> bool:
 	return id in alinanlar
 
 
+## Taşıma kodu: bütün ilerleme, sıkıştırılıp URL'de bozulmayan base64 ile ("PZK1." ile başlar).
+## Önünde sıkıştırılmış verinin SHA-256'sının ilk 8 hanesi durur: bozuk kod açılmaya çalışılmadan
+## anlaşılır.
+## Başka bir tarayıcıya ya da bilgisayara taşımak için; koddan_yukle ile geri okunur.
+const KOD_ONEKI := "PZK1."
+
+
+func kod() -> String:
+	var veri := JSON.stringify(sozluk()).to_utf8_buffer().compress(FileAccess.COMPRESSION_DEFLATE)
+	return KOD_ONEKI + _saglama(veri) + "." \
+			+ Marshalls.raw_to_base64(veri).replace("+", "-").replace("/", "_").replace("=", "")
+
+
+static func _saglama(veri: PackedByteArray) -> String:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(veri)
+	return h.finish().hex_encode().substr(0, 8)
+
+
+## Koddaki ilerlemeyi bunun yerine koyar. Kod bozuksa ya da başka sürümünse hiçbir şey değişmez,
+## false döner.
+func koddan_yukle(metin: String) -> bool:
+	metin = metin.strip_edges()
+	var i := metin.find(KOD_ONEKI)
+	if i == -1:
+		return false
+	var parcalar := metin.substr(i + KOD_ONEKI.length()).split(".")
+	if parcalar.size() != 2:
+		return false
+	var govde := parcalar[1].replace("-", "+").replace("_", "/")
+	if govde.is_empty() or not RegEx.create_from_string("^[A-Za-z0-9+/]+$").search(govde):
+		return false
+	while govde.length() % 4 != 0:
+		govde += "="
+	var sikisik := Marshalls.base64_to_raw(govde)
+	if _saglama(sikisik) != parcalar[0]:
+		return false
+	var acik := sikisik.decompress_dynamic(4 * 1024 * 1024, FileAccess.COMPRESSION_DEFLATE)
+	var json := JSON.new()
+	if acik.is_empty() or json.parse(acik.get_string_from_utf8()) != OK:
+		return false
+	var veri: Variant = json.data
+	if not veri is Dictionary or _sayi(veri.get("surum"), -1) != SURUM:
+		return false
+	sozlukten(veri)
+	return true
+
+
 func kaydet(yol := DOSYA) -> bool:
 	var dosya := FileAccess.open(yol, FileAccess.WRITE)
 	if dosya == null:

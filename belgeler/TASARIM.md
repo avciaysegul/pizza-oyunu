@@ -976,6 +976,11 @@ FP...m.#
   kayıtlar yok sayılır, çünkü eski bölümlerin hamle sayıları yeni haritalara uymaz.
   19-50. bölümlerin ayrı bir sürümü var: yalnızca onlar değişince yalnızca onların rekorları ve
   siparişleri atılır; ilk 18 bölüm, bahşiş ve dükkân kalır.
+- İlerleme bir koda çevrilip başka bir tarayıcıya ya da bilgisayara taşınabilir: Ayarlar'da
+  "Kaydı kopyala" bütün ilerlemeyi sıkıştırıp panoya bir kod olarak koyar (`PZK1.` ile başlar,
+  bozuk kod sağlamasından anlaşılır). Öbür cihazda "Kaydı yükle" iki basışla (önce onay) kodu
+  açar. Web'de tarayıcı panoyu oyuna vermediği için kod küçük bir giriş kutusuna yapıştırılır;
+  düzenleyicinin "Kod yapıştır" düğmesi de web'de böyle çalışır.
 
 ### Günün Pizzası
 
