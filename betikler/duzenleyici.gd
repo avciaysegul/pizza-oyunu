@@ -6,6 +6,10 @@ extends Control
 ## kareyi boş zemine çevirir. Aşçı ve hamur tek olur: yeniden konunca eskisi kalkar. Tarif haritadaki
 ## malzemelerden çıkar (bütün gelenler işlenmiş hâlleriyle).
 ##
+## Kedi (K) ve yolu (:) da konabilir; yol dallanmamalı, her yolda tek kedi olmalı. Geri al (Ctrl+Z)
+## son fırça darbesini, temizlemeyi ya da boyut değişikliğini geri alır. Izgara EN_AZ ile GENISLIK x
+## YUKSEKLIK arasında büyütülüp küçültülür; kenarlar hep duvardır.
+##
 ## Paylaşmak için önce yapanın kendisi pizzayı pişirmeli: böylece paylaşılan her harita çözülebilir,
 ## kodda yapanın hamle sayısı da rekor olarak gider.
 
@@ -14,23 +18,28 @@ const Bolumler := preload("res://betikler/bolumler.gd")
 const Harita := preload("res://betikler/harita.gd")
 const Tema := preload("res://betikler/tema.gd")
 
-const GENISLIK := 12
+const GENISLIK := 12  # en büyük
 const YUKSEKLIK := 8
+const EN_AZ := Vector2i(5, 4)
+const GECMIS_SINIRI := 50
 const KARE := 22
 const IZGARA_YERI := Vector2(10, 34)
 const PALET_YERI := Vector2(290, 34)
-const PALET_KARE := 20
-const PALET_SUTUN := 9
+const PALET_KARE := 18
+const PALET_SUTUN := 10
 const KOD_ONEKI := "PZ1."
 const KONTUR := Color("2b1d16")
 const SECILI := Color("ffd23f")
 
 ## Paletin ilk satırları: zemin ve araçlar. Arkasından Harita.MALZEMELER'in hepsi gelir.
-const ARACLAR := ["#", ".", "@", "D", "F", "~", "R", "B", "S", "V", "C"]
+const ARACLAR := ["#", ".", "@", "D", "F", "~", "R", "B", "S", "V", "C", "K", ":"]
 const ARAC_CIZIMLERI := {"#": "duvar", ".": "zemin_beyaz", "@": "asci", "D": "hamur", "F": "firin",
-		"~": "yagli", "R": Bolum.RENDE, "B": Bolum.BICAK, "S": Bolum.SOYACAK, "V": Bolum.TAVA, "C": Bolum.COP}
+		"~": "yagli", "R": Bolum.RENDE, "B": Bolum.BICAK, "S": Bolum.SOYACAK, "V": Bolum.TAVA, "C": Bolum.COP,
+		"K": "kedi"}
 const ARAC_ADLARI := {"#": "Duvar", ".": "Zemin", "@": "Aşçı", "D": "Hamur", "F": "Fırın", "~": "Yağlı zemin",
-		"R": "Rende", "B": "Bıçak", "S": "Soyacak", "V": "Tava", "C": "Çöp"}
+		"R": "Rende", "B": "Bıçak", "S": "Soyacak", "V": "Tava", "C": "Çöp", "K": "Kedi", ":": "Kedi yolu"}
+## Zorluk tahmini: yapanın hamle sayısı kitaptaki bölümlerin en kısa çözümleri arasında nereye düşüyor.
+const ZORLUKLAR := [[0.25, "Kolay"], [0.5, "Orta"], [0.8, "Zor"], [1.01, "Çok zor"]]
 
 var _palet: Array = []  # harfler, paletteki sırayla
 var _secili := "#"
@@ -38,6 +47,9 @@ var _cizimler := {}
 var _boyuyor := ""  # sürüklerken konan harf; boyamıyorsa ""
 var _durum: Label
 var _paylas: Button
+var _geri_al: Button
+var _boyut: Label
+var _gecmis: Array = []  # [{"harita": satırlar, "rekor": int}, ...], en yenisi sonda
 
 
 func _ready() -> void:
@@ -61,9 +73,27 @@ func _ready() -> void:
 	_durum = Tema.yazi("", Tema.UN_BEYAZI, 9)
 	_durum.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_durum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_durum.position = Vector2(PALET_YERI.x, 180)
-	_durum.size = Vector2(180, 54)
+	_durum.position = Vector2(PALET_YERI.x, 174)
+	_durum.size = Vector2(182, 60)
 	add_child(_durum)
+
+	# Boyut: en ve boy birer kare büyür ya da küçülür.
+	var boyut := HBoxContainer.new()
+	boyut.add_theme_constant_override("separation", 3)
+	boyut.position = Vector2(PALET_YERI.x, 150)
+	add_child(boyut)
+	_boyut = Tema.yazi("", Tema.UN_BEYAZI, 9, true)
+	_boyut.custom_minimum_size.x = 62
+	_boyut.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	boyut.add_child(_boyut)
+	for b in [["↔ −", Vector2i(-1, 0), "Daralt"], ["↔ +", Vector2i(1, 0), "Genişlet"],
+			["↕ −", Vector2i(0, -1), "Kısalt"], ["↕ +", Vector2i(0, 1), "Uzat"]]:
+		var fark: Vector2i = b[1]
+		var d := Tema.dugme(b[0], func(): _boyutlandir(fark))
+		d.tooltip_text = tr(b[2])
+		d.add_theme_font_size_override("font_size", 8)
+		d.focus_mode = Control.FOCUS_NONE
+		boyut.add_child(d)
 
 	var alt := HBoxContainer.new()
 	alt.add_theme_constant_override("separation", 5)
@@ -76,6 +106,11 @@ func _ready() -> void:
 		d.add_theme_font_size_override("font_size", 9)
 		d.focus_mode = Control.FOCUS_NONE
 		alt.add_child(d)
+	_geri_al = Tema.dugme(tr("Geri al"), geri_al)
+	_geri_al.tooltip_text = "Ctrl+Z"
+	_geri_al.add_theme_font_size_override("font_size", 9)
+	_geri_al.focus_mode = Control.FOCUS_NONE
+	alt.add_child(_geri_al)
 	_paylas = Tema.dugme(tr("Paylaş"), _paylas_bas)
 	_paylas.add_theme_font_size_override("font_size", 9)
 	_paylas.focus_mode = Control.FOCUS_NONE
@@ -123,9 +158,45 @@ static func sorun(satirlar: Array) -> String:
 		return "Fırını koy."
 	if tarif_bul(satirlar).is_empty():
 		return "En az bir malzeme koy."
-	if Harita.denetle(metin) != "":
+	var hata := Harita.denetle(metin)
+	if hata.begins_with("kedi yolu dallanıyor"):
+		return "Kedi yolu dallanmamalı."
+	if hata.begins_with("kedi yolu kapalı"):
+		return "Kedi yolu halka olmamalı: iki ucu olsun."
+	if hata.begins_with("bir kedi yolunda iki kedi"):
+		return "Bir yolda tek kedi olmalı."
+	if hata.begins_with("kedisiz kedi yolu"):
+		return "Kedi yoluna bir kedi koy."
+	if hata != "":
 		return "Harita kurallara uymuyor."
 	return ""
+
+
+## Yapanın hamle sayısına göre zorluk: "Kolay", "Orta", "Zor" ya da "Çok zor" (çevrilmemiş).
+static func zorluk(rekor: int) -> String:
+	var daha_kisa := Bolumler.LISTE.filter(func(b): return b["en_kisa"] < rekor).size()
+	var oran := float(daha_kisa) / Bolumler.LISTE.size()
+	for z in ZORLUKLAR:
+		if oran < z[0]:
+			return z[1]
+	return ZORLUKLAR[-1][1]
+
+
+## Haritayı en x boy yapar: kenarlar duvar, eski iç kareler yerinde kalır, yeni yerler boş zemin.
+static func boyutlandir(satirlar: Array, en: int, boy: int) -> Array:
+	var eski_en: int = String(satirlar[0]).length()
+	var yeni := []
+	for y in boy:
+		var satir := ""
+		for x in en:
+			if x == 0 or y == 0 or x == en - 1 or y == boy - 1:
+				satir += "#"
+			elif x < eski_en - 1 and y < satirlar.size() - 1:
+				satir += String(satirlar[y])[x]
+			else:
+				satir += "."
+		yeni.append(satir)
+	return yeni
 
 
 ## Paylaşma kodu: "PZ1." ve haritayla yapanın hamle sayısı, URL'de bozulmayan base64 ile.
@@ -176,7 +247,38 @@ func _pisir() -> void:
 	Genel.ozel_oyna(ozel_bolum(Genel.duzenlenen, 0, tr("Senin pizzan")), true)
 
 
+## Değişiklikten önce çağrılır: geri al bu hâle döner.
+func _hatirla() -> void:
+	_gecmis.append({"harita": Genel.duzenlenen.duplicate(), "rekor": Genel.duzenlenen_rekor})
+	if _gecmis.size() > GECMIS_SINIRI:
+		_gecmis.pop_front()
+
+
+func geri_al() -> void:
+	if _gecmis.is_empty():
+		return
+	var son: Dictionary = _gecmis.pop_back()
+	Genel.duzenlenen = son["harita"]
+	Genel.duzenlenen_rekor = son["rekor"]
+	Ses.cal("tik")
+	_guncelle()
+
+
+func _boyutlandir(fark: Vector2i) -> void:
+	var en: int = String(Genel.duzenlenen[0]).length() + fark.x
+	var boy: int = Genel.duzenlenen.size() + fark.y
+	if en < EN_AZ.x or boy < EN_AZ.y or en > GENISLIK or boy > YUKSEKLIK:
+		Ses.cal("bozuldu")
+		return
+	_hatirla()
+	Genel.duzenlenen = boyutlandir(Genel.duzenlenen, en, boy)
+	Genel.duzenlenen_rekor = 0
+	Ses.cal("tik")
+	_guncelle()
+
+
 func _temizle() -> void:
+	_hatirla()
 	Genel.duzenlenen = bos_harita()
 	Genel.duzenlenen_rekor = 0
 	_guncelle()
@@ -208,17 +310,20 @@ func _guncelle() -> void:
 	if s != "":
 		_durum.text = tr(s)
 	elif Genel.duzenlenen_rekor > 0:
-		_durum.text = tr("Senin rekorun: %d hamle. Paylaşabilirsin.") % Genel.duzenlenen_rekor
+		_durum.text = tr("Senin rekorun: %d hamle. Zorluk tahmini: %s. Paylaşabilirsin.") % [
+				Genel.duzenlenen_rekor, tr(zorluk(Genel.duzenlenen_rekor))]
 	else:
 		_durum.text = tr("Tarif: %s. Paylaşmak için önce kendin pişir.") % ", ".join(
 				PackedStringArray(tarif.map(func(ad): return Bolumler.malzeme_adi(ad))))
 	_paylas.disabled = Genel.duzenlenen_rekor == 0
+	_geri_al.disabled = _gecmis.is_empty()
+	_boyut.text = tr("Boyut: %d×%d") % [String(Genel.duzenlenen[0]).length(), Genel.duzenlenen.size()]
 	queue_redraw()
 
 
 func _kare(nokta: Vector2) -> Vector2i:
 	var k := Vector2i(((nokta - IZGARA_YERI) / KARE).floor())
-	if k.x < 0 or k.y < 0 or k.x >= GENISLIK or k.y >= YUKSEKLIK:
+	if k.x < 0 or k.y < 0 or k.y >= Genel.duzenlenen.size() or k.x >= String(Genel.duzenlenen[0]).length():
 		return Vector2i(-1, -1)
 	return k
 
@@ -256,21 +361,33 @@ func _gui_input(olay: InputEvent) -> void:
 		if kare.x == -1:
 			return
 		_boyuyor = "." if olay.button_index == MOUSE_BUTTON_RIGHT else _secili
+		_hatirla()  # bir sürükleme tek adımda geri alınır
 		_koy(kare, _boyuyor)
+		if Genel.duzenlenen == _gecmis[-1]["harita"]:
+			_gecmis.pop_back()  # hiçbir şey değişmediyse geçmişe yazılmaz
+			_guncelle()
 	elif olay is InputEventMouseButton and not olay.pressed:
 		_boyuyor = ""
-	elif olay is InputEventMouseMotion and _boyuyor != "" and not _boyuyor in ["@", "D"]:
+	elif olay is InputEventMouseMotion and _boyuyor != "" and not _boyuyor in ["@", "D", "K"]:
 		var kare := _kare(olay.position)
 		if kare.x != -1:
 			_koy(kare, _boyuyor)
 
 
+func _unhandled_key_input(olay: InputEvent) -> void:
+	if olay.is_action_pressed("ui_undo") or (olay is InputEventKey and olay.pressed and olay.keycode == KEY_Z
+			and olay.is_command_or_control_pressed()):
+		geri_al()
+		get_viewport().set_input_as_handled()
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("7a1020"))
 	var satirlar: Array = Genel.duzenlenen
-	draw_rect(Rect2(IZGARA_YERI - Vector2(3, 3), Vector2(GENISLIK, YUKSEKLIK) * KARE + Vector2(6, 6)), KONTUR)
-	for y in YUKSEKLIK:
-		for x in GENISLIK:
+	var en: int = String(satirlar[0]).length()
+	draw_rect(Rect2(IZGARA_YERI - Vector2(3, 3), Vector2(en, satirlar.size()) * KARE + Vector2(6, 6)), KONTUR)
+	for y in satirlar.size():
+		for x in en:
 			var c: String = satirlar[y][x]
 			var yer := Rect2(IZGARA_YERI + Vector2(x, y) * KARE, Vector2(KARE, KARE))
 			var zemin: String = "kirmizi" if (x + y) % 2 == 0 else "."
@@ -282,7 +399,9 @@ func _draw() -> void:
 				draw_rect(yer, [Color("dcc9a6"), Color("efe3cc")][(x + y) % 2])
 			elif _cizimler.has(zemin):
 				draw_texture_rect(_cizimler[zemin], yer, false)
-			if not c in "#.~" and _cizimler.has(c):
+			if c in "K:":
+				_yolu_ciz(satirlar, Vector2i(x, y), yer)
+			if not c in "#.~:" and _cizimler.has(c):
 				draw_texture_rect(_cizimler[c], yer, false)
 	# Palet
 	for i in _palet.size():
@@ -293,7 +412,23 @@ func _draw() -> void:
 		draw_rect(yer, KONTUR, false, 1.0)
 		if _cizimler.has(c):
 			draw_texture_rect(_cizimler[c], yer.grow(-2), false)
+		elif c == ":":
+			_yolu_ciz(["...", ".:.", "..."], Vector2i(1, 1), yer.grow(-2))
 	var ad: String = ARAC_ADLARI.get(_secili, "")
 	ad = tr(ad) if ad != "" else Bolumler.malzeme_adi(Harita.MALZEMELER[_secili])
 	draw_string(Tema.baslik_yazisi(), Vector2(PALET_YERI.x, 24), tr("Seçili: %s") % ad,
 			HORIZONTAL_ALIGNMENT_LEFT, 182, 10, Tema.UN_BEYAZI)
+
+
+## Kedi yolunun karesi: komşu yol karelerine uzanan kesik çizgi ve ortada bir pati izi.
+func _yolu_ciz(satirlar: Array, kare: Vector2i, yer: Rect2) -> void:
+	var renk := Color(KONTUR, 0.45)
+	var orta := yer.get_center()
+	for yon in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+		var k: Vector2i = kare + yon
+		if k.y >= 0 and k.y < satirlar.size() and k.x >= 0 and k.x < String(satirlar[k.y]).length() \
+				and String(satirlar[k.y])[k.x] in "K:":
+			draw_dashed_line(orta, orta + Vector2(yon) * yer.size.x / 2, renk, 2.0, 3.0)
+	draw_circle(orta + Vector2(0, 1.5), yer.size.x * 0.14, renk)
+	for i in 3:
+		draw_circle(orta + Vector2((i - 1) * yer.size.x * 0.16, -yer.size.x * 0.17), yer.size.x * 0.06, renk)

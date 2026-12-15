@@ -45,3 +45,38 @@ func test_ozel_bolum_oynanir() -> void:
 	esit(b.tarif, ["sos", "peynir", "mantar"], "tarifi")
 	esit(Bolumler.cozum(Bolumler.OZEL_NO), "", "kayıtlı çözüm yok")
 	Bolumler.ozel = {}
+
+
+func _ornek() -> Array:
+	return ["#######", "#@.D.F#", "#.s...#", "#######"]
+
+
+func test_kedi_yolu_sorunlari_anlasilir() -> void:
+	var temel := _ornek()
+	esit(Duzenleyici.sorun(temel), "", "kedisiz harita olur")
+	esit(Duzenleyici.sorun(["#######", "#@.D.F#", "#.sK::#", "#######"]), "", "düz kedi yolu olur")
+	esit(Duzenleyici.sorun(["#######", "#@.D.F#", "#.s.::#", "#######"]), "Kedi yoluna bir kedi koy.", "kedisiz yol")
+	esit(Duzenleyici.sorun(["#######", "#@.D.F#", "#.sK:K#", "#######"]), "Bir yolda tek kedi olmalı.", "iki kedi")
+	esit(Duzenleyici.sorun(["########", "#@.D..F#", "#s.K:..#", "#..::..#", "########"]),
+			"Kedi yolu halka olmamalı: iki ucu olsun.", "halka")
+	esit(Duzenleyici.sorun(["########", "#@.D..F#", "#s.:K:.#", "#...:..#", "########"]),
+			"Kedi yolu dallanmamalı.", "dallanan yol")
+
+
+func test_boyutlandirma_kenarlari_duvar_icini_korur() -> void:
+	var buyuk := Duzenleyici.boyutlandir(_ornek(), 9, 5)
+	esit(buyuk, ["#########", "#@.D.F..#", "#.s.....#", "#.......#", "#########"], "büyütünce eski kenar zemine döner")
+	esit(Duzenleyici.boyutlandir(buyuk, 7, 4), _ornek(), "küçültünce geri gelir")
+	esit(Duzenleyici.boyutlandir(_ornek(), 5, 4), ["#####", "#@.D#", "#.s.#", "#####"], "dışarıda kalan fırın gider")
+
+
+func test_zorluk_kitaptaki_bolumlere_gore() -> void:
+	esit(Duzenleyici.zorluk(10), "Kolay", "kısa")
+	esit(Duzenleyici.zorluk(40), "Orta", "ortalama")
+	esit(Duzenleyici.zorluk(48), "Zor", "uzun")
+	esit(Duzenleyici.zorluk(90), "Çok zor", "çok uzun")
+
+
+func test_kedili_harita_kodla_gider() -> void:
+	var harita := ["#######", "#@.D.F#", "#.sK::#", "#######"]
+	esit(Duzenleyici.koddan(Duzenleyici.kod(harita, 9))["harita"], harita, "kedi ve yolu kodda kalır")

@@ -997,14 +997,19 @@ oyunun adresi.
 
 ### Bölüm Düzenleyici
 
-Bölüm kitabının üstündeki "Mutfağını kur" düğmesi düzenleyiciyi açar. Oyuncu 12x8'lik bir ızgaraya
-paletten duvar, zemin, aşçı, hamur, fırın, yağlı zemin, istasyonlar ve malzemeler koyar (sol tık
-koyar, sürükleyince boyar, sağ tık siler). Tarif haritadaki malzemelerden çıkar; bütün gelenler
+Bölüm kitabının üstündeki "Mutfağını kur" düğmesi düzenleyiciyi açar. Oyuncu en çok 12x8, en az 5x4
+karelik bir ızgaraya (boyut düğmeleriyle; kenarlar hep duvar) paletten duvar, zemin, aşçı, hamur,
+fırın, yağlı zemin, istasyonlar, kedi ve kedi yolu, malzemeler koyar (sol tık koyar, sürükleyince
+boyar, sağ tık siler). "Geri al" ya da Ctrl+Z son fırça darbesini, temizlemeyi ya da boyut
+değişikliğini geri alır. Kedi yolu kurallara uymazsa sorun açıkça yazar: dallanmamalı, halka
+olmamalı, her yolda tek kedi olmalı. Tarif haritadaki malzemelerden çıkar; bütün gelenler
 işlenmiş hâlleriyle tarife girer. "Pişir ve dene" haritayı oynatır. Paylaşmak için önce yapanın
 kendisi pizzayı pişirmeli: böylece paylaşılan her harita çözülebilir. Paylaşma kodu haritayla
 yapanın hamle sayısını taşır (`PZ1.` ile başlar). Web sürümünde kod bir bağlantıya eklenir
 (`?harita=...`), bağlantıyı açan doğrudan o mutfağı oynar. Bilgisayarda kod panoya kopyalanır,
-arkadaş "Kod yapıştır" ile açar. Bitirince yapanın hamle sayısıyla karşılaştırma görünür; yıldız
+arkadaş "Kod yapıştır" ile açar. Pişirdikten sonra bir zorluk tahmini görünür: yapanın hamle
+sayısı kitaptaki bölümlerin en kısa çözümlerinin ilk çeyreğindeyse Kolay, yarısındaysa Orta,
+%80'indeyse Zor, ötesindeyse Çok zor. Bitirince yapanın hamle sayısıyla karşılaştırma görünür; yıldız
 verilmez.
 
 ### Siparişlerde Günün Pizzası ve Usta İşi
