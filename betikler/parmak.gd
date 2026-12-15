@@ -20,6 +20,7 @@ var _basili := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	acik = DisplayServer.is_touchscreen_available() and DisplayServer.get_name() != "headless"
+	_iz({"acik": acik})
 
 
 func _input(olay: InputEvent) -> void:
@@ -30,6 +31,8 @@ func _input(olay: InputEvent) -> void:
 		if fare.pressed:
 			_kayma = hedef(get_tree().root, fare.position) - fare.position
 			_basili = true
+			_iz({"acik": acik, "nokta": str(fare.position), "kayma": str(_kayma),
+					"ustteki": str(_ustteki(_siradakiler(get_tree().root), fare.position))})
 		_kaydir(fare)
 		if not fare.pressed:
 			_basili = false
@@ -38,6 +41,12 @@ func _input(olay: InputEvent) -> void:
 	var hareket := olay as InputEventMouseMotion
 	if hareket and _basili:
 		_kaydir(hareket)
+
+
+## Web'de son dokunuşun hesabı tarayıcıda window.parmak'ta durur: telefonda neden yakalanmadığını görmek için.
+func _iz(bilgi: Dictionary) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.parmak = %s" % JSON.stringify(bilgi))
 
 
 func _kaydir(olay: InputEventMouse) -> void:
