@@ -977,6 +977,15 @@ FP...m.#
   19-50. bölümlerin ayrı bir sürümü var: yalnızca onlar değişince yalnızca onların rekorları ve
   siparişleri atılır; ilk 18 bölüm, bahşiş ve dükkân kalır.
 
+### Günün Pizzası
+
+Bölüm kitabının üstündeki Günün Pizzası düğmesi her gün yeni, kısa bir bölüm açar. Herkes aynı gün
+aynı bölümü oynar. Bölümler `betikler/gunluk.gd`'deki havuzdan sırayla gelir, havuz bitince başa
+döner. Havuzu `araclar/gunluk/havuz.py` çözücünün üreticisiyle kurar: bölümlerdeki tariflerden biri
+seçilir, malzemelerden biri bazen bütün hâliyle ve istasyonuyla gelir, bazen zemin yağlıdır. Her
+harita 18-42 hamlede çözülür ve en kısa çözümü kayıtlıdır (ipucu da çalışır). O günün en iyi hamlesi
+kayıtta tarihle durur. Bölüm sıralamasına karışmaz, sonraki bölümü açmaz.
+
 ### Yıldızlar
 
 Yıldızlar, bölümün en kısa çözümüne (yukarıdaki haritalarda yazan hamle sayısı) göre verilir:

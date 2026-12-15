@@ -62,7 +62,23 @@ func _ready() -> void:
 	siparisler.focus_mode = Control.FOCUS_NONE
 	siparisler.add_theme_font_size_override("font_size", 9)
 	add_child(siparisler)
-	siparisler.position = Vector2((get_viewport_rect().size.x - siparisler.get_combined_minimum_size().x) / 2, 2)
+	# Günün Pizzası: Siparişler'in yanında, peynir sarısı; bugün bittiyse yanında rekor.
+	var bugun_rekor: int = Genel.en_iyi(Bolumler.GUNLUK_NO)
+	var gunluk := Tema.dugme(tr("Günün Pizzası") + ("  ✓ %d" % bugun_rekor if bugun_rekor > 0 else ""),
+			Genel.gunun_pizzasi)
+	gunluk.focus_mode = Control.FOCUS_NONE
+	gunluk.add_theme_font_size_override("font_size", 9)
+	gunluk.tooltip_text = tr("Her gün yeni, kısa bir bölüm: %s") % Bolumler.Gunluk.bolum()["ad"]
+	for durum in ["normal", "hover", "pressed"]:
+		var kutu := (gunluk.get_theme_stylebox(durum) as StyleBoxFlat).duplicate() as StyleBoxFlat
+		kutu.bg_color = Tema.PEYNIR_SARISI.lightened(0.15 if durum == "hover" else 0.0)
+		kutu.border_color = Tema.KONTUR
+		kutu.set_border_width_all(2)
+		gunluk.add_theme_stylebox_override(durum, kutu)
+	add_child(gunluk)
+	var genislik := siparisler.get_combined_minimum_size().x + 6 + gunluk.get_combined_minimum_size().x
+	siparisler.position = Vector2((get_viewport_rect().size.x - genislik) / 2, 2)
+	gunluk.position = siparisler.position + Vector2(siparisler.get_combined_minimum_size().x + 6, 0)
 
 	var toplam := 0
 	for no in range(1, Bolumler.sayi() + 1):

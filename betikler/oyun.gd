@@ -470,7 +470,7 @@ func _duraklat() -> void:
 		icerik.remove_child(eski)
 		eski.queue_free()
 	icerik.add_theme_constant_override("separation", 4)  # altı düğme ekrana sığsın
-	icerik.add_child(Tema.yazi("%d. %s" % [bolum_no, Bolumler.bolum_adi(bolum_no)], KIRMIZI, 15, true))
+	icerik.add_child(Tema.yazi(_bolum_basligi(), KIRMIZI, 15, true))
 	var devam := Tema.dugme(tr("Devam et"), _devam)
 	Tema.birincil_yap(devam)
 	icerik.add_child(devam)
@@ -488,7 +488,7 @@ func _duraklat() -> void:
 		icerik.add_child(izle)
 	icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	icerik.add_child(Tema.dugme(tr("Ana menü"), func(): Genel.ekrana_git(Genel.ANA_MENU)))
-	var onceki_var := bolum_no > 1
+	var onceki_var := bolum_no > 1 and bolum_no <= Bolumler.sayi()
 	var sonraki_var := bolum_no < Bolumler.sayi() and Genel.ilerleme.acik_mi(bolum_no + 1)
 	if onceki_var or sonraki_var:
 		icerik.add_child(HSeparator.new())
@@ -540,10 +540,10 @@ func _bolum_sonunu_goster() -> void:
 	if _cozum_izlendi:
 		_izlenmis_bolum_sonu()
 		return
-	var onceki := Genel.ilerleme.en_iyi(bolum_no)
+	var onceki := Genel.en_iyi(bolum_no)
 	var rekor := Genel.bolum_bitti(bolum_no, bolum.hamle)
-	var en_kisa: int = Bolumler.LISTE[bolum_no - 1]["en_kisa"]
-	var son_bolum := bolum_no == Bolumler.sayi()
+	var en_kisa: int = Bolumler.bilgi(bolum_no)["en_kisa"]
+	var son_bolum := bolum_no >= Bolumler.sayi()  # Günün Pizzası'ndan sonra da sonraki bölüm yok
 
 	var icerik: VBoxContainer = _bolum_sonu.get_meta("icerik")
 	for eski in icerik.get_children():
@@ -564,7 +564,9 @@ func _bolum_sonunu_goster() -> void:
 		icerik.add_child(Tema.yazi(tr("%d yıldız için en fazla %d hamle") % [yildiz + 1, hedef], KONTUR))
 	if rekor and onceki != -1:
 		icerik.add_child(Tema.yazi(tr("Yeni rekor! (önceki: %d)") % onceki, FESLEGEN_YESILI))
-	if son_bolum:
+	if bolum_no == Bolumler.GUNLUK_NO:
+		icerik.add_child(Tema.yazi(tr("Yarın yeni bir Günün Pizzası var."), FESLEGEN_YESILI))
+	elif son_bolum:
 		icerik.add_child(Tema.yazi(tr("Bütün bölümler bitti!"), FESLEGEN_YESILI))
 	var ilk: Button
 	if not son_bolum:
@@ -1120,11 +1122,18 @@ func _tarif_kartini_ciz() -> void:
 		_yazi_ciz(Vector2(9, y + 11 + SATIR), tr("Z: geri al"), KONTUR)
 
 
+## "12. Margherita"; Günün Pizzası'nda numarasız: "Günün Pizzası: Margherita".
+func _bolum_basligi() -> String:
+	if bolum_no == Bolumler.GUNLUK_NO:
+		return Bolumler.bolum_adi(bolum_no)
+	return "%d. %s" % [bolum_no, Bolumler.bolum_adi(bolum_no)]
+
+
 ## Sağ üstte, duraklat düğmesinin solunda: bölümün numarası ve adı, altında hamle sayısı.
 func _sag_ustu_ciz() -> void:
 	var sag := EKRAN.x - 32
 	draw_string(Tema.baslik_yazisi(), Vector2(sag - 160, 16),
-			"%d. %s" % [bolum_no, Bolumler.bolum_adi(bolum_no)], HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
+			_bolum_basligi(), HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
 	_yazi_ciz(Vector2(sag - 100, 29), tr("Hamle: %d") % bolum.hamle, PEYNIR_SARISI,
 			HORIZONTAL_ALIGNMENT_RIGHT, 100)
 	if not _siparis.is_empty():

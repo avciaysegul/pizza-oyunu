@@ -108,3 +108,16 @@ func test_dosya_yoksa_ya_da_bozuksa_bos_baslar() -> void:
 	i.yukle(TEST_DOSYASI)
 	yanlis(i.bitti_mi(1), "bozuk dosya")
 	DirAccess.remove_absolute(TEST_DOSYASI)
+
+
+func test_gunun_pizzasi_rekoru_tarihe_gore_kaydedilir() -> void:
+	var i := Ilerleme.new()
+	esit(i.gunluk_en_iyi("2026-12-15"), -1, "bitmemiş gün")
+	dogru(i.gunluk_bitti("2026-12-15", 30), "ilk bitiş rekor")
+	yanlis(i.gunluk_bitti("2026-12-15", 31), "daha uzunu rekor değil")
+	dogru(i.gunluk_bitti("2026-12-15", 25), "daha kısası rekor")
+	var j := Ilerleme.new()
+	j.sozlukten(JSON.parse_string(JSON.stringify(i.sozluk())))
+	esit(j.gunluk_en_iyi("2026-12-15"), 25, "kayıttan geri gelir")
+	esit(j.gunluk_en_iyi("2026-12-16"), -1, "başka gün ayrı")
+	yanlis(j.bitti_mi(1000), "günlük rekor bölüm listesine karışmaz")

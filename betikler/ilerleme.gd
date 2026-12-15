@@ -29,6 +29,8 @@ var alinanlar: Array = []
 var depodakiler: Array = []
 var bahsis := 0
 var teslim_sayisi := 0
+## Günün Pizzası rekorları: tarih ("2026-12-15") -> o günün bölümündeki en az hamle.
+var gunluk := {}
 
 
 func bitti_mi(no: int) -> bool:
@@ -52,6 +54,19 @@ func bolum_bitti(no: int, hamle: int) -> bool:
 	return true
 
 
+## Günün Pizzası bitince çağrılır; bolum_bitti gibi, ama rekor tarihe göre tutulur.
+func gunluk_bitti(tarih: String, hamle: int) -> bool:
+	if gunluk.has(tarih) and gunluk[tarih] <= hamle:
+		return false
+	gunluk[tarih] = hamle
+	return true
+
+
+## O günün Günün Pizzası rekoru; o gün bitmediyse -1.
+func gunluk_en_iyi(tarih: String) -> int:
+	return gunluk.get(tarih, -1)
+
+
 ## 1..bolum_sayisi arasında açık olan en büyük bölüm numarası.
 func son_acik(bolum_sayisi: int) -> int:
 	var no := 1
@@ -66,7 +81,7 @@ func sozluk() -> Dictionary:
 		en_iyi_metin[str(no)] = _en_iyi[no]
 	return {"surum": SURUM, "yeni_surum": YENI_SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
 			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "gun": gun.duplicate(true),
-			"alinanlar": alinanlar.duplicate(), "depodakiler": depodakiler.duplicate()}
+			"alinanlar": alinanlar.duplicate(), "depodakiler": depodakiler.duplicate(), "gunluk": gunluk.duplicate()}
 
 
 static func _bos_gun() -> Dictionary:
@@ -82,6 +97,7 @@ func sozlukten(veri: Variant) -> void:
 	gun = _bos_gun()
 	alinanlar = []
 	depodakiler = []
+	gunluk = {}
 	if not veri is Dictionary or not veri.get("en_iyi") is Dictionary:
 		return
 	var surum: Variant = veri.get("surum")
@@ -108,6 +124,11 @@ func sozlukten(veri: Variant) -> void:
 		for id in veri["alinanlar"]:
 			if id is String and not id in alinanlar:
 				alinanlar.append(id)
+	if veri.get("gunluk") is Dictionary:
+		for tarih in veri["gunluk"]:
+			var hamle := _sayi(veri["gunluk"][tarih])
+			if tarih is String and tarih.length() == 10 and hamle > 0:
+				gunluk[tarih] = hamle
 	if veri.get("depodakiler") is Array:
 		for id in veri["depodakiler"]:
 			if id is String and id in alinanlar and not id in depodakiler:

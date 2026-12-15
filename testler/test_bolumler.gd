@@ -136,3 +136,34 @@ func test_ipucu_yoldan_cikinca_geri_aldirir() -> void:
 		dogru(Ipucu.bul(1, b).has("yon"), "geri alınca yola dönülür")
 	else:
 		dogru(ipucu.has("yon"), "ya da hâlâ yolda")
+
+
+func test_gunun_pizzalari_kayitli_cozumle_biter() -> void:
+	var Gunluk = load("res://betikler/gunluk.gd")
+	dogru(Gunluk.LISTE.size() >= 4, "havuzda bölüm var")
+	var adlar := {}
+	for b in Bolumler.LISTE:
+		adlar[b["ad"]] = true
+	for i in Gunluk.LISTE.size():
+		var g: Dictionary = Gunluk.LISTE[i]
+		dogru(adlar.has(g["ad"]), "günlük %d: adı bir bölümün pizzası (%s)" % [i, g["ad"]])
+		var bolum := Harita.oku("\n".join(PackedStringArray(g["harita"])), g["tarif"])
+		for ok in g["cozum"]:
+			bolum.hamle_yap(OKLAR[ok])
+		dogru(bolum.bitti and not bolum.bozuk, "günlük %d çözümüyle biter" % i)
+		esit(bolum.hamle, g["en_kisa"], "günlük %d en kısa çözüm" % i)
+
+
+func test_gunun_pizzasi_tarihe_gore_sirayla_gelir() -> void:
+	var Gunluk = load("res://betikler/gunluk.gd")
+	esit(Gunluk.gun_sirasi(Gunluk.BASLANGIC), 0, "başlangıç günü 0")
+	esit(Gunluk.gun_sirasi("2027-01-01"), 17, "17 gün sonra")
+	esit(Gunluk.gun_sirasi("2026-12-14"), -1, "önceki gün")
+	esit(Gunluk.bolum(Gunluk.BASLANGIC)["harita"], Gunluk.LISTE[0]["harita"], "ilk gün ilk bölüm")
+	var n: int = Gunluk.LISTE.size()
+	var sonraki: String = Time.get_date_string_from_unix_time(
+			Time.get_unix_time_from_datetime_string(Gunluk.BASLANGIC + "T12:00:00") + n * 86400)
+	esit(Gunluk.bolum(sonraki)["harita"], Gunluk.LISTE[0]["harita"], "havuz bitince başa döner")
+	var bugun := Bolumler.yukle(Bolumler.GUNLUK_NO)
+	dogru(bugun != null, "bugünün bölümü yüklenir")
+	dogru(Bolumler.bolum_adi(Bolumler.GUNLUK_NO).contains(Gunluk.bolum()["ad"]), "adında pizzanın adı")

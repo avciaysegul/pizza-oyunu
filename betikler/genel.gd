@@ -3,6 +3,8 @@ extends Node
 ## Proje ayarlarında "Genel" adıyla otomatik yüklenir (Proje > Proje Ayarları > Globals).
 
 const Ilerleme := preload("res://betikler/ilerleme.gd")
+const Bolumler := preload("res://betikler/bolumler.gd")
+const Gunluk := preload("res://betikler/gunluk.gd")
 
 const ANA_MENU := "res://sahneler/menu.tscn"
 const BOLUM_SECME := "res://sahneler/bolum_secme.tscn"
@@ -27,10 +29,23 @@ func _ready() -> void:
 
 ## Bölüm bitince çağrılır: ilerlemeyi kaydeder. Yeni rekorsa true döner.
 func bolum_bitti(no: int, hamle: int) -> bool:
-	var rekor := ilerleme.bolum_bitti(no, hamle)
+	var rekor := ilerleme.gunluk_bitti(Gunluk.bugun(), hamle) if no == Bolumler.GUNLUK_NO \
+			else ilerleme.bolum_bitti(no, hamle)
 	if rekor:
 		ilerleme.kaydet()
 	return rekor
+
+
+## Bölümdeki en az hamle (Günün Pizzası'nda bugünkü); hiç bitmediyse -1.
+func en_iyi(no: int) -> int:
+	return ilerleme.gunluk_en_iyi(Gunluk.bugun()) if no == Bolumler.GUNLUK_NO else ilerleme.en_iyi(no)
+
+
+## Bugünün Günün Pizzası'nı oynatır.
+func gunun_pizzasi() -> void:
+	aktif_siparis = -1
+	secili_bolum = Bolumler.GUNLUK_NO
+	ekrana_git(OYUN)
 
 
 ## Tahtadaki bir siparişi alır: bölümü onun bölümü yapıp oyuna geçer.

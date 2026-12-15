@@ -6,6 +6,10 @@ extends RefCounted
 
 const Harita := preload("res://betikler/harita.gd")
 const Bolum := preload("res://betikler/bolum.gd")
+const Gunluk := preload("res://betikler/gunluk.gd")
+
+## Günün Pizzası'nın bölüm numarası: LISTE'de değil, Gunluk'tan gelir (bilgi()).
+const GUNLUK_NO := 1000
 
 ## Mutfakların adları, sırayla (belgeler/TASARIM.md > Oynanış).
 const MUTFAKLAR := ["Mahalle Pizzacısı", "Usta Mutfağı", "Kalabalık Akşam", "Gece Vardiyası", "Kasap Tezgâhı",
@@ -878,7 +882,16 @@ static func etiketler(no: int) -> Array:
 
 ## Bölümün ekranda görünen adı, seçili dilde.
 static func bolum_adi(no: int) -> String:
-	return TranslationServer.translate(LISTE[no - 1]["ad"])
+	if no == GUNLUK_NO:
+		return TranslationServer.translate("Günün Pizzası: %s") % TranslationServer.translate(bilgi(no)["ad"])
+	return TranslationServer.translate(bilgi(no)["ad"])
+
+
+## Bölümün bilgileri (LISTE'deki gibi): no 1..sayi() ya da GUNLUK_NO (bugünün bölümü).
+static func bilgi(no: int) -> Dictionary:
+	if no == GUNLUK_NO:
+		return Gunluk.bolum()
+	return LISTE[no - 1]
 
 
 ## Mutfağın adı ve menü kartındaki notu, seçili dilde. mutfak: 1'den başlar.
@@ -905,6 +918,8 @@ static func pizza_katmanlari(malzemeler: Array, tarif: Array) -> Array:
 
 ## Bu bölüm bir mutfağın ilk bölümüyse o mutfağın tanıtımı (MUTFAK_TANITIMLARI); değilse boş.
 static func tanitim(no: int) -> Dictionary:
+	if no < 1 or no > sayi():
+		return {}
 	var mutfak: int = LISTE[no - 1]["mutfak"]
 	if no > 1 and LISTE[no - 2]["mutfak"] == mutfak:
 		return {}
@@ -921,23 +936,23 @@ static func sayi() -> int:
 
 ## no: 1'den başlayan bölüm numarası.
 static func harita_metni(no: int) -> String:
-	return "\n".join(PackedStringArray(LISTE[no - 1]["harita"]))
+	return "\n".join(PackedStringArray(bilgi(no)["harita"]))
 
 
 ## Bölümün en kısa çözümü, ok dizisi olarak (↑↓←→).
 static func cozum(no: int) -> String:
-	return LISTE[no - 1].get("cozum", "")
+	return bilgi(no).get("cozum", "")
 
 
 ## no: 1'den başlayan bölüm numarası.
 static func yukle(no: int) -> Bolum:
-	return Harita.oku(harita_metni(no), LISTE[no - 1]["tarif"])
+	return Harita.oku(harita_metni(no), bilgi(no)["tarif"])
 
 
 ## Bölüm sonunda verilen yıldız (1-3). En kısa çözüm kadar hamle 3 yıldız; en kısa çözümün
 ## yarısından (yukarı yuvarlanır) fazla olmayan fazlalık 2 yıldız; daha fazlası 1 yıldız.
 static func yildiz(no: int, hamle: int) -> int:
-	var en_kisa: int = LISTE[no - 1]["en_kisa"]
+	var en_kisa: int = bilgi(no)["en_kisa"]
 	if hamle <= en_kisa:
 		return 3
 	if hamle <= iki_yildiz_siniri(no):
@@ -947,5 +962,5 @@ static func yildiz(no: int, hamle: int) -> int:
 
 ## 2 yıldız için en fazla kaç hamle yapılabilir.
 static func iki_yildiz_siniri(no: int) -> int:
-	var en_kisa: int = LISTE[no - 1]["en_kisa"]
+	var en_kisa: int = bilgi(no)["en_kisa"]
 	return en_kisa + ceili(en_kisa / 2.0)

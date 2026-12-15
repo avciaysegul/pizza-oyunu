@@ -80,6 +80,10 @@ const INGILIZCE := {
 	"Sıradaki hamleyi göster (H). Her ipucu %d hamle sayılır.": "Show the next move (H). Each hint counts as %d moves.",
 	"Çözüme dönmek için %d hamle geri al (Z).": "Undo %d moves (Z) to get back on track.",
 	"Bu yoldan çözüm yok gibi: baştan başla (R).": "No way forward from here: restart (R).",
+	"Günün Pizzası": "Pizza of the Day",
+	"Günün Pizzası: %s": "Pizza of the Day: %s",
+	"Her gün yeni, kısa bir bölüm: %s": "A new short level every day: %s",
+	"Yarın yeni bir Günün Pizzası var.": "A new Pizza of the Day comes tomorrow.",
 	# Mutfak tanıtım kartları
 	"Yeni mutfak: %s": "New kitchen: %s",
 	"Başla": "Start",
