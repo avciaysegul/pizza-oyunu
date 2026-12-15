@@ -19,10 +19,12 @@ const YESIL_TEBESIR := Color("9fdc8c")
 const SATIR_Y := 72.0
 const SATIR_BOYU := 43.0
 const DEPO_SATIRI := 34.0
+const DEPO_SAYFASI := 20  # dört sütun, beş sıra
 const SEKMELER := ["yukseltme", "sus", "kaldirim", "asci", "kedi", "depo"]
 
 var _satirlar: Array = []
 var _kayan_yazilar: Array = []  # [konum, metin, yaş]
+var _depo_sayfasi := 0  # Depo'da bir sayfaya DEPO_SAYFASI süs sığar
 var _sekme := "yukseltme"
 var _sekmeler := {}  # tür -> Button
 
@@ -83,8 +85,11 @@ func _sekmeyi_ac(tur: String) -> void:
 
 ## Depo: alınan bütün süsler; her biri dükkânın önünde ya da depoda.
 func _depoyu_diz() -> void:
-	var susler := Dukkan.alinan_susler(Genel.ilerleme)
-	var sutun := 3 if susler.size() <= 15 else 4  # çok süs varsa dört sütun
+	var hepsi := Dukkan.alinan_susler(Genel.ilerleme)
+	var sayfa_sayisi := maxi(1, ceili(hepsi.size() / float(DEPO_SAYFASI)))
+	_depo_sayfasi = clampi(_depo_sayfasi, 0, sayfa_sayisi - 1)
+	var susler := hepsi.slice(_depo_sayfasi * DEPO_SAYFASI, (_depo_sayfasi + 1) * DEPO_SAYFASI)
+	var sutun := 3 if hepsi.size() <= 15 else 4  # çok süs varsa dört sütun
 	var en := (TAHTA.size.x - 24) / sutun
 	for i in susler.size():
 		var satir := Satir.new(susler[i], true)
@@ -93,8 +98,21 @@ func _depoyu_diz() -> void:
 		satir.pressed.connect(_yerini_degistir.bind(satir))
 		add_child(satir)
 		_satirlar.append(satir)
-	if not _satirlar.is_empty():
-		_satirlar[0].grab_focus()
+	var ilk_satir: Control = _satirlar[0] if not _satirlar.is_empty() else null
+	if sayfa_sayisi > 1:  # sayfalar arasında tebeşir oklar
+		for yon in [-1, 1]:
+			var ok := Sekme.new(tr("◀ önceki sayfa") if yon < 0 else tr("sonraki sayfa ▶"))
+			ok.position = Vector2(TAHTA.position.x + 10 if yon < 0 else TAHTA.end.x - 10 - ok.size.x, TAHTA.end.y - 21)
+			ok.disabled = (_depo_sayfasi == 0) if yon < 0 else (_depo_sayfasi == sayfa_sayisi - 1)
+			ok.visible = not ok.disabled
+			ok.pressed.connect(func():
+				_depo_sayfasi += yon
+				Ses.cal("kayma")
+				_sekmeyi_ac("depo"))
+			add_child(ok)
+			_satirlar.append(ok)
+	if ilk_satir:
+		ilk_satir.grab_focus()
 	else:
 		_sekmeler["depo"].grab_focus()
 	queue_redraw()
@@ -175,7 +193,10 @@ func _draw() -> void:
 			ipucu = tr("Bahşişini dükkânına yatır. Bölümler yalnızca pizza yaparak açılır.")
 		"depo":
 			ipucu = tr("Bir süse basınca dükkânın önünden kaldırılır ya da yerine konur.")
-			if _satirlar.is_empty():
+			var sayi := Dukkan.alinan_susler(Genel.ilerleme).size()
+			if sayi > DEPO_SAYFASI:
+				ipucu = tr("sayfa %d / %d") % [_depo_sayfasi + 1, ceili(sayi / float(DEPO_SAYFASI))] + "   ·   " + ipucu
+			if _satirlar.is_empty():  # (sayfa okları yalnızca süs varken çıkar)
 				draw_string(metin, Vector2(TAHTA.position.x, TAHTA.get_center().y), tr("Depo boş. Aldığın süsler burada durur."),
 						HORIZONTAL_ALIGNMENT_CENTER, TAHTA.size.x, 10, SOLUK_TEBESIR)
 		_:
@@ -483,6 +504,67 @@ class Satir extends Button:
 				draw_arc(m + Vector2(0, 0), 8.0, PI, TAU, 12, PEMBE_TEBESIR, 1.5)
 				for dx in [-6.0, 0.0, 6.0]:
 					draw_line(m + Vector2(dx, 2), m + Vector2(dx, 8), SOLUK_TEBESIR, 1.0)
+			"sarimsak":
+				draw_line(m + Vector2(0, -12), m + Vector2(0, 10), SOLUK_TEBESIR, 1.0)
+				for i in 4:
+					draw_arc(m + Vector2(-3.0 if i % 2 == 0 else 3.0, -7 + i * 5), 3.2, 0, TAU, 10, renk, 1.2)
+			"can":
+				draw_polyline(PackedVector2Array([m + Vector2(-3, -8), m + Vector2(3, -8), m + Vector2(5, 2),
+						m + Vector2(9, 6), m + Vector2(-9, 6), m + Vector2(-5, 2), m + Vector2(-3, -8)]), SARI_TEBESIR, k)
+				draw_circle(m + Vector2(0, 9), 2.0, SARI_TEBESIR)
+				draw_arc(m + Vector2(0, -2), 13.0, -0.5, 0.3, 5, SOLUK_TEBESIR, 1.0)
+			"saat":
+				draw_arc(m, 10.0, 0, TAU, 20, renk, k)
+				draw_line(m, m + Vector2(0, -7), renk, k)
+				draw_line(m, m + Vector2(5, 2), renk, k)
+				draw_circle(m, 1.5, PEMBE_TEBESIR)
+			"bayrak":
+				draw_line(m + Vector2(-10, 10), m + Vector2(6, -10), renk, k)
+				draw_rect(Rect2(m + Vector2(-3, -8), Vector2(5, 13)), YESIL_TEBESIR)
+				draw_rect(Rect2(m + Vector2(2, -8), Vector2(5, 13)), TEBESIR)
+				draw_rect(Rect2(m + Vector2(7, -8), Vector2(5, 13)), PEMBE_TEBESIR)
+			"guvercin":
+				draw_polyline(PackedVector2Array([m + Vector2(-10, 2), m + Vector2(-3, -4), m + Vector2(5, -2),
+						m + Vector2(7, 4), m + Vector2(-4, 6), m + Vector2(-10, 2)]), renk, k)
+				draw_arc(m + Vector2(6, -6), 3.5, 0, TAU, 10, renk, k)
+				draw_line(m + Vector2(9, -6), m + Vector2(12, -5), SARI_TEBESIR, k)
+				draw_line(m + Vector2(-2, 6), m + Vector2(-2, 10), PEMBE_TEBESIR, 1.0)
+				draw_line(m + Vector2(2, 6), m + Vector2(2, 10), PEMBE_TEBESIR, 1.0)
+			"gozluk":
+				draw_arc(m + Vector2(-6, 0), 5.0, 0, TAU, 12, renk, k)
+				draw_arc(m + Vector2(6, 0), 5.0, 0, TAU, 12, renk, k)
+				draw_arc(m + Vector2(0, 1), 2.0, PI * 1.1, PI * 1.9, 5, renk, k)
+			"rozet":
+				var y := PackedVector2Array()
+				for i in 11:
+					y.append(m + Vector2.from_angle(-PI / 2 + PI * i / 5.0) * (10.0 if i % 2 == 0 else 4.5))
+				draw_polyline(y, SARI_TEBESIR, k)
+			"elde_kurek":
+				draw_line(m + Vector2(-8, 12), m + Vector2(4, -2), renk, 2.0)
+				draw_rect(Rect2(m + Vector2(1, -12), Vector2(11, 12)), renk, false, k)
+			"dilim":
+				draw_polyline(PackedVector2Array([m + Vector2(-9, -8), m + Vector2(9, -8), m + Vector2(0, 11),
+						m + Vector2(-9, -8)]), SARI_TEBESIR, k)
+				draw_line(m + Vector2(-10, -10), m + Vector2(10, -10), renk, 2.0)
+				for c in [Vector2(-3, -3), Vector2(3, -2), Vector2(0, 3)]:
+					draw_circle(m + c, 1.8, PEMBE_TEBESIR)
+			"fiyonk":
+				for yon in [-1.0, 1.0]:
+					draw_polyline(PackedVector2Array([m, m + Vector2(10 * yon, -7), m + Vector2(10 * yon, 7), m]),
+							PEMBE_TEBESIR, k)
+				draw_circle(m, 3.0, PEMBE_TEBESIR)
+			"balik":
+				draw_polyline(PackedVector2Array([m + Vector2(-10, 0), m + Vector2(-2, -6), m + Vector2(5, -1),
+						m + Vector2(10, -6), m + Vector2(10, 6), m + Vector2(5, 1), m + Vector2(-2, 6), m + Vector2(-10, 0)]),
+						Color("8fc8ff"), k)
+				draw_circle(m + Vector2(-5, -1), 1.2, renk)
+			"kelebek":
+				for yon in [-1.0, 1.0]:
+					draw_polyline(PackedVector2Array([m, m + Vector2(9 * yon, -9), m + Vector2(10 * yon, -1), m]),
+							SARI_TEBESIR, k)
+					draw_polyline(PackedVector2Array([m, m + Vector2(8 * yon, 3), m + Vector2(5 * yon, 9), m]),
+							PEMBE_TEBESIR, k)
+				draw_line(m + Vector2(0, -6), m + Vector2(0, 7), renk, k)
 			"sapka":
 				for dx in [-5, 0, 5]:
 					draw_arc(m + Vector2(dx, -5), 5, PI * 0.9, PI * 2.1, 10, SARI_TEBESIR, k)

@@ -223,13 +223,22 @@ func _draw() -> void:
 	draw_line(Vector2(36, ZEMIN_Y - 20), Vector2(444, ZEMIN_Y - 20), CEPHE_ALT.darkened(0.2), 1.0)
 	var ilerleme = Genel.ilerleme
 	_tabela()
+	if Dukkan.yerinde_mi(ilerleme, "saat"):
+		_duvar_saati(Vector2(402, 39))
 	_tente()
+	if Dukkan.yerinde_mi(ilerleme, "guvercin"):
+		_guvercin(Vector2(378, 48), 1.0, 0.0)
+		_guvercin(Vector2(396, 48), -1.0, 1.7)
 	if Dukkan.yerinde_mi(ilerleme, "neon"):
 		_neon_dilim(Vector2(79, 37))
 	_vitrin()
 	if Dukkan.yerinde_mi(ilerleme, "cicek"):
 		_ciceklik()
 	_kapi_ciz()
+	if Dukkan.yerinde_mi(ilerleme, "can"):
+		_kapi_cani(Vector2(KAPI_YERI.end.x - 12, KAPI_YERI.position.y))
+	if Dukkan.yerinde_mi(ilerleme, "bayrak"):
+		_bayrak(Vector2(441, 124))
 	if Dukkan.yerinde_mi(ilerleme, "fener"):
 		_fener_dizisi()
 	_kaldirim()
@@ -257,6 +266,8 @@ func _draw() -> void:
 		var sepet := Dukkan.yerinde_mi(ilerleme, "yatak")
 		if sepet:
 			_kedi_sepeti(Vector2(kedi.get_center().x, ZEMIN_Y + 5), true)
+		if Dukkan.yerinde_mi(ilerleme, "balik"):
+			_oyuncak_balik(Vector2(kedi.position.x - 15, ZEMIN_Y + 24))
 		if Dukkan.yerinde_mi(ilerleme, "mama"):
 			_mama_kabi(Vector2(kedi.position.x - 2, ZEMIN_Y + 21))
 		if Dukkan.yerinde_mi(ilerleme, "yumak"):
@@ -264,6 +275,12 @@ func _draw() -> void:
 		draw_texture_rect(_cizimler["kedi"], kedi, false)
 		if sepet:
 			_kedi_sepeti(Vector2(kedi.get_center().x, ZEMIN_Y + 5), false)
+		if Dukkan.yerinde_mi(ilerleme, "fiyonk"):
+			draw_set_transform(kedi.position, 0.0, kedi.size / 128.0)
+			_fiyonk(Vector2(100, 22))
+			draw_set_transform(Vector2.ZERO)
+		if Dukkan.yerinde_mi(ilerleme, "kelebek"):
+			_kelebek(kedi.get_center() + Vector2(sin(_zaman * 1.1) * 16.0, -24.0 + sin(_zaman * 2.3) * 5.0))
 		if Dukkan.yerinde_mi(ilerleme, "tasma"):
 			draw_set_transform(kedi.position, 0.0, kedi.size / 128.0)  # kedi çiziminin birimleriyle
 			draw_arc(Vector2(64, 30), 52.0, PI * 0.36, PI * 0.64, 14, KONTUR, 9.0)
@@ -425,6 +442,8 @@ func _vitrin() -> void:
 	_yarim_daire(firin, 30, Color("2b120a").lerp(Color("5a240e"), isik * 0.6))
 	Alev.ciz(self, firin, 46, 27, _zaman)
 	draw_rect(Rect2(cam.position.x, cam.end.y - 4, cam.size.x, 4), Color("8a3b22"))
+	if Dukkan.yerinde_mi(Genel.ilerleme, "sarimsak"):
+		_sarimsak(cam.position + Vector2(10, 0))
 	# Tezgâhın arkasındaki aşçı
 	if _cizimler.has("asci"):
 		# Gülerken her "ha"da hafifçe yukarı esner ve başını geriye atar; ayakları yerinde kalır.
@@ -517,11 +536,144 @@ func _asci_kiyafeti() -> void:
 		draw_polyline(fular + PackedVector2Array([fular[0]]), KONTUR, 2.0)
 		draw_circle(Vector2(64, 86), 4.5, Color("1f8a4c"))
 		draw_arc(Vector2(64, 86), 4.5, 0, TAU, 12, KONTUR, 1.5)
+	if Dukkan.yerinde_mi(ilerleme, "rozet"):  # sol göğüste altın yıldız
+		var yildiz := PackedVector2Array()
+		for i in 10:
+			yildiz.append(Vector2(50, 97) + Vector2.from_angle(-PI / 2 + PI * i / 5.0) * (7.0 if i % 2 == 0 else 3.2))
+		draw_colored_polygon(yildiz, ALTIN)
+		draw_polyline(yildiz + PackedVector2Array([yildiz[0]]), KONTUR, 1.5)
+	if Dukkan.yerinde_mi(ilerleme, "gozluk"):
+		for g in [Vector2(52, 56), Vector2(76, 56)]:
+			draw_arc(g, 8.0, 0, TAU, 18, KONTUR, 2.5)
+			draw_circle(g + Vector2(-3, -3), 1.6, Color(1, 1, 1, 0.6))
+		draw_arc(Vector2(64, 58), 4.0, PI * 1.15, PI * 1.85, 6, KONTUR, 2.0)
+	if Dukkan.yerinde_mi(ilerleme, "elde_kurek"):  # sağ elinde, omzunun üstünden yükselen kürek
+		draw_line(Vector2(104, 112), Vector2(116, 30), Color("6b4226"), 5.0)
+		draw_line(Vector2(104, 112), Vector2(116, 30), Color("a8743f"), 3.0)
+		var kurek := Rect2(106, 2, 22, 26)
+		draw_rect(kurek, Color("c99556"))
+		draw_rect(kurek, KONTUR, false, 2.0)
+		draw_circle(Vector2(104, 106), 8.0, TEN)  # el sapı kavrar
+		draw_arc(Vector2(104, 106), 8.0, 0, TAU, 14, KONTUR, 2.0)
+	if Dukkan.yerinde_mi(ilerleme, "dilim"):  # sol elinde bir dilim pizza
+		var dilim := PackedVector2Array([Vector2(10, 82), Vector2(34, 82), Vector2(22, 104)])
+		draw_colored_polygon(dilim, Color("ffd23f"))
+		draw_rect(Rect2(9, 78, 26, 5), Color("e0a04a"))
+		for c in [Vector2(17, 87), Vector2(26, 89), Vector2(21, 95)]:
+			draw_circle(c, 2.5, KIRMIZI)
+		draw_polyline(PackedVector2Array([Vector2(9, 78), Vector2(35, 78), Vector2(35, 83), Vector2(22, 104),
+				Vector2(9, 83), Vector2(9, 78)]), KONTUR, 1.8)
+		draw_circle(Vector2(24, 104), 8.0, TEN)
+		draw_arc(Vector2(24, 104), 8.0, 0, TAU, 14, KONTUR, 2.0)
 	if Dukkan.yerinde_mi(ilerleme, "biyik"):
 		for yon in [-1.0, 1.0]:  # bıyığın uçları yukarı kıvrılır
 			var uc := Vector2(64 + 21 * yon, 69)
 			draw_arc(uc + Vector2(4 * yon, -4), 5.0, PI * 0.5 if yon > 0 else 0.0,
 					PI * 2.0 if yon > 0 else PI * 1.5, 12, Color("5a3320"), 4.0)
+
+
+## Tabelanın sağında, oyuncunun saatini gösteren yuvarlak duvar saati.
+func _duvar_saati(m: Vector2) -> void:
+	var zaman := Time.get_time_dict_from_system()
+	draw_circle(m, 8.5, KONTUR)
+	draw_circle(m, 7.2, KREM)
+	for i in 12:
+		draw_line(m + Vector2.from_angle(TAU * i / 12.0) * 5.6, m + Vector2.from_angle(TAU * i / 12.0) * 6.6, KONTUR, 0.8)
+	var dakika: float = zaman["minute"] + zaman["second"] / 60.0
+	var saat: float = fmod(zaman["hour"], 12.0) + dakika / 60.0
+	draw_line(m, m + Vector2.from_angle(TAU * saat / 12.0 - PI / 2) * 3.6, KONTUR, 1.5)
+	draw_line(m, m + Vector2.from_angle(TAU * dakika / 60.0 - PI / 2) * 5.4, KONTUR, 1.0)
+	draw_line(m, m + Vector2.from_angle(TAU * zaman["second"] / 60.0 - PI / 2) * 5.8, KIRMIZI, 0.6)
+	draw_circle(m, 1.0, KIRMIZI)
+
+
+## Tentenin üstünde gezinen güvercin; yon: baktığı yan, faz: başını sallama zamanı.
+func _guvercin(ayak: Vector2, yon: float, faz: float) -> void:
+	var gaga := fposmod(_zaman * 1.3 + faz, 3.0) < 0.35  # arada bir eğilip gagalar
+	var bas := ayak + Vector2(5 * yon, -9 + (4.0 if gaga else 0.0))
+	var govde := PackedVector2Array([ayak + Vector2(-7 * yon, -6), ayak + Vector2(-2 * yon, -10),
+			ayak + Vector2(5 * yon, -7), ayak + Vector2(4 * yon, -2), ayak + Vector2(-3 * yon, -1)])
+	draw_colored_polygon(govde, Color("8d95a8"))
+	draw_polyline(govde + PackedVector2Array([govde[0]]), KONTUR, 1.0)
+	draw_line(ayak + Vector2(-1 * yon, -6), ayak + Vector2(3 * yon, -5), Color("6b7284"), 1.5)  # kanat
+	draw_circle(bas, 2.6, Color("7d8598"))
+	draw_arc(bas, 2.6, 0, TAU, 10, KONTUR, 0.8)
+	draw_circle(bas + Vector2(0.8 * yon, -0.6), 0.6, KONTUR)
+	draw_line(bas + Vector2(2.4 * yon, 0.4), bas + Vector2(4 * yon, 1), Color("e0a04a"), 1.2)
+	draw_line(ayak + Vector2(-1, -1), ayak + Vector2(-1, 0), Color("e07a5f"), 1.0)
+	draw_line(ayak + Vector2(1, -1), ayak + Vector2(1, 0), Color("e07a5f"), 1.0)
+
+
+## Kapının üst köşesinde asılı pirinç çan; kapı açılırken sallanır.
+func _kapi_cani(tepe: Vector2) -> void:
+	var sallanma := sin(clampf(_kapi, 0.0, 1.0) * PI) * 0.5 * sin(_zaman * 14.0) + sin(_zaman * 1.4) * 0.04
+	draw_line(tepe, tepe + Vector2(0, 4), KONTUR, 1.0)
+	draw_set_transform(tepe + Vector2(0, 4), sallanma)
+	var can := PackedVector2Array([Vector2(-2.5, 0), Vector2(2.5, 0), Vector2(4, 6), Vector2(6, 9), Vector2(-6, 9),
+			Vector2(-4, 6)])
+	draw_colored_polygon(can, ALTIN)
+	draw_polyline(can + PackedVector2Array([can[0]]), KONTUR, 1.0)
+	draw_line(Vector2(-1.5, 2), Vector2(-2.5, 7), Color(1, 1, 1, 0.5), 1.0)
+	draw_circle(Vector2(0, 10), 1.5, KONTUR)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Cepheden kaldırıma doğru eğik direkte dalgalanan İtalyan bayrağı. dip: direğin duvardaki ucu.
+func _bayrak(dip: Vector2) -> void:
+	var uc := dip + Vector2(26, -20)
+	draw_line(dip, uc, KONTUR, 1.8)
+	draw_circle(uc, 1.6, ALTIN)
+	var renkler := [Color("1f8a4c"), KREM, KIRMIZI]
+	for i in 3:  # direkten sarkan üç şerit, rüzgârla dalgalanır
+		var ust := dip.lerp(uc, 0.35 + i * 0.2)
+		var alt_ust := dip.lerp(uc, 0.55 + i * 0.2)
+		var dalga := sin(_zaman * 3.0 + i * 0.9) * 1.5
+		draw_colored_polygon(PackedVector2Array([ust, alt_ust, alt_ust + Vector2(dalga, 16), ust + Vector2(dalga * 0.6, 16)]),
+				renkler[i])
+	var ilk := dip.lerp(uc, 0.35)
+	var son := dip.lerp(uc, 0.95)
+	draw_polyline(PackedVector2Array([ilk, son, son + Vector2(sin(_zaman * 3.0 + 1.8) * 1.5, 16),
+			ilk + Vector2(sin(_zaman * 3.0) * 0.9, 16), ilk]), KONTUR, 1.0)
+
+
+## Vitrinin köşesinde iple asılı sarımsak örgüsü. tepe: ipin bağlandığı yer.
+func _sarimsak(tepe: Vector2) -> void:
+	draw_line(tepe, tepe + Vector2(0, 34), Color("c9a86a"), 2.0)
+	for i in 6:
+		var m := tepe + Vector2(-3.0 if i % 2 == 0 else 3.0, 7 + i * 5)
+		draw_circle(m, 4.0, Color("f5efe0"))
+		draw_arc(m, 4.0, 0, TAU, 12, KONTUR, 0.8)
+		draw_line(m + Vector2(0, -3), m + Vector2(0, 3), Color("d9c9a8"), 0.8)
+
+
+func _oyuncak_balik(m: Vector2) -> void:
+	var govde := PackedVector2Array([m + Vector2(-6, 0), m + Vector2(-1, -3.5), m + Vector2(5, -1), m + Vector2(8, -4),
+			m + Vector2(8, 4), m + Vector2(5, 1), m + Vector2(-1, 3.5)])
+	draw_colored_polygon(govde, Color("6bd4ff"))
+	draw_polyline(govde + PackedVector2Array([govde[0]]), KONTUR, 1.0)
+	draw_circle(m + Vector2(-3, -0.5), 0.9, KONTUR)
+
+
+## Kedinin kulağındaki pembe fiyonk (kedi çiziminin birimleriyle).
+func _fiyonk(m: Vector2) -> void:
+	var pembe := Color("ff6fae")
+	for yon in [-1.0, 1.0]:
+		var kanat := PackedVector2Array([m, m + Vector2(14 * yon, -9), m + Vector2(14 * yon, 9)])
+		draw_colored_polygon(kanat, pembe)
+		draw_polyline(kanat + PackedVector2Array([kanat[0]]), KONTUR, 3.0)
+	draw_circle(m, 5.0, pembe.darkened(0.15))
+	draw_arc(m, 5.0, 0, TAU, 12, KONTUR, 3.0)
+
+
+## Kedinin başında dönen kelebek: kanatları çırpar.
+func _kelebek(m: Vector2) -> void:
+	var cirp := 0.35 + 0.65 * absf(sin(_zaman * 12.0))
+	for yon in [-1.0, 1.0]:
+		draw_set_transform(m, 0.0, Vector2(cirp * yon, 1.0))
+		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(4, -4), Vector2(5, 0), Vector2(0, 1)]), Color("ffb347"))
+		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(4, 1), Vector2(3, 4)]), Color("ff7f50"))
+	draw_set_transform(Vector2.ZERO)
+	draw_line(m + Vector2(0, -2), m + Vector2(0, 2), KONTUR, 1.0)
 
 
 ## Dükkânın köşesinde eski bir sokak lambası; ışığı hafifçe titrer. taban: direğin dibi.

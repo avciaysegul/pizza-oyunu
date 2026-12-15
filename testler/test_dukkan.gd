@@ -22,6 +22,8 @@ func test_urunler_duzgun() -> void:
 	var kimlikler := {}
 	for u in Dukkan.URUNLER:
 		dogru(u["fiyat"] > 0, "%s fiyatı" % u["id"])
+		if u["tur"] != "yukseltme":
+			dogru(u["fiyat"] >= 150, "%s: süsler 150'den başlar" % u["id"])
 		dogru(u["tur"] in Dukkan.SAYFALAR, "%s türü" % u["id"])
 		kimlikler[u["id"]] = true
 	esit(kimlikler.size(), Dukkan.URUNLER.size(), "kimlikler tekrarlanmaz")
@@ -44,11 +46,11 @@ func test_depoda_alinan_susler() -> void:
 
 
 func test_satin_alma() -> void:
-	var i := _ilerleme(70)
-	yanlis(Dukkan.satin_al(i, "tabure"), "bahşiş yetmiyor")
-	esit(i.bahsis, 70, "para gitmedi")
+	var i := _ilerleme(170)
+	yanlis(Dukkan.satin_al(i, "dorduncu"), "bahşiş yetmiyor")
+	esit(i.bahsis, 170, "para gitmedi")
 	dogru(Dukkan.satin_al(i, "saksi"), "saksı alındı")
-	esit(i.bahsis, 20, "fiyatı düştü")
+	esit(i.bahsis, 10, "fiyatı düştü")
 	dogru(i.alindi_mi("saksi"), "alındı")
 	i.bahsis = 500
 	yanlis(Dukkan.satin_al(i, "saksi"), "ikinci kez alınmaz")
