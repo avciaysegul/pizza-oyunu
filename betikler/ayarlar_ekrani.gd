@@ -1,42 +1,77 @@
 extends Control
 ## Ayarlar ekranı: müzik ve efekt sesi, dil, tam ekran. Değişiklik hemen duyulur ya da görülür;
 ## ekrandan çıkarken (Geri ya da Esc) dosyaya kaydedilir. Dil değişince ekran yeni dilde yeniden kurulur.
+## Görünüş: mutfağın fayanslı duvarına raptiyeyle tutturulmuş krem bir kart; her satırın başında küçük
+## bir simge, kaydırıcıların tutamağı minik bir pizza. Soldaki rafta müzik açıldıkça nota saçan bir radyo,
+## sağdaki rafta dükkânın kedisi.
 
 const Tema := preload("res://betikler/tema.gd")
 const Ceviri := preload("res://betikler/ceviri.gd")
 
+const FAYANS := Color("f4efe6")
+const DERZ := Color("d8cdbb")
+const RAF := Color("8a5a32")
+const KART := Color("fff8ec")
+const RAF_Y := 206.0
+
 static var _dil_secili := false  # dil değişip ekran yeniden kurulunca odak dil düğmesinde kalsın
+
+var _zaman := 0.0
+var _kedi: Texture2D
+var _arka: Control  # duvar, raflar, radyo ve kedi; kartın arkasında
 
 
 func _ready() -> void:
 	theme = Tema.olustur()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	var arka := ColorRect.new()
-	arka.color = Tema.ARKA_PLAN
-	arka.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(arka)
+	if ResourceLoader.exists("res://varliklar/cizimler/kedi.png"):
+		_kedi = load("res://varliklar/cizimler/kedi.png")
+	_arka = Control.new()
+	_arka.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_arka.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arka.draw.connect(_arkayi_ciz)
+	add_child(_arka)
 
 	var orta := CenterContainer.new()
 	orta.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(orta)
+	var kart := PanelContainer.new()
+	var kagit := StyleBoxFlat.new()
+	kagit.bg_color = KART
+	kagit.border_color = Tema.KONTUR
+	kagit.set_border_width_all(2)
+	kagit.set_corner_radius_all(3)
+	kagit.shadow_color = Color(0.17, 0.11, 0.09, 0.35)
+	kagit.shadow_size = 0
+	kagit.shadow_offset = Vector2(3, 4)
+	kagit.content_margin_left = 18
+	kagit.content_margin_right = 18
+	kagit.content_margin_top = 10
+	kagit.content_margin_bottom = 12
+	kart.add_theme_stylebox_override("panel", kagit)
+	kart.draw.connect(func(): _raptiye(kart))
+	orta.add_child(kart)
 	var kutu := VBoxContainer.new()
-	kutu.add_theme_constant_override("separation", 8)
-	orta.add_child(kutu)
+	kutu.add_theme_constant_override("separation", 7)
+	kart.add_child(kutu)
 
-	kutu.add_child(Tema.yazi(tr("Ayarlar"), Tema.PEYNIR_SARISI, Tema.BASLIK_BOYU))
+	var baslik := Tema.yazi(tr("Ayarlar"), Tema.KIRMIZI, Tema.BASLIK_BOYU)
+	baslik.add_theme_font_override("font", Tema.LOGO_YAZISI)
+	kutu.add_child(baslik)
 	var ayarlar = Ses.ayarlar
-	var muzik := _kaydirac(kutu, tr("Müzik"), ayarlar.muzik, func(deger: float):
+	var muzik := _kaydirac(kutu, "muzik", tr("Müzik"), ayarlar.muzik, func(deger: float):
 		Ses.ayarlar.muzik = deger
 		Ses.uygula())
-	_kaydirac(kutu, tr("Efektler"), ayarlar.efekt, func(deger: float):
+	_kaydirac(kutu, "efekt", tr("Efektler"), ayarlar.efekt, func(deger: float):
 		Ses.ayarlar.efekt = deger
 		Ses.uygula()
 		Ses.cal("itme"))  # ne kadar yüksek olduğu duyulsun
 	# Dil: basınca öteki dile geçer.
 	var dil_sirasi := HBoxContainer.new()
 	dil_sirasi.add_theme_constant_override("separation", 8)
-	var dil_yazisi := Tema.yazi(tr("Dil"))
+	dil_sirasi.add_child(Simge.new("dil"))
+	var dil_yazisi := Tema.yazi(tr("Dil"), Tema.KONTUR)
 	dil_yazisi.custom_minimum_size.x = 60
 	dil_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	dil_sirasi.add_child(dil_yazisi)
@@ -46,6 +81,9 @@ func _ready() -> void:
 	kutu.add_child(dil_sirasi)
 	# Web sürümünde tam ekranı tarayıcı yönetir.
 	if not OS.has_feature("web"):
+		var tam_sirasi := HBoxContainer.new()
+		tam_sirasi.add_theme_constant_override("separation", 8)
+		tam_sirasi.add_child(Simge.new("ekran"))
 		var tam := CheckButton.new()
 		tam.text = tr("Tam ekran")
 		tam.button_pressed = ayarlar.tam_ekran
@@ -56,7 +94,8 @@ func _ready() -> void:
 		tam.toggled.connect(func(acik: bool):
 			Ses.ayarlar.tam_ekran = acik
 			Ses.uygula())
-		kutu.add_child(tam)
+		tam_sirasi.add_child(tam)
+		kutu.add_child(tam_sirasi)
 
 	kutu.add_child(Control.new())  # boşluk
 	var geri := Tema.dugme(tr("Geri"), _geri)
@@ -77,10 +116,11 @@ func _dili_degistir() -> void:
 	Genel.ekrana_git(Genel.AYARLAR)
 
 
-func _kaydirac(kutu: VBoxContainer, ad: String, deger: float, degisince: Callable) -> HSlider:
+func _kaydirac(kutu: VBoxContainer, simge: String, ad: String, deger: float, degisince: Callable) -> HSlider:
 	var sira := HBoxContainer.new()
 	sira.add_theme_constant_override("separation", 8)
-	var yazi := Tema.yazi(ad)
+	sira.add_child(Simge.new(simge))
+	var yazi := Tema.yazi(ad, Tema.KONTUR)
 	yazi.custom_minimum_size.x = 60
 	yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	sira.add_child(yazi)
@@ -91,7 +131,9 @@ func _kaydirac(kutu: VBoxContainer, ad: String, deger: float, degisince: Callabl
 	k.value = deger
 	k.custom_minimum_size = Vector2(120, 16)
 	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_kaydirac_gorunusu(k)
 	k.value_changed.connect(degisince)
+	k.value_changed.connect(func(_d): _arka.queue_redraw())
 	sira.add_child(k)
 	kutu.add_child(sira)
 	return k
@@ -105,3 +147,169 @@ func _geri() -> void:
 func _unhandled_input(olay: InputEvent) -> void:
 	if olay.is_action_pressed("ui_cancel"):
 		_geri()
+
+
+## Kaydırıcı: ahşap bir oluk, dolan kısmı domates kırmızısı, tutamağı minik bir pizza.
+func _kaydirac_gorunusu(k: HSlider) -> void:
+	var oluk := StyleBoxFlat.new()
+	oluk.bg_color = Color("e6d3b3")
+	oluk.border_color = Tema.KONTUR
+	oluk.set_border_width_all(1)
+	oluk.set_corner_radius_all(4)
+	oluk.content_margin_top = 3
+	oluk.content_margin_bottom = 3
+	k.add_theme_stylebox_override("slider", oluk)
+	for ad in ["grabber_area", "grabber_area_highlight"]:
+		var dolu := StyleBoxFlat.new()
+		dolu.bg_color = Tema.KIRMIZI if ad == "grabber_area" else Tema.KIRMIZI.lightened(0.15)
+		dolu.set_corner_radius_all(4)
+		dolu.content_margin_top = 3
+		dolu.content_margin_bottom = 3
+		k.add_theme_stylebox_override(ad, dolu)
+	var pizza := _pizza_dokusu()
+	k.add_theme_icon_override("grabber", pizza)
+	k.add_theme_icon_override("grabber_highlight", pizza)
+
+
+## 16 piksellik minik pizza: kenarı kızarmış hamur, peynir ve üç sucuk.
+static func _pizza_dokusu() -> Texture2D:
+	const BOY := 16
+	var img := Image.create(BOY, BOY, false, Image.FORMAT_RGBA8)
+	var m := Vector2(BOY / 2.0 - 0.5, BOY / 2.0 - 0.5)
+	var sucuklar := [Vector2(5, 6), Vector2(10, 7), Vector2(7, 10.5)]
+	for y in BOY:
+		for x in BOY:
+			var p := Vector2(x, y)
+			var d := p.distance_to(m)
+			var renk := Color(0, 0, 0, 0)
+			if d <= 7.6:
+				renk = Tema.KONTUR
+			if d <= 6.6:
+				renk = Color("e0a04a")
+			if d <= 5.2:
+				renk = Color("ffd23f")
+			for s in sucuklar:
+				if d <= 5.2 and p.distance_to(s) <= 1.6:
+					renk = Tema.KIRMIZI
+			img.set_pixel(x, y, renk)
+	return ImageTexture.create_from_image(img)
+
+
+func _process(delta: float) -> void:
+	_zaman += delta
+	_arka.queue_redraw()
+
+
+## Kartın üst ortasındaki kırmızı raptiye.
+func _raptiye(kart: Control) -> void:
+	var m := Vector2(kart.size.x / 2, 2)
+	kart.draw_circle(m + Vector2(1, 2), 4.5, Color(0, 0, 0, 0.25))
+	kart.draw_circle(m, 4.5, Tema.KIRMIZI)
+	kart.draw_arc(m, 4.5, 0, TAU, 12, Tema.KONTUR, 1.0)
+	kart.draw_circle(m + Vector2(-1.5, -1.5), 1.4, Color(1, 1, 1, 0.6))
+
+
+func _arkayi_ciz() -> void:
+	var a := _arka
+	var ekran := a.size
+	# Beyaz metro fayansı, aralarda derz; altta kırmızı bir şerit ve ahşap lambri
+	a.draw_rect(Rect2(Vector2.ZERO, ekran), FAYANS)
+	var satir := 0
+	for y in range(0, int(RAF_Y) + 40, 12):
+		a.draw_line(Vector2(0, y), Vector2(ekran.x, y), DERZ, 1.0)
+		var kay := 12 if satir % 2 == 1 else 0
+		for x in range(-kay, int(ekran.x), 24):
+			a.draw_line(Vector2(x, y), Vector2(x, y + 12), DERZ, 1.0)
+		satir += 1
+	a.draw_rect(Rect2(0, 228, ekran.x, 6), Tema.KIRMIZI)
+	a.draw_rect(Rect2(0, 234, ekran.x, ekran.y - 234), Color("c9a77c"))
+	a.draw_line(Vector2(0, 234), Vector2(ekran.x, 234), Tema.KONTUR, 1.0)
+	# İki raf
+	for raf in [Rect2(10, RAF_Y, 112, 6), Rect2(358, RAF_Y, 112, 6)]:
+		a.draw_rect(raf, RAF)
+		a.draw_rect(raf, Tema.KONTUR, false, 1.0)
+		for x in [raf.position.x + 14, raf.end.x - 14]:  # raf ayakları
+			a.draw_colored_polygon(PackedVector2Array([Vector2(x - 3, raf.end.y), Vector2(x + 3, raf.end.y),
+					Vector2(x, raf.end.y + 10)]), RAF.darkened(0.2))
+	_radyo(Vector2(66, RAF_Y))
+	if _kedi:
+		# çizimin üst kenarındaki gölgesiz kısmı al: kedi rafa otursun
+		a.draw_texture_rect_region(_kedi, Rect2(392, RAF_Y - 42, 46, 42), Rect2(0, 10, 128, 118))
+
+
+## Eski bir radyo; müzik açıksa hoparlöründen notalar yükselir (ses arttıkça daha çok).
+func _radyo(taban: Vector2) -> void:
+	var a := _arka
+	var muzik: float = Ses.ayarlar.muzik
+	var govde := Rect2(taban + Vector2(-30, -36), Vector2(60, 36))
+	a.draw_line(govde.position + Vector2(44, 0), govde.position + Vector2(56, -20), Tema.KONTUR, 1.5)  # anten
+	a.draw_circle(govde.position + Vector2(56, -20), 1.6, Tema.KONTUR)
+	a.draw_rect(govde, Color("9b3b2a"))
+	a.draw_rect(govde.grow(-3), Color("b5523c"), false, 1.0)
+	a.draw_rect(govde, Tema.KONTUR, false, 1.5)
+	var hoparlor := govde.position + Vector2(18, 18)
+	var titre := 1.0 + sin(_zaman * 18.0) * 0.6 * muzik
+	a.draw_circle(hoparlor, 11.0, Color("e6d3b3"))
+	for r in [3.0, 6.0, 9.0]:
+		a.draw_arc(hoparlor, r + titre * 0.3, 0, TAU, 16, Color("a8916c"), 1.0)
+	a.draw_arc(hoparlor, 11.0, 0, TAU, 20, Tema.KONTUR, 1.2)
+	var ayar := Rect2(govde.position + Vector2(33, 7), Vector2(22, 10))  # istasyon göstergesi
+	a.draw_rect(ayar, Color("ffe9a8"))
+	a.draw_rect(ayar, Tema.KONTUR, false, 1.0)
+	a.draw_line(ayar.position + Vector2(4 + 14 * muzik, 1), ayar.position + Vector2(4 + 14 * muzik, 9), Tema.KIRMIZI, 1.2)
+	for i in 2:  # düğmeler
+		var d := govde.position + Vector2(38 + i * 12, 27)
+		a.draw_circle(d, 3.5, Color("e8c45a"))
+		a.draw_arc(d, 3.5, 0, TAU, 10, Tema.KONTUR, 1.0)
+	if muzik <= 0.0:
+		return
+	var font := Tema.baslik_yazisi()
+	var sayi := 2 + int(muzik * 3.0)
+	for i in sayi:
+		var t := fposmod(_zaman * 0.45 + i / float(sayi), 1.0)
+		var yer := hoparlor + Vector2(sin(t * 6.0 + i) * 10.0 + (i % 2) * 8.0 - 4.0, -14.0 - t * 52.0)
+		var renk := Tema.KIRMIZI if i % 2 == 0 else Tema.FESLEGEN_YESILI
+		renk.a = (1.0 - t) * clampf(muzik * 1.5, 0.3, 1.0)
+		a.draw_string(font, yer, "♪" if i % 2 == 0 else "♫", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, renk)
+
+
+## Satırların başındaki küçük simgeler: müzik notası, hoparlör, dünya, ekran.
+class Simge extends Control:
+	const Tema := preload("res://betikler/tema.gd")
+	var tur: String
+
+	func _init(t: String) -> void:
+		tur = t
+		custom_minimum_size = Vector2(16, 16)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var m := size / 2
+		var k := Tema.KONTUR
+		match tur:
+			"muzik":
+				draw_line(m + Vector2(-2, 5), m + Vector2(-2, -6), k, 1.5)
+				draw_line(m + Vector2(-2, -6), m + Vector2(5, -4), k, 2.0)
+				draw_line(m + Vector2(5, -4), m + Vector2(5, 3), k, 1.5)
+				draw_circle(m + Vector2(-4, 5), 2.5, Tema.KIRMIZI)
+				draw_circle(m + Vector2(3, 3), 2.5, Tema.KIRMIZI)
+			"efekt":
+				draw_colored_polygon(PackedVector2Array([m + Vector2(-7, -2), m + Vector2(-4, -2), m + Vector2(0, -6),
+						m + Vector2(0, 6), m + Vector2(-4, 2), m + Vector2(-7, 2)]), Tema.KIRMIZI)
+				draw_arc(m + Vector2(0, 0), 4.0, -0.8, 0.8, 6, k, 1.2)
+				draw_arc(m + Vector2(0, 0), 7.0, -0.8, 0.8, 8, k, 1.2)
+			"dil":
+				draw_circle(m, 6.5, Color("6bb8e8"))
+				draw_arc(m, 6.5, 0, TAU, 16, k, 1.2)
+				draw_line(m + Vector2(-6.5, 0), m + Vector2(6.5, 0), k, 1.0)
+				draw_arc(m, 6.5, PI * 0.5, PI * 1.5, 10, k, 0.8)
+				draw_line(m + Vector2(0, -6.5), m + Vector2(0, 6.5), k, 1.0)
+				draw_arc(m + Vector2(-3, 0), 6.0, -0.9, 0.9, 8, k, 0.8)
+			"ekran":
+				draw_rect(Rect2(m + Vector2(-7, -5), Vector2(14, 10)), Color("ffe9a8"))
+				draw_rect(Rect2(m + Vector2(-7, -5), Vector2(14, 10)), k, false, 1.2)
+				for kose in [Vector2(-5, -3), Vector2(5, -3), Vector2(5, 3), Vector2(-5, 3)]:
+					var ic := Vector2(-signf(kose.x), -signf(kose.y)) * 2.5
+					draw_line(m + kose, m + kose + Vector2(ic.x, 0), Tema.KIRMIZI, 1.2)
+					draw_line(m + kose, m + kose + Vector2(0, ic.y), Tema.KIRMIZI, 1.2)
