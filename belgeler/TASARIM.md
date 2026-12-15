@@ -44,8 +44,17 @@ Oyuncu menüden oyuna giriyor ve bölüm seçiyor. Bölümde tarif kartına bak�
 | 2. Usta Mutfağı | 6–10 | Rende, bıçak, çöp kutusu |
 | 3. Kalabalık Akşam | 11–15 | Yağlı zemin, kedi |
 | 4. Gece Vardiyası | 16–18 | Mayonez: ketçapla aynı pizzada ikinci bir sos |
+| 5. Kasap Tezgâhı | 19–26 | Soyacak (soğan, ananas, karides) ve tava (tavuk, yumurta); barbekü sosu |
+| 6. Deniz Kenarı | 27–34 | Ton balığı ve karides, yağlı zeminde |
+| 7. Bahçe Mutfağı | 35–42 | Pesto tabanı, ıspanak, roka, enginar, patlıcan; tavada yumurta |
+| 8. Peynir Mahzeni | 43–50 | Parmesan ve beyaz peynir rendede; dört peynirli pizzalar |
 
-Son bölümde bütün mekanikler bir arada kullanılıyor. O da çözülünce oyun bitiyor.
+5-8. mutfakların pizzaları gerçek pizzacı menülerindeki pizzalardır ve tarifleri o pizzaların gerçek
+malzemeleridir (Pepperoni, Hawaii, Tonno, Fiorentina, Quattro Formaggi...). Pesto ve barbekü sosu kırmızı
+sosun yerine tabana sürülür. Bu mutfakların her birinde sekiz bölüm var; menü kitabında karşılıklı iki
+sayfayı birlikte kaplarlar.
+
+18. bölümde ilk dört mutfağın bütün mekanikleri bir arada kullanılıyor. 50. bölüm (Ustanın Pizzası) çözülünce oyun bitiyor.
 
 Her bölümün menü kartında görünen, gerçek pizzacı menülerinden alınmış bir pizza adı var (ör.
 "Margarita", "Diavola"); ad bölümün tarifine uyar. Adlar `betikler/bolumler.gd`'de.
@@ -68,6 +77,10 @@ Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere g�
 | 10 | Rende, bıçak ve çöp kutusu birlikte (2. mutfağın son bölümü) |
 | 11-15 | Yağlı zemin ve kedi; 15. bölümde bütün mekanikler bir arada |
 | 16-18 | Ketçap ve mayonez aynı pizzada; 18. bölümde beş malzeme, kedi ve yağlı zemin |
+| 19-26 | Soyacak ve tava; barbekü sosu kırmızı sosun yerine; beş malzemeli et pizzaları |
+| 27-34 | Deniz ürünleri yağlı zeminde kayar; karidesi önce soyacağa götürmek |
+| 35-42 | Sebzeli pizzalar; bıçağa iki farklı sebze götürmek, pestoyu sos yerine kullanmak |
+| 43-50 | Peynirler: tek rendede iki peynir; 50. bölümde blok peynir ve blok parmesan aynı rendeden, yağlı zeminde |
 
 ### Haritalar
 
@@ -76,8 +89,16 @@ Her karakter bir kare: `#` duvar, `.` boş zemin, `@` aşçı, `D` hamur, `F` f�
 zeytin, `b` doğranmış biber, `t` dilimlenmiş domates, `i` mısır, `l` fesleğen; rendeden ya da bıçaktan
 geçmesi gerekenler büyük harfle: `P` blok peynir, `M` bütün mantar, `U` bütün sucuk, `Z` bütün zeytin,
 `G` bütün biber, `T` bütün domates; istasyonlar:
-`R` rende, `B` bıçak, `C` çöp kutusu; `~` yağlı zemin; `K` kedi, `:` kedinin yolu. Her haritanın çözülebildiği ve
+`R` rende, `B` bıçak, `S` soyacak, `V` tava, `C` çöp kutusu; `~` yağlı zemin; `K` kedi, `:` kedinin yolu. Her haritanın çözülebildiği ve
 en kısa çözümü bir çözücüyle denendi. Her pizzada en az dört malzeme var (sos dahil).
+
+19-50. bölümlerin harfleri: `v` pesto, `x` barbekü sosu, `w` parmesan, `g` gorgonzola, `3` beyaz peynir,
+`e` salam, `j` jambon, `a` tavuk, `o` ton balığı, `k` karides, `c` kavurma, `f` pastırma, `n` soğan,
+`h` ananas, `r` roka, `q` jalapeño, `d` ıspanak, `4` yumurta, `1` patlıcan, `2` enginar; işlenmemişler:
+`W` blok parmesan, `Y` blok beyaz peynir (rendeye), `E` bütün salam, `Q` bütün jalapeño, `L` bütün patlıcan,
+`O` bütün enginar (bıçağa), `N` bütün soğan, `H` bütün ananas, `J` kabuklu karides (soyacağa),
+`X` çiğ yumurta, `A` çiğ tavuk (tavaya). Bu haritalar `araclar/cozucu`'nun kurallarıyla rastgele kurulup
+çözülen yüzlerce harita arasından, en kısa çözümü mutfağın zorluğuna uyanlar seçilerek yapıldı.
 
 #### 1. Mutfak: Mahalle Pizzacısı
 
@@ -398,6 +419,554 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `↓→←↓→→→→↑↑→↓→↓←↑←↓↓↑←←←←↓→→↓→←↑←←↓→→→←↑→↑→→↓↓`
 </details>
 
+#### 5. Mutfak: Kasap Tezgâhı
+
+**Bölüm 19 (Pepperoni)** · Tarif: sos, peynir, salam · En kısa çözüm: 32 hamle
+
+```
+########
+###....#
+#.Dpe..#
+#...s..#
+#..@...#
+#####F##
+```
+
+<details><summary>Çözüm</summary>
+
+`→→↑←←→→↑↑←↓←↓↓←↑←↑→→↓↓→↑←↑→↑→↓↓↓`
+</details>
+
+**Bölüm 20 (Kavurmalı)** · Tarif: sos, peynir, kavurma, biber · En kısa çözüm: 32 hamle
+
+```
+#########
+####...##
+####..G.#
+#...pBs.#
+#..c.D@.#
+#####..##
+######F##
+```
+
+<details><summary>Çözüm</summary>
+
+`←→→↑↑←↑←↓←↓←←↓→→↑↑→↓←↓↓→←↑↑→→↓↓↓`
+</details>
+
+**Bölüm 21 (Prosciutto Cotto)** · Tarif: sos, peynir, jambon, mantar · En kısa çözüm: 35 hamle
+
+```
+########
+#F.p.j.#
+#......#
+#.MBsD.#
+#@....##
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`↑→↓→→→↑→↑←↓↓←↑↑←←↑→↓←↓→↓→→↑↑→→↑←←←←`
+</details>
+
+**Bölüm 22 (Pastırmalı)** · Tarif: sos, peynir, pastırma, soğan · En kısa çözüm: 38 hamle
+
+```
+####F####
+####.f..#
+##..N...#
+#...Sp..#
+##@sD.###
+####..###
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`→→←↑↑→↑→←↓→↓→→↑←←↑←↓↓←↓↓→↓→↑↑↑→→↑←←↓←↑`
+</details>
+
+**Bölüm 23 (Barbekü Tavuk)** · Tarif: barbekü sosu, peynir, tavuk, soğan · En kısa çözüm: 44 hamle
+
+```
+###F######
+#........#
+#....pD.##
+#.nxA.V.##
+###..@####
+##########
+```
+
+<details><summary>Çözüm</summary>
+
+`←←↑→→←↑→↑→→↓↓←↑←↑←←←←↓←↓→↑→→↓↓→↑↑→↑←←↓↓↓←↑↑↑`
+</details>
+
+**Bölüm 24 (Hawaii)** · Tarif: sos, peynir, jambon, ananas · En kısa çözüm: 45 hamle
+
+```
+########
+#...####
+#.DS##F#
+#.H....#
+#@.psj.#
+#......#
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`↑→←↑↑→↓←↓↓↓→→→↑←↑↓→→↑←←↓↓←↑←↑→↑↑→↓←↓↓→→→↓↓→↑↑`
+</details>
+
+**Bölüm 25 (Etli Şölen)** · Tarif: sos, peynir, salam, jambon, sucuk · En kısa çözüm: 45 hamle
+
+```
+#####F##
+#@.u..##
+#.jB..##
+#.D.p.##
+##.E.s.#
+##.....#
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`→↓←↓→↓↓→→→↑↑←↓←↓←↑↑→↓→↑←←←↑→→↓→→↑↓←←↑↑→→↓↓→↑↑`
+</details>
+
+**Bölüm 26 (Mexicana)** · Tarif: sos, peynir, tavuk, jalapeño, mısır · En kısa çözüm: 48 hamle
+
+```
+##########
+####...###
+##@AVi.###
+#..Ds....#
+#.q....p.#
+#.#F#.####
+##########
+```
+
+<details><summary>Çözüm</summary>
+
+`→↓←←↓→→→→↑→→→↓←←↑↑↑←↓↓←←↑→←↓←↓→→→↑→→↑↑←↓↓→↓←←↑←↓`
+</details>
+
+#### 6. Mutfak: Deniz Kenarı
+
+**Bölüm 27 (Frutti di Mare)** · Tarif: sos, karides, ton balığı, domates · En kısa çözüm: 40 hamle
+
+```
+########
+###~..##
+#.sDS@.#
+#.t~.o.#
+#.~..J##
+##F~..##
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`→↓←←↓↓→↑←←←←↑↑→↓←↓→→↑→↓→↑→↑←←↑←←↓↓↓→→↓←←`
+</details>
+
+**Bölüm 28 (Pugliese)** · Tarif: sos, peynir, soğan, zeytin · En kısa çözüm: 44 hamle
+
+```
+#########
+##....~##
+#..SDp@~#
+#..Ns.z.#
+#.~.##F##
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`←↑←←←↓↓↓→↑←↑→↑→→→↓↓←→↑↑←↓→→→↓←←↑↑←←←↓↓→→→↑→↓`
+</details>
+
+**Bölüm 29 (Gamberetti)** · Tarif: sos, peynir, karides, fesleğen · En kısa çözüm: 49 hamle
+
+```
+##########
+#...@...##
+#~S~~J..F#
+#####s.D.#
+#####.l.p#
+######...#
+##########
+```
+
+<details><summary>Çözüm</summary>
+
+`→→↓←↑←←←←↓→↑→→→→→→↓←↓→↓↓←↑←↑→→↑↑←←←↓→↑→↓←↓→→↓↓→↑↑`
+</details>
+
+**Bölüm 30 (Tonno Mais)** · Tarif: sos, peynir, ton balığı, mısır · En kısa çözüm: 49 hamle
+
+```
+#########
+##~#~...#
+#.Dis.@~#
+#.~p~.###
+#...o.###
+#F#######
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`↑←←↓←→→↓↓←←↑↓→→↑↑←←↓←←↑→→↓↓→↑→↑↑←↓→↓←←←↑←↓→→↓←↑←↓`
+</details>
+
+**Bölüm 31 (Marinara Gamberi)** · Tarif: sos, karides, domates, fesleğen · En kısa çözüm: 49 hamle
+
+```
+####F###
+#~~l.###
+#.s.DJ.#
+#..t@S.#
+###....#
+###.~###
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓←↑←←↑↑→↓→←←↓→→↓→↑↑↓↓→→↑↑←←↓←←↑↑→↓←↓→→↑→→↓←↓←←↑↑↑`
+</details>
+
+**Bölüm 32 (Tropikal Karides)** · Tarif: sos, peynir, karides, ananas, jalapeño · En kısa çözüm: 50 hamle
+
+```
+#########
+##...@###
+##p~.J..#
+#.DS..sq#
+#.~.h..~#
+#######F#
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`←←←↓↓↑→→↓→↓←←→↑↑←←↓←↓→→→→↑←↑↑→↓→↓←←↑←↓←↓↓→→→→↑↑→↓↓`
+</details>
+
+**Bölüm 33 (Tonno)** · Tarif: sos, peynir, ton balığı, soğan · En kısa çözüm: 55 hamle
+
+```
+#########
+##..s@.F#
+##.o.~.##
+#~..D~.##
+#.pn.####
+#..######
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓←←↓←←↓↓→↑←↑→→↑→→↓←←↑↑←↓↓→→↓←↑←←↓↓→↑←↑→↓→↑↑→→↑←↓←←↑→→→→`
+</details>
+
+**Bölüm 34 (Tonno Piccante)** · Tarif: sos, peynir, ton balığı, soğan, jalapeño · En kısa çözüm: 55 hamle
+
+```
+#########
+###.s..F#
+##.@n..##
+#.p..Q~##
+#.DB.o###
+##~.~.###
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`←↓→→↓↓←←↑←↑→→↑↑→↓↓↑→→↑←↓→↓←←↑←↓←↓→↓→→↑↑←↑→↓↓↓→↑↑↑←←↑→→→`
+</details>
+
+#### 7. Mutfak: Bahçe Mutfağı
+
+**Bölüm 35 (Pesto Genovese)** · Tarif: pesto, peynir, domates · En kısa çözüm: 40 hamle
+
+```
+########
+##...@##
+#F..D.##
+##.t.v##
+###..p.#
+####...#
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`←↓←←↓→↓→↓→→↑←↓←↑↑←↑↑→→↓↓←↓↓→→↑←↓←↑↑→↑←←←`
+</details>
+
+**Bölüm 36 (Fiorentina)** · Tarif: sos, peynir, ispanak, yumurta · En kısa çözüm: 43 hamle
+
+```
+########
+##....##
+#.s.X.##
+#..pdD@#
+##F.V..#
+###....#
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓↓←←←↑↑→←↓↓→→↑→↑←←→↑↑←↓↑←↓→↓←↓↓→↑→↑↑←←↑↑←↓↓`
+</details>
+
+**Bölüm 37 (Pesto Vegetariana)** · Tarif: pesto, peynir, patlıcan, biber, domates · En kısa çözüm: 47 hamle
+
+```
+#######F##
+###....b.#
+#..t.Bv..#
+##.@..Dp.#
+######.L.#
+#######..#
+##########
+```
+
+<details><summary>Çözüm</summary>
+
+`←↑→↑→→→↓→→↓←→↓↓←↑↑↓←↑↑↓→→↑↑←←→→↓←←↓←↑←↑←↑→→→↓→↑`
+</details>
+
+**Bölüm 38 (Rucola)** · Tarif: sos, peynir, roka, domates · En kısa çözüm: 48 hamle
+
+```
+########
+##....##
+#.T..p##
+#.Br.D@#
+###.s..F
+###....#
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓↓←←↑←↑→↑↑→↓↑←←←↓←↓→↑→→→↑→↓↓←↓←↑→↑↑←←↓→↑→↓↓←↓→→→`
+</details>
+
+**Bölüm 39 (Carciofi)** · Tarif: sos, peynir, enginar, zeytin · En kısa çözüm: 51 hamle
+
+```
+#########
+#...#####
+##..###F#
+#..pB...#
+#..sOD@z#
+####....#
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓←←↑←↑←←↓→→→←↑←↑↑→↓↓←↓→→→↑←↓←←←↑↑→↓←↓→→→↓→↑←↑→↓↓→↑↑`
+</details>
+
+**Bölüm 40 (Primavera)** · Tarif: pesto, peynir, ispanak, enginar, roka · En kısa çözüm: 52 hamle
+
+```
+##########
+####..####
+##..r@.v.#
+##~d.OpD.#
+#F..B....#
+##.~######
+##########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓→↓←←→→→↑←←←↑↑←↓←←↓→←↓↓→↑←↑→↑→→↓→→→↑←←←↑←↓→↓←←↑←↓→↓←`
+</details>
+
+**Bölüm 41 (Parmigiana)** · Tarif: sos, peynir, patlıcan, parmesan · En kısa çözüm: 55 hamle
+
+```
+##F#####
+#.@..###
+#.p....#
+#..sDw.#
+#.B.L###
+###...##
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`←↓↓→→↑→→→↓←←←↓↓→↑↑→↑←↑←↓↓→↓←↑↑↑←↓←↓↓→↑→↑→→↓↓↓←↑↑↑→↑←↓←↑`
+</details>
+
+**Bölüm 42 (Quattro Stagioni)** · Tarif: sos, peynir, jambon, mantar, enginar · En kısa çözüm: 57 hamle
+
+```
+########
+##...###
+#..B.###
+#..psO.#
+#@D.m..#
+##.j...#
+##F#####
+```
+
+<details><summary>Çözüm</summary>
+
+`↑→↓→→↑←↓→↓←→→→↑↑←←→↓→↓←←←↑←←↑↑→↓↓↑↑↑→→↓↓↓→↓←←↑↑→↑←↑←←↓↓↓↓`
+</details>
+
+#### 8. Mutfak: Peynir Mahzeni
+
+**Bölüm 43 (Pesto Formaggi)** · Tarif: pesto, peynir, gorgonzola, parmesan · En kısa çözüm: 35 hamle
+
+```
+#########
+##....@.#
+#..WR..##
+#.pD.g.##
+##.v..###
+###F..###
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓↓←←→↑↑←←←↓←↓→↓→←↑↑→↓→→↓←↑→↑←↑←←↓↓↓`
+</details>
+
+**Bölüm 44 (Gorgonzola Funghi)** · Tarif: sos, peynir, gorgonzola, mantar · En kısa çözüm: 38 hamle
+
+```
+#########
+#.....@##
+#..Dpg.F#
+#.BsM.###
+#.....###
+##..#####
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`←↓←↑←←↓←↓↓→→↑↓→→↑←↑↑→→↓←←↓←↓←↑←↑↑→→→→→`
+</details>
+
+**Bölüm 45 (Barbekü Ziyafeti)** · Tarif: barbekü sosu, peynir, kavurma, soğan, jalapeño · En kısa çözüm: 39 hamle
+
+```
+#########
+##..~####
+#.cx.####
+#..Dq...#
+#.SN..p~#
+#F###.@.#
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`↑←↑←↑↑←↓↑←↓←↓→→→↓←→→→→↑←←←←←↑←↓→→↓←↑←←↓`
+</details>
+
+**Bölüm 46 (Yunan)** · Tarif: sos, beyaz peynir, zeytin, domates, soğan · En kısa çözüm: 46 hamle
+
+```
+##########
+##.....###
+##...Rt..#
+#@z..sDY.#
+####F..n.#
+#####.####
+##########
+```
+
+<details><summary>Çözüm</summary>
+
+`→↑→→↓→←↑←←↓→→→←↑↑→→↓↓↑→→↓↓←↑→↑←←↑←←↓→↑→→↓↓→↓←←`
+</details>
+
+**Bölüm 47 (Prosciutto e Rucola)** · Tarif: sos, peynir, jambon, roka, parmesan · En kısa çözüm: 51 hamle
+
+```
+########
+#....###
+#.sD.j.#
+##pR...#
+##.W.r.#
+##@....#
+######F#
+```
+
+<details><summary>Çözüm</summary>
+
+`→↑↑→↑↑↑←←←↓→↑→→↓↓↓←←↑↓→→→↑→↑←←↑←←←↓→→↑→↓↓↓←↓→→↑↑→↓↓`
+</details>
+
+**Bölüm 48 (Kayseri)** · Tarif: sos, peynir, pastırma, yumurta · En kısa çözüm: 56 hamle
+
+```
+#########
+#F####..#
+#...f.s.#
+#..pX...#
+###.D.V##
+###..@.##
+#########
+```
+
+<details><summary>Çözüm</summary>
+
+`↑←→↑↑←↓↑←↓→→→→↑←←↓↓↓←←↑→→↓→↑←↑↑↑→→↓←←←↓←↑←←↑→↓→→→↑←←←↓←↑`
+</details>
+
+**Bölüm 49 (Quattro Formaggi)** · Tarif: peynir, gorgonzola, parmesan, beyaz peynir · En kısa çözüm: 64 hamle
+
+```
+#########
+###..####
+###.Y####
+#..g.R@##
+#.W..D..#
+#....p.##
+####F####
+```
+
+<details><summary>Çözüm</summary>
+
+`↓←←↑←↑↑→↓←↓→↓↓←↑↓←←↑↑→→↓→→→↑←↓↓←←↑←↑←←↓→→→↓→↑→↑←↓←←←↑↑→↓↓←←↓→↑→↓`
+</details>
+
+**Bölüm 50 (Ustanın Pizzası)** · Tarif: sos, peynir, parmesan, salam, mantar · En kısa çözüm: 44 hamle
+
+```
+########
+#...####
+FP...m.#
+#RD~W..#
+#~es...#
+#...@###
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`←←↑↑→↑↑←←↓→↓↓↓→↑→→↑←→→↑←←←←→↓↓←←↑→→↑←↓←↑→↑↑←`
+</details>
+
 ### İlerleme
 
 - Bölümler sırayla açılır: bir bölüm bitince sonraki açılır.
@@ -431,6 +1000,9 @@ her bölümün en iyi hamlesiyle kazanılan yıldızlar ve toplam yıldız gör�
 ### Yan Mekanikler
 
 - **Rende ve bıçak:** Üstünden geçen peyniri rendeliyor, mantarı veya sucuğu dilimliyor.
+- **Soyacak ve tava:** Soyacak soğanı, ananası ve karidesi soyuyor; kabuklar iki yana dökülüyor. Tavada
+  yumurta kırılıyor (kabuğu ikiye ayrılıp düşüyor), tavuk cızırdayarak pişiyor. İşlenen malzeme
+  istasyonun üstünde kalıyor, sonra pizzaya itiliyor.
 - **Çöp kutusu:** Fazla malzemeyi atıp yol açmaya yarıyor. Yanlış şeyi atarsan bölüm çözülemez oluyor.
 - **Yağlı zemin:** Buraya itilen malzeme bir yere çarpana kadar kayıyor.
 - **Kedi:** Her hamlede bir kare yürüyen engel. Kedinin olduğu kareye malzeme itilemiyor.

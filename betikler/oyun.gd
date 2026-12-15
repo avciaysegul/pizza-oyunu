@@ -999,7 +999,12 @@ func _tarif_kartini_ciz() -> void:
 		if ad in bolum.hamurdakiler:
 			draw_rect(kutu, FESLEGEN_YESILI)
 		draw_rect(kutu, KONTUR, false, 1.0)
-		_yazi_ciz(Vector2(21, y + 11), Bolumler.malzeme_adi(ad), KONTUR)
+		# Uzun adlar ("Barbekü sosu", "Beyaz peynir") karta sığsın diye küçülür.
+		var metin := Bolumler.malzeme_adi(ad)
+		var boy := YAZI_BOYU
+		while boy > 7 and _yazi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > kart.end.x - 23:
+			boy -= 1
+		draw_string(_yazi, Vector2(21, y + 11), metin, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, KONTUR)
 		y += SATIR
 	if bolum.bozuk:
 		_yazi_ciz(Vector2(9, y + 11), tr("Bozuldu!"), KIRMIZI)

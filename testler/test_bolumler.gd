@@ -71,3 +71,32 @@ func test_yildizlar() -> void:
 	esit(Bolumler.yildiz(2, 200), 1, "çok fazla hamle")
 	# Tek sayılı en kısa çözümde yarısı yukarı yuvarlanır: 29 + 15 = 44.
 	esit(Bolumler.iki_yildiz_siniri(1), 44, "1. bölümde 2 yıldız sınırı")
+
+
+func test_her_malzemenin_ve_istasyonun_cizimi_var() -> void:
+	var adlar: Array = Bolumler.MALZEME_ADLARI.keys()
+	for islem in Bolum.ISLEMLER.values():
+		adlar.append_array(islem.keys())
+	for ad in Bolumler.MALZEME_ADLARI:
+		adlar.append("ustu_" + ad)
+	adlar.append_array(Bolum.ISLEMLER.keys())
+	for ad in adlar:
+		dogru(ResourceLoader.exists("res://varliklar/cizimler/%s.png" % ad), ad + " çizimi")
+
+
+func test_katman_sirasinda_her_malzeme_var() -> void:
+	for ad in Bolumler.MALZEME_ADLARI:
+		dogru(ad in Bolumler.KATMAN_SIRASI, ad + " katman sırasında")
+
+
+func test_menu_kitabinda_sayfalar_tasmaz() -> void:
+	var BolumSecme = load("res://betikler/bolum_secme.gd")
+	var sayfalar: Array = BolumSecme.sayfalara_bol()
+	var hepsi: Array = []
+	for sayfa in sayfalar:
+		dogru(sayfa.size() <= BolumSecme.SAYFA_BASINA, "sayfaya sığar: %s" % [sayfa])
+		var mutfak: int = Bolumler.LISTE[sayfa[0] - 1]["mutfak"]
+		for no in sayfa:
+			esit(Bolumler.LISTE[no - 1]["mutfak"], mutfak, "bir sayfada tek mutfak")
+		hepsi.append_array(sayfa)
+	esit(hepsi, range(1, Bolumler.sayi() + 1), "her bölüm sırayla bir kez")
