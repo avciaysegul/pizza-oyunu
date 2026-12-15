@@ -622,7 +622,9 @@ class MenuSatiri extends Button:
 		var kalin := Tema.baslik_yazisi()
 		var koyu := Tema.KONTUR if _acik else SOLUK_YAZI
 		var kirmizi := Tema.KIRMIZI if _acik else Color("d2b2a8")
-		draw_string(kalin, Vector2(2, 23), str(no), HORIZONTAL_ALIGNMENT_CENTER, 24, 16, kirmizi)
+		# Üç haneli numara (100) iki hanenin yerine sığsın diye küçülür.
+		draw_string(kalin, Vector2(1, 22 if no >= 100 else 23), str(no), HORIZONTAL_ALIGNMENT_CENTER, 26,
+				12 if no >= 100 else 16, kirmizi)
 		draw_string(kalin, Vector2(30, 14), Bolumler.bolum_adi(no), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, koyu)
 		# Tarifteki malzemelerin resimleri; ince bir çizgiden sonra araçlar ve engeller
 		var x := 30.0
