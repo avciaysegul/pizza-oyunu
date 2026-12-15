@@ -12,6 +12,7 @@ const OYUN := "res://sahneler/oyun.tscn"
 const AYARLAR := "res://sahneler/ayarlar.tscn"
 const SIPARISLER := "res://sahneler/siparis_tahtasi.tscn"
 const DUKKAN := "res://sahneler/dukkan.tscn"
+const DUZENLEYICI := "res://sahneler/duzenleyici.tscn"
 
 var ilerleme := Ilerleme.new()
 var secili_bolum := 1
@@ -21,14 +22,35 @@ var aktif_siparis := -1
 var sabri_bitenler: Array = []
 ## Sipariş tahtasından Geri ile dönülecek ekran: tahtaya nereden gelindiyse.
 var tahtadan_donus := ANA_MENU
+## Düzenleyicide çizilen harita (satırlar) ve yapanın onu pişirdiği en az hamle (0: henüz pişmedi).
+var duzenlenen: Array = []
+var duzenlenen_rekor := 0
+## Oynanan özel bölüm düzenleyicinin kendi haritası mı (bitince rekor oraya yazılır)?
+var ozel_kendi := false
+## Web'de bağlantıyla gelen mutfak kodu; ana menü açılınca oynatılır ve silinir.
+var gelen_kod := ""
 
 
 func _ready() -> void:
 	ilerleme.yukle()
+	# Web'de paylaşılan bağlantı (?harita=PZ1...): oyun açılınca o mutfak oynatılır (bir kez).
+	if OS.has_feature("web"):
+		var kod: Variant = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('harita') || ''")
+		if kod is String and kod != "":
+			gelen_kod = kod
+			JavaScriptBridge.eval("history.replaceState(null, '', window.location.pathname)")
 
 
 ## Bölüm bitince çağrılır: ilerlemeyi kaydeder. Yeni rekorsa true döner.
 func bolum_bitti(no: int, hamle: int) -> bool:
+	if no == Bolumler.OZEL_NO:
+		var onceki: int = Bolumler.ozel.get("en_iyi", 0)
+		if onceki == 0 or hamle < onceki:
+			Bolumler.ozel["en_iyi"] = hamle
+			if ozel_kendi:
+				duzenlenen_rekor = hamle
+			return true
+		return false
 	var rekor := ilerleme.gunluk_bitti(Gunluk.bugun(), hamle) if no == Bolumler.GUNLUK_NO \
 			else ilerleme.bolum_bitti(no, hamle)
 	if rekor:
@@ -38,7 +60,18 @@ func bolum_bitti(no: int, hamle: int) -> bool:
 
 ## Bölümdeki en az hamle (Günün Pizzası'nda bugünkü); hiç bitmediyse -1.
 func en_iyi(no: int) -> int:
+	if no == Bolumler.OZEL_NO:
+		return Bolumler.ozel.get("en_iyi", -1)
 	return ilerleme.gunluk_en_iyi(Gunluk.bugun()) if no == Bolumler.GUNLUK_NO else ilerleme.en_iyi(no)
+
+
+## Düzenleyicide yapılan (kendi: true) ya da paylaşılan bir bölümü oynatır.
+func ozel_oyna(bilgi: Dictionary, kendi: bool) -> void:
+	Bolumler.ozel = bilgi
+	ozel_kendi = kendi
+	aktif_siparis = -1
+	secili_bolum = Bolumler.OZEL_NO
+	ekrana_git(OYUN)
 
 
 ## Bugünün Günün Pizzası'nı oynatır.

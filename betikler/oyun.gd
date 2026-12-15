@@ -486,7 +486,10 @@ func _duraklat() -> void:
 		var izle := Tema.dugme(tr("Çözümü izle"), _cozumu_izle)
 		izle.tooltip_text = tr("Bölüm baştan başlar ve en kısa çözüm oynatılır. Bu denemede yıldız verilmez.")
 		icerik.add_child(izle)
-	icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
+	if bolum_no == Bolumler.OZEL_NO:
+		icerik.add_child(Tema.dugme(tr("Düzenleyiciye dön"), func(): Genel.ekrana_git(Genel.DUZENLEYICI)))
+	else:
+		icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	icerik.add_child(Tema.dugme(tr("Ana menü"), func(): Genel.ekrana_git(Genel.ANA_MENU)))
 	var onceki_var := bolum_no > 1 and bolum_no <= Bolumler.sayi()
 	var sonraki_var := bolum_no < Bolumler.sayi() and Genel.ilerleme.acik_mi(bolum_no + 1)
@@ -539,6 +542,9 @@ func _bolum_sonunu_goster() -> void:
 		return
 	if _cozum_izlendi:
 		_izlenmis_bolum_sonu()
+		return
+	if bolum_no == Bolumler.OZEL_NO:
+		_ozel_bolum_sonu()
 		return
 	var onceki := Genel.en_iyi(bolum_no)
 	var rekor := Genel.bolum_bitti(bolum_no, bolum.hamle)
@@ -655,6 +661,33 @@ func _musteri_gitti() -> void:
 	_bolum_sonu.show()
 	Ses.cal("bozuldu")
 	tahta.grab_focus()
+
+
+## Düzenleyicide yapılan ya da paylaşılan bölüm bitti: yıldız yok; hamle sayısı, varsa yapanın rekoru.
+func _ozel_bolum_sonu() -> void:
+	var yapanin: int = Bolumler.ozel.get("en_kisa", 0)
+	Genel.bolum_bitti(bolum_no, bolum.hamle)
+	var icerik := _pencereyi_bosalt()
+	var baslik := HBoxContainer.new()
+	baslik.alignment = BoxContainer.ALIGNMENT_CENTER
+	baslik.add_theme_constant_override("separation", 6)
+	baslik.add_child(_pismis_pizza())
+	baslik.add_child(Tema.yazi(tr("Pizza pişti!"), KIRMIZI, 16, true))
+	icerik.add_child(baslik)
+	icerik.add_child(Tema.yazi(tr("%d hamle") % bolum.hamle, KONTUR))
+	if Genel.ozel_kendi:
+		icerik.add_child(Tema.yazi(tr("Artık bu mutfağı paylaşabilirsin."), FESLEGEN_YESILI))
+	elif yapanin > 0:
+		var metin := tr("Yapanı geçtin! (onun: %d)") if bolum.hamle < yapanin \
+				else (tr("Yapanla berabere: %d") if bolum.hamle == yapanin else tr("Yapan %d hamlede yaptı."))
+		icerik.add_child(Tema.yazi(metin % yapanin, FESLEGEN_YESILI))
+	var don := Tema.dugme(tr("Düzenleyiciye dön"), func(): Genel.ekrana_git(Genel.DUZENLEYICI))
+	Tema.birincil_yap(don)
+	icerik.add_child(don)
+	icerik.add_child(Tema.dugme(tr("Tekrar oyna"), func(): _bolumu_yukle(bolum_no)))
+	_bolum_sonu.show()
+	Ses.cal("bitti")
+	don.grab_focus()
 
 
 func _pencereyi_bosalt() -> VBoxContainer:
@@ -1122,9 +1155,9 @@ func _tarif_kartini_ciz() -> void:
 		_yazi_ciz(Vector2(9, y + 11 + SATIR), tr("Z: geri al"), KONTUR)
 
 
-## "12. Margherita"; Günün Pizzası'nda numarasız: "Günün Pizzası: Margherita".
+## "12. Margherita"; Günün Pizzası'nda ve düzenleyicinin bölümünde numarasız.
 func _bolum_basligi() -> String:
-	if bolum_no == Bolumler.GUNLUK_NO:
+	if bolum_no > Bolumler.sayi():  # Günün Pizzası ya da düzenleyicinin bölümü
 		return Bolumler.bolum_adi(bolum_no)
 	return "%d. %s" % [bolum_no, Bolumler.bolum_adi(bolum_no)]
 

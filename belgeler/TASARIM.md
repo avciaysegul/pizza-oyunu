@@ -986,6 +986,18 @@ seçilir, malzemelerden biri bazen bütün hâliyle ve istasyonuyla gelir, bazen
 harita 18-42 hamlede çözülür ve en kısa çözümü kayıtlıdır (ipucu da çalışır). O günün en iyi hamlesi
 kayıtta tarihle durur. Bölüm sıralamasına karışmaz, sonraki bölümü açmaz.
 
+### Bölüm Düzenleyici
+
+Bölüm kitabının üstündeki "Mutfağını kur" düğmesi düzenleyiciyi açar. Oyuncu 12x8'lik bir ızgaraya
+paletten duvar, zemin, aşçı, hamur, fırın, yağlı zemin, istasyonlar ve malzemeler koyar (sol tık
+koyar, sürükleyince boyar, sağ tık siler). Tarif haritadaki malzemelerden çıkar; bütün gelenler
+işlenmiş hâlleriyle tarife girer. "Pişir ve dene" haritayı oynatır. Paylaşmak için önce yapanın
+kendisi pizzayı pişirmeli: böylece paylaşılan her harita çözülebilir. Paylaşma kodu haritayla
+yapanın hamle sayısını taşır (`PZ1.` ile başlar). Web sürümünde kod bir bağlantıya eklenir
+(`?harita=...`), bağlantıyı açan doğrudan o mutfağı oynar. Bilgisayarda kod panoya kopyalanır,
+arkadaş "Kod yapıştır" ile açar. Bitirince yapanın hamle sayısıyla karşılaştırma görünür; yıldız
+verilmez.
+
 ### Yıldızlar
 
 Yıldızlar, bölümün en kısa çözümüne (yukarıdaki haritalarda yazan hamle sayısı) göre verilir:

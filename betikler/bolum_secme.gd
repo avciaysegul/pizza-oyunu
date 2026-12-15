@@ -76,9 +76,20 @@ func _ready() -> void:
 		kutu.set_border_width_all(2)
 		gunluk.add_theme_stylebox_override(durum, kutu)
 	add_child(gunluk)
-	var genislik := siparisler.get_combined_minimum_size().x + 6 + gunluk.get_combined_minimum_size().x
-	siparisler.position = Vector2((get_viewport_rect().size.x - genislik) / 2, 2)
-	gunluk.position = siparisler.position + Vector2(siparisler.get_combined_minimum_size().x + 6, 0)
+	# Bölüm düzenleyici: oyuncu kendi mutfağını kurar.
+	var atolye := Tema.dugme(tr("Mutfağını kur"), func(): Genel.ekrana_git(Genel.DUZENLEYICI))
+	atolye.focus_mode = Control.FOCUS_NONE
+	atolye.add_theme_font_size_override("font_size", 9)
+	atolye.tooltip_text = tr("Kendi bölümünü çiz, pişir, arkadaşına gönder")
+	add_child(atolye)
+	var x := 0.0
+	var dugmeler: Array[Button] = [siparisler, gunluk, atolye]
+	for d in dugmeler:
+		x += d.get_combined_minimum_size().x + 6
+	x = (get_viewport_rect().size.x - x + 6) / 2
+	for d in dugmeler:
+		d.position = Vector2(x, 2)
+		x += d.get_combined_minimum_size().x + 6
 
 	var toplam := 0
 	for no in range(1, Bolumler.sayi() + 1):

@@ -15,6 +15,7 @@ const Alev := preload("res://betikler/alev.gd")
 const Siparisler := preload("res://betikler/siparisler.gd")
 const Dukkan := preload("res://betikler/dukkan.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
+const Duzenleyici := preload("res://betikler/duzenleyici.gd")
 
 const KAPI_BEKLEME := 1.0  # saniye: ekran açıldıktan sonra kapı açılmadan önce (kapalı kapı görünsün)
 const KAPI_SURESI := 0.9
@@ -72,6 +73,13 @@ var _fare_ascida := false
 
 
 func _ready() -> void:
+	if Genel.gelen_kod != "":
+		var gelen := Duzenleyici.koddan(Genel.gelen_kod)
+		Genel.gelen_kod = ""
+		if not gelen.is_empty():
+			Genel.ozel_oyna.call_deferred(Duzenleyici.ozel_bolum(gelen["harita"], gelen["rekor"],
+					tr("Arkadaşının pizzası")), false)
+			return
 	_selam = tr(SELAMLAR.pick_random())
 	theme = Tema.olustur()
 	set_anchors_preset(Control.PRESET_FULL_RECT)

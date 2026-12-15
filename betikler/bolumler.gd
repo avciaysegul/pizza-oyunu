@@ -10,6 +10,9 @@ const Gunluk := preload("res://betikler/gunluk.gd")
 
 ## Günün Pizzası'nın bölüm numarası: LISTE'de değil, Gunluk'tan gelir (bilgi()).
 const GUNLUK_NO := 1000
+## Düzenleyicide yapılan ya da paylaşılan bir bölümün numarası; bilgileri ozel'de.
+const OZEL_NO := 1001
+static var ozel := {}
 
 ## Mutfakların adları, sırayla (belgeler/TASARIM.md > Oynanış).
 const MUTFAKLAR := ["Mahalle Pizzacısı", "Usta Mutfağı", "Kalabalık Akşam", "Gece Vardiyası", "Kasap Tezgâhı",
@@ -884,6 +887,8 @@ static func etiketler(no: int) -> Array:
 static func bolum_adi(no: int) -> String:
 	if no == GUNLUK_NO:
 		return TranslationServer.translate("Günün Pizzası: %s") % TranslationServer.translate(bilgi(no)["ad"])
+	if no == OZEL_NO:
+		return ozel["ad"]
 	return TranslationServer.translate(bilgi(no)["ad"])
 
 
@@ -891,6 +896,8 @@ static func bolum_adi(no: int) -> String:
 static func bilgi(no: int) -> Dictionary:
 	if no == GUNLUK_NO:
 		return Gunluk.bolum()
+	if no == OZEL_NO:
+		return ozel
 	return LISTE[no - 1]
 
 
