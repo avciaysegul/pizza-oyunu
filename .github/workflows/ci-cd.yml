@@ -1,5 +1,5 @@
 # CI: her push'ta testleri çalıştırır.
-# CD: main'e gelen push testleri geçerse Windows ve Web derlemesini çıkarıp
+# CD: main'e gelen push testleri geçerse Windows, Web ve Android (APK) derlemesini çıkarıp
 #     "son-surum" adlı Release'e koyar (her seferinde bir öncekinin yerini alır);
 #     web sürümünü de GitHub Pages'e yükler: https://avciaysegul.github.io/pizza-oyunu/
 name: CI/CD
@@ -68,13 +68,50 @@ jobs:
       - name: Projeyi içe aktar
         run: godot --headless --path . --import
 
-      - name: Windows ve Web için derle
+      # Android: GitHub'ın makinesinde Android SDK ve Java 17 hazır; Godot'a yerlerini söylemek yeter.
+      # İmza anahtarı ANDROID_KEYSTORE_BASE64 sırrından gelir (telefondaki oyun yeni sürümle üzerine
+      # güncellenebilsin diye hep aynı anahtar). Sır yoksa her derlemede yeni bir anahtar üretilir: APK
+      # yine kurulur ama yenisini kurmak için önce eskisini silmek gerekir.
+      - name: Android için hazırla
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PAROLA: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          mkdir -p build/windows build/web
+          ayar="$HOME/.config/godot"
+          mkdir -p "$ayar"
+          surum_kisa="${GODOT_SURUM%.*}"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+            "$ANDROID_SDK_ROOT" "$JAVA_HOME_17_X64" > "$ayar/editor_settings-${surum_kisa}.tres"
+          cat "$ayar/editor_settings-${surum_kisa}.tres"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/imza.keystore"
+            parola="$KEYSTORE_PAROLA"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 sırrı yok: APK bu derlemeye özel bir anahtarla imzalanıyor."
+            parola="pizza-$(date +%s)"
+            "$JAVA_HOME_17_X64/bin/keytool" -genkeypair -keystore "$RUNNER_TEMP/imza.keystore" -alias pizza \
+              -keyalg RSA -keysize 2048 -validity 10000 -storepass "$parola" -keypass "$parola" \
+              -dname "CN=Tas Firin Pizzacisi" -noprompt
+          fi
+          echo "::add-mask::$parola"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/imza.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=pizza" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$parola" >> "$GITHUB_ENV"
+
+      - name: Windows, Web ve Android için derle
+        run: |
+          mkdir -p build/windows build/web build/android
           godot --headless --path . --export-release "Windows" build/windows/TasFirinPizzacisi.exe
           godot --headless --path . --export-release "Web" build/web/index.html
           test -f build/windows/TasFirinPizzacisi.exe
           test -f build/web/index.html
+          # Android derlenemezse Windows ve Web yine yayınlanır; hata uyarı olarak görünür.
+          godot --headless --path . --export-release "Android" build/android/TasFirinPizzacisi.apk 2>&1 | tee android-ciktisi.txt || true
+          if [ -f build/android/TasFirinPizzacisi.apk ]; then
+            cp build/android/TasFirinPizzacisi.apk TasFirinPizzacisi.apk
+          else
+            echo "::warning::Android APK derlenemedi (yukarıdaki çıktıya bakın)."
+          fi
           (cd build/windows && zip -qr ../../TasFirinPizzacisi-Windows.zip .)
           (cd build/web && zip -qr ../../TasFirinPizzacisi-Web.zip .)
 
@@ -90,10 +127,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete son-surum --cleanup-tag --yes || true
-          gh release create son-surum TasFirinPizzacisi-Windows.zip TasFirinPizzacisi-Web.zip \
+          gh release create son-surum TasFirinPizzacisi-Windows.zip TasFirinPizzacisi-Web.zip $(ls TasFirinPizzacisi.apk 2>/dev/null) \
             --target "$GITHUB_SHA" \
             --title "Son sürüm (derleme #${{ github.run_number }})" \
-            --notes "main dalındaki ${GITHUB_SHA::7} commit'inden otomatik derlendi. Windows: zip'i açıp TasFirinPizzacisi.exe'yi çalıştırın. Web: itch.io'ya HTML oyunu olarak yüklenebilir."
+            --notes "main dalındaki ${GITHUB_SHA::7} commit'inden otomatik derlendi. Windows: zip'i açıp TasFirinPizzacisi.exe'yi çalıştırın. Web: itch.io'ya HTML oyunu olarak yüklenebilir. Android: TasFirinPizzacisi.apk'yı telefona indirip kurun."
 
   sayfa:
     name: GitHub Pages'e yükle
