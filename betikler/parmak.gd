@@ -55,9 +55,6 @@ func _kaydirip_gonder(olay: InputEventMouse) -> void:
 	var gorunum := get_viewport()
 	gorunum.set_input_as_handled()
 	gorunum.push_input.call_deferred(kopya, true)
-	if OS.has_feature("web") and olay is InputEventMouseButton:  # telefonda denemek için iz: window.parmak
-		JavaScriptBridge.eval("window.parmak = %s" % JSON.stringify({"yer": str(kopya.position),
-				"basili": (olay as InputEventMouseButton).pressed}))
 
 
 ## Dokunuşun gideceği yer: boş bir yere düştüyse yakındaki düğmenin içi, değilse dokunulan yerin kendisi.

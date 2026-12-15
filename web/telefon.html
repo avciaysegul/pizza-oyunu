@@ -21,11 +21,6 @@
 #yan-cevir .ok{position:absolute;top:6px;right:12px;font-size:44px;line-height:1;color:#ffd23f;animation:yan-ok 1s ease-in-out infinite alternate}
 @keyframes yan-ok{to{transform:translate(4px,-6px)}}
 @media (prefers-reduced-motion:reduce){#yan-cevir .tel{animation:none;transform:rotate(-90deg)}}
-#tam-ekran{display:none;position:fixed;inset:0;z-index:9;background:rgba(43,29,22,.78);color:#fbf4e4;font:700 22px/1.4 system-ui,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
-#tam-ekran .cerceve{width:76px;height:48px;border:5px solid #ffd23f;border-radius:10px;animation:tam-ekran 1.2s ease-in-out infinite alternate}
-@keyframes tam-ekran{to{transform:scale(1.15)}}
-#tam-ekran .not{font-weight:400;font-size:15px;opacity:.85;max-width:420px}
-@media (prefers-reduced-motion:reduce){#tam-ekran .cerceve{animation:none}}
 </style>
 <script>
 (function () {
@@ -90,47 +85,19 @@
 	}
 	document.addEventListener('pointerup', tamEkran, { passive: true });
 	document.addEventListener('touchend', tamEkran, { passive: true });
-	// Telefon yan çevrilince tam ekran. Tarayıcı tam ekranı yalnızca bir dokunuşla açar: yan çevrilince (ya da
-	// sayfa yatay açılınca) oyunun üstünde "Tam ekran için dokun" perdesi belirir; dokununca tamEkran çalışır
-	// (yukarıdaki pointerup), perde kalkar ve o dokunuş oyuna gitmez. Tam ekrandan çıkılıp yeniden yan
-	// çevrilince perde yine gelir. Ana ekrana eklenmiş oyun zaten tam ekran açılır, perde çıkmaz.
-	// iPhone'da Safari hiçbir sayfayı tam ekran yapamaz: perde yerine "Ana Ekrana Ekle" yolu anlatılır
-	// (dokununca kapanır; o sekmede bir daha çıkmaz, yeni açılışta yine çıkar).
+	// Telefon yan çevrilince tam ekran, yazı ya da not göstermeden. Tarayıcılar tam ekranı yalnızca bir
+	// dokunuştan hemen sonra açar: yan çevrilince hemen denenir (az önce ekrana dokunulduysa açılır); açılmazsa
+	// oyunda yapılan ilk dokunuş açar (yukarıdaki pointerup). iPhone'da Safari hiçbir sayfayı tam ekran
+	// yapamaz (Apple'ın kuralı): orada bir şey değişmez.
 	(function () {
-		if (!matchMedia('(pointer:coarse)').matches || uygulamaIci) return;
-		if (navigator.standalone || matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches) return;
-		var destek = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
-		var perde = null;
-		function yatay() { return innerWidth > innerHeight; }
-		function tamMi() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-		function notKapandi() { try { return !!sessionStorage.getItem('tam-ekran-notu'); } catch (e) { return false; } }
-		function goster() {
-			if (!perde) return;
-			if (tamMi() || !yatay() || (!destek && notKapandi())) { perde.style.display = 'none'; return; }
-			perde.style.display = 'flex';
-		}
+		if (!matchMedia('(pointer:coarse)').matches) return;
 		var bekleyen = 0;
-		function birazSonraGoster() { clearTimeout(bekleyen); bekleyen = setTimeout(goster, 300); }
-		document.addEventListener('DOMContentLoaded', function () {
-			perde = document.createElement('div');
-			perde.id = 'tam-ekran';
-			perde.innerHTML = destek
-				? '<div class=cerceve></div><div>' + (turkce ? 'Tam ekran için dokun' : 'Tap for full screen') + '</div>'
-				: '<div class=cerceve></div><div>' + (turkce ? 'iPhone’da tam ekran oynamak için' : 'To play full screen on iPhone') + '</div><div class=not>' +
-					(turkce ? '1. Safari’nin Paylaş düğmesine dokun (□↑; bazen ••• menüsünün içinde).<br>2. “Ana Ekrana Ekle”yi seç.<br>3. Oyunu ana ekrandaki simgesinden aç: tam ekran açılır.<br><br>Kapatmak için dokun.'
-						: '1. Tap Safari’s Share button (□↑; sometimes inside the ••• menu).<br>2. Choose “Add to Home Screen”.<br>3. Open the game from its home screen icon: it opens full screen.<br><br>Tap to close.') + '</div>';
-			perde.addEventListener('click', function () {
-				perde.style.display = 'none';
-				if (!destek) try { sessionStorage.setItem('tam-ekran-notu', '1'); } catch (e) {}
-			});
-			document.body.appendChild(perde);
-			goster();
-		});
-		// Dönüş bitip ekranın boyu değişince: bazı tarayıcılar yalnızca birini haber verir.
-		addEventListener('resize', birazSonraGoster);
-		addEventListener('orientationchange', birazSonraGoster);
-		document.addEventListener('fullscreenchange', birazSonraGoster);
-		document.addEventListener('webkitfullscreenchange', birazSonraGoster);
+		function yanCevrilince() {
+			clearTimeout(bekleyen);
+			bekleyen = setTimeout(function () { if (innerWidth > innerHeight) tamEkran(); }, 150);
+		}
+		addEventListener('orientationchange', yanCevrilince);
+		if (screen.orientation) screen.orientation.addEventListener('change', yanCevrilince);
 	})();
 	// Yeni sürüm: oyunun önbelleği (index.service.worker.js) önce kayıtlı kopyayı açar; yeni sürüm arkada
 	// inip sekme kapanana kadar bekler. Açılışın ilk 20 saniyesinde yeni sürüm hazırsa ona hemen geçilir
