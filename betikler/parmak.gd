@@ -10,7 +10,7 @@ extends Node
 ## Autoload'lar ağacın başında olduğundan _input'u en son onlar alır: ekranların kendi _input'ları (kitapta
 ## kaydırma, kediyi sevme) parmağın gerçek yerini görür; düğmeler ise kaydırılmış yeri.
 
-const YAKALAMA := 16.0  # ekran pikseli (480x270): telefonda aşağı yukarı bir parmak ucu
+const YAKALAMA := 24.0  # ekran pikseli (480x270): telefonda bir parmak ucundan biraz fazlası
 
 ## Kaydırılıp yeniden gönderilen olayların aygıt numarası: kendi gönderdiklerimiz yeniden kaydırılmasın.
 const AYGIT := 7531

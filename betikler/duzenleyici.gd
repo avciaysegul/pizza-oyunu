@@ -108,13 +108,13 @@ func _ready() -> void:
 		for yon in [-1, 1]:
 			var d := Tema.dugme("◀" if yon < 0 else "▶", func(): _sayfayi_cevir(yon))
 			d.focus_mode = Control.FOCUS_NONE
-			d.custom_minimum_size = Vector2(52, 28)
-			d.add_theme_font_size_override("font_size", 11)
+			d.custom_minimum_size = Vector2(56, 30)
+			d.add_theme_font_size_override("font_size", 12)
 			_sayfa_dugmeleri.append(d)
 			sira.add_child(d)
 			if yon < 0:
 				_sayfa_yazisi = Tema.yazi("", Tema.UN_BEYAZI, 10, true)
-				_sayfa_yazisi.custom_minimum_size = Vector2(_palet_sutun * _palet_kare - 2 * 52 - 8, 28)
+				_sayfa_yazisi.custom_minimum_size = Vector2(_palet_sutun * _palet_kare - 2 * 56 - 8, 30)
 				_sayfa_yazisi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 				sira.add_child(_sayfa_yazisi)
 
@@ -125,7 +125,7 @@ func _ready() -> void:
 		kutu.add_theme_constant_override("separation", 6)
 		kutu.position = Vector2(PALET_YERI.x, 142 + yon.y * 25)  # satırlar üst üste binmesin
 		if dokunmatik:  # sayfa düğmelerinin altında, parmak boyunda
-			kutu.position = Vector2(_palet_yeri.x, 174 + yon.y * 32)
+			kutu.position = Vector2(_palet_yeri.x, 175 + yon.y * 33)
 		add_child(kutu)
 		var ad := Tema.yazi(tr(satir[0]), Tema.UN_BEYAZI, 9, true)
 		ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -138,8 +138,8 @@ func _ready() -> void:
 			d.add_theme_font_size_override("font_size", 9)
 			d.custom_minimum_size.x = 26  # parmakla rahat basılsın
 			if dokunmatik:
-				d.custom_minimum_size = Vector2(34, 28)
-				d.add_theme_font_size_override("font_size", 12)
+				d.custom_minimum_size = Vector2(40, 30)
+				d.add_theme_font_size_override("font_size", 14)
 			d.focus_mode = Control.FOCUS_NONE
 			kutu.add_child(d)
 			if fark < 0:
@@ -156,18 +156,18 @@ func _ready() -> void:
 			Tema.dugme(tr("Temizle"), _temizle)]:
 		d.add_theme_font_size_override("font_size", 9)
 		d.focus_mode = Control.FOCUS_NONE
-		Tema.parmaga_gore(d, 9, 28)
+		Tema.parmaga_gore(d, 11, 28)
 		alt.add_child(d)
 	_geri_al = Tema.dugme(tr("Geri al"), geri_al)
 	_geri_al.tooltip_text = "Ctrl+Z"
 	_geri_al.add_theme_font_size_override("font_size", 9)
 	_geri_al.focus_mode = Control.FOCUS_NONE
-	Tema.parmaga_gore(_geri_al, 9, 28)
+	Tema.parmaga_gore(_geri_al, 11, 28)
 	alt.add_child(_geri_al)
 	_paylas = Tema.dugme(tr("Paylaş"), _paylas_bas)
 	_paylas.add_theme_font_size_override("font_size", 9)
 	_paylas.focus_mode = Control.FOCUS_NONE
-	Tema.parmaga_gore(_paylas, 9, 28)
+	Tema.parmaga_gore(_paylas, 11, 28)
 	alt.add_child(_paylas)
 	_guncelle()
 

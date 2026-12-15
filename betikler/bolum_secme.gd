@@ -60,7 +60,7 @@ func _ready() -> void:
 	geri.position = Vector2(KART.position.x - 6, 2)
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
-	Tema.parmaga_gore(geri, 9, 28)  # kitabın (y 30) üstünde kalsın
+	Tema.parmaga_gore(geri, 10, 28)  # kitabın (y 30) üstünde kalsın
 	add_child(geri)
 	# Sipariş tahtası: üstte ortada, kırmızı (müşteriler bekliyor).
 	var siparisler := Tema.dugme(tr("Siparişler"), func(): Genel.tahtaya_git(Genel.BOLUM_SECME))
@@ -94,7 +94,7 @@ func _ready() -> void:
 	var x := 0.0
 	var dugmeler: Array[Button] = [siparisler, gunluk, atolye]
 	for d in dugmeler:
-		Tema.parmaga_gore(d, 9, 28)  # yazı büyümez: üçü yan yana sığsın; yalnız boyu artar
+		Tema.parmaga_gore(d, 10, 28)  # yazı az büyür: üçü yan yana sığsın
 	for d in dugmeler:
 		x += d.get_combined_minimum_size().x + 6
 	x = (get_viewport_rect().size.x - x + 6) / 2

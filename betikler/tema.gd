@@ -90,7 +90,7 @@ static func _kutu(ic: Color, kenar: Color, bosluk := 4) -> StyleBoxFlat:
 
 ## Dokunmatik ekranda (telefon, tablet) küçük düğmelerin en az yüksekliği, ekran pikseliyle (480x270).
 ## Telefon yatayken bu yaklaşık 45 nokta eder: parmak rahat sığar.
-const PARMAK_BOYU := 31.0
+const PARMAK_BOYU := 35.0
 
 
 ## Oyun dokunmatik bir ekranda mı (telefon, tablet)?

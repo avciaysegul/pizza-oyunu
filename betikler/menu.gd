@@ -136,7 +136,7 @@ func _ready() -> void:
 		ikincil_boy = 28
 		basla.custom_minimum_size.y = 28
 	for d: Button in _dugmeler.get_children().slice(1):
-		d.add_theme_font_size_override("font_size", 9)
+		d.add_theme_font_size_override("font_size", 11 if Tema.dokunmatik() else 9)
 		d.custom_minimum_size.y = ikincil_boy
 		for durum in ["normal", "hover", "pressed", "focus"]:
 			var kutu := d.get_theme_stylebox(durum).duplicate() as StyleBoxFlat
