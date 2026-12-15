@@ -303,6 +303,9 @@ class MusteriYeri extends Button:
 		_zaman = -bekleme
 		focus_mode = Control.FOCUS_ALL
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		# Seçim fareyi ve parmağı izler: önceki müşteri seçili kalıp havada takılmaz.
+		mouse_entered.connect(grab_focus)
+		mouse_exited.connect(func(): if has_focus(): release_focus())
 		var bos := StyleBoxEmpty.new()
 		for durum in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
 			add_theme_stylebox_override(durum, bos)
