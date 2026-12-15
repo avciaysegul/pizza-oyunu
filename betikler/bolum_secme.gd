@@ -115,8 +115,8 @@ func _ready() -> void:
 	ist_dugme.flat = true
 	ist_dugme.focus_mode = Control.FOCUS_NONE
 	ist_dugme.tooltip_text = tr("İstatistiklerin")
-	ist_dugme.position = Vector2(KART.end.x - 96, 2)
-	ist_dugme.size = Vector2(96, 20)
+	ist_dugme.position = Vector2(KART.end.x - 96, 0)
+	ist_dugme.size = Vector2(100, 26)  # yazıdan büyük: parmakla rahat basılsın
 	ist_dugme.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	ist_dugme.pressed.connect(_istatistikleri_ac)
 	add_child(ist_dugme)
@@ -132,11 +132,16 @@ func _ready() -> void:
 	_ust.draw.connect(_ustu_ciz)
 	add_child(_ust)
 
+	# Oklar şeritteki yazıdan büyük: parmakla rahat basılsın. Yazı şeridin ortasında kalır, basılan alan
+	# yukarı ve aşağı taşar (görünmez).
 	_onceki = _ok_dugmesi(tr("◀ önceki sayfa"), -1)
-	var ok_y := KART.end.y + (ALT_SERIT - _onceki.get_combined_minimum_size().y) / 2 + 2
-	_onceki.position = Vector2(KART.position.x, ok_y)
 	_sonraki = _ok_dugmesi(tr("sonraki sayfa ▶"), 1)
-	_sonraki.position = Vector2(KART.end.x - _sonraki.get_combined_minimum_size().x, ok_y)
+	for ok: Button in [_onceki, _sonraki]:
+		ok.size = ok.get_combined_minimum_size() + Vector2(10, 0)
+		ok.size.y = 26
+	var ok_y := KART.end.y + ALT_SERIT / 2 + 2 - _onceki.size.y / 2
+	_onceki.position = Vector2(KART.position.x - 5, ok_y)
+	_sonraki.position = Vector2(KART.end.x + 5 - _sonraki.size.x, ok_y)
 
 	# Açılışta son oynanan bölüm (açıksa) ya da açık olan son bölüm seçili gelir.
 	var odak: int = Genel.secili_bolum

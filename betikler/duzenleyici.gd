@@ -74,8 +74,8 @@ func _ready() -> void:
 	_durum = Tema.yazi("", Tema.UN_BEYAZI, 9)
 	_durum.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_durum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_durum.position = Vector2(PALET_YERI.x, 190)
-	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 46)
+	_durum.position = Vector2(PALET_YERI.x, 194)
+	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 44)
 	add_child(_durum)
 
 	# Boyut: paletin altında iki satır, "Genişlik  −  12  +" ve "Yükseklik  −  7  +".
@@ -83,7 +83,7 @@ func _ready() -> void:
 		var yon: Vector2i = satir[1]
 		var kutu := HBoxContainer.new()
 		kutu.add_theme_constant_override("separation", 6)
-		kutu.position = Vector2(PALET_YERI.x, 144 + yon.y * 21)
+		kutu.position = Vector2(PALET_YERI.x, 142 + yon.y * 25)  # satırlar üst üste binmesin
 		add_child(kutu)
 		var ad := Tema.yazi(tr(satir[0]), Tema.UN_BEYAZI, 9, true)
 		ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -94,7 +94,7 @@ func _ready() -> void:
 		for fark in [-1, 1]:
 			var d := Tema.dugme("−" if fark < 0 else "+", func(): _boyutlandir(yon * fark))
 			d.add_theme_font_size_override("font_size", 9)
-			d.custom_minimum_size.x = 20
+			d.custom_minimum_size.x = 26  # parmakla rahat basılsın
 			d.focus_mode = Control.FOCUS_NONE
 			kutu.add_child(d)
 			if fark < 0:

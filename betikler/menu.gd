@@ -126,10 +126,12 @@ func _ready() -> void:
 	# Web sürümünde oyunu kapatmak tarayıcı sekmesinin işi.
 	if not OS.has_feature("web"):
 		_dugmeler.add_child(Tema.dugme(tr("Çıkış"), func(): get_tree().quit()))
-	# Dört düğme kapıya sığsın: ikincil düğmelerin üst ve alt boşlukları az.
+	# Dört düğme kapıya sığsın: ikincil düğmelerin üst ve alt boşlukları az. Web'de (telefonda) Çıkış
+	# yok; kalan üç düğme parmakla rahat basılsın diye birincil düğme kadar yüksek.
+	var ikincil_boy := 18 if _dugmeler.get_child_count() > 3 else 23
 	for d: Button in _dugmeler.get_children().slice(1):
 		d.add_theme_font_size_override("font_size", 9)
-		d.custom_minimum_size.y = 18
+		d.custom_minimum_size.y = ikincil_boy
 		for durum in ["normal", "hover", "pressed", "focus"]:
 			var kutu := d.get_theme_stylebox(durum).duplicate() as StyleBoxFlat
 			if kutu:

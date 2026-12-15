@@ -558,14 +558,14 @@ func _duraklat_dugmesi() -> Button:
 	var d := Button.new()
 	d.focus_mode = Control.FOCUS_NONE
 	d.tooltip_text = tr("Duraklat (Esc)")
-	d.position = Vector2(EKRAN.x - 26, 5)
-	d.size = Vector2(21, 21)
+	d.position = Vector2(EKRAN.x - 30, 3)
+	d.size = Vector2(26, 26)  # parmakla rahat basılsın
 	d.pressed.connect(func():
 		if not bolum.bitti and not _duraklatma.visible:
 			_duraklat())
 	d.draw.connect(func():
-		for x in [7.0, 12.0]:
-			d.draw_rect(Rect2(x, 5, 3, 11), KONTUR))
+		for x in [9.0, 14.0]:
+			d.draw_rect(Rect2(x, 7, 3, 12), KONTUR))
 	return d
 
 
