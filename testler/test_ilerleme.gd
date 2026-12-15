@@ -73,6 +73,20 @@ func test_eski_surumun_kayitlari_yok_sayilir() -> void:
 	yanlis(i.bitti_mi(1), "sürümü yazmayan kayıt")
 
 
+func test_yeni_haritalar_degisince_yalnizca_onlarin_kaydi_atilir() -> void:
+	var i := Ilerleme.new()
+	i.sozlukten({"surum": Ilerleme.SURUM, "en_iyi": {"5": 40, "18": 50, "19": 30, "30": 60}, "bahsis": 7,
+			"siparisler": [{"musteri": 1, "bolum": 3, "aceleci": false, "yer": 0},
+				{"musteri": 2, "bolum": 25, "aceleci": false, "yer": 1}]})
+	dogru(i.bitti_mi(5) and i.bitti_mi(18), "ilk 18 bölüm kalır")
+	yanlis(i.bitti_mi(19) or i.bitti_mi(30), "19 ve sonrası atılır")
+	esit(i.bahsis, 7, "bahşiş kalır")
+	esit(i.siparisler.size(), 1, "yeni bölümün siparişi atılır")
+	i.sozlukten(i.sozluk())
+	i.sozlukten({"surum": Ilerleme.SURUM, "yeni_surum": Ilerleme.YENI_SURUM, "en_iyi": {"19": 30}})
+	dogru(i.bitti_mi(19), "aynı sürümde 19 kalır")
+
+
 func test_dosyaya_kaydet_ve_yukle() -> void:
 	var i := Ilerleme.new()
 	i.bolum_bitti(1, 6)

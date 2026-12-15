@@ -8,6 +8,11 @@ const DOSYA := "user://ilerleme.json"
 ## Haritalar değişince artırılır: eski sürümün kayıtları yeni haritalara uymaz, yok sayılır.
 ## 2: her pizzada en az 4 malzeme olan yeni haritalar.
 const SURUM := 2
+## 19. bölümden sonraki haritaların sürümü. Bunlar değişince yalnızca onların rekorları ve siparişleri
+## atılır; ilk 18 bölüm, bahşiş ve dükkân olduğu gibi kalır.
+## 2: her mutfağın başında tanıtım bölümü, bölümler zorluğa göre sıralı.
+const YENI_SURUM := 2
+const YENI_ILK := 19
 
 var _en_iyi := {}  # bölüm no (int) -> en az hamle (int)
 ## Tezgâhtaki siparişler: {"musteri": int, "bolum": int, "aceleci": bool, "yer": int,
@@ -59,7 +64,7 @@ func sozluk() -> Dictionary:
 	var en_iyi_metin := {}
 	for no in _en_iyi:
 		en_iyi_metin[str(no)] = _en_iyi[no]
-	return {"surum": SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
+	return {"surum": SURUM, "yeni_surum": YENI_SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
 			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "gun": gun.duplicate(true),
 			"alinanlar": alinanlar.duplicate(), "depodakiler": depodakiler.duplicate()}
 
@@ -107,6 +112,11 @@ func sozlukten(veri: Variant) -> void:
 		for id in veri["depodakiler"]:
 			if id is String and id in alinanlar and not id in depodakiler:
 				depodakiler.append(id)
+	if _sayi(veri.get("yeni_surum"), 1) != YENI_SURUM:
+		for no in _en_iyi.keys():
+			if no >= YENI_ILK:
+				_en_iyi.erase(no)
+		siparisler = siparisler.filter(func(s: Dictionary) -> bool: return s["bolum"] < YENI_ILK)
 	if veri.get("gun") is Dictionary:
 		var g: Dictionary = veri["gun"]
 		for ad in gun:

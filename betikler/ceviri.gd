@@ -84,8 +84,6 @@ const INGILIZCE := {
 	"Amerikan": "American",
 	"Gurme": "Gourmet",
 	"Barbekü Tavuk": "BBQ Chicken",
-	"Kavurmalı": "Roast Beef",
-	"Pastırmalı": "Pastrami",
 	"Etli Şölen": "Meat Feast",
 	"Tropikal Karides": "Tropical Shrimp",
 	"Yunan": "Greek",

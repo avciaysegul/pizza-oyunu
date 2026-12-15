@@ -77,10 +77,10 @@ Her bölüm tek bir fikri öğretiyor ya da sınıyor. Haritalar bu fikirlere g�
 | 10 | Rende, bıçak ve çöp kutusu birlikte (2. mutfağın son bölümü) |
 | 11-15 | Yağlı zemin ve kedi; 15. bölümde bütün mekanikler bir arada |
 | 16-18 | Ketçap ve mayonez aynı pizzada; 18. bölümde beş malzeme, kedi ve yağlı zemin |
-| 19-26 | Soyacak ve tava; barbekü sosu kırmızı sosun yerine; beş malzemeli et pizzaları |
-| 27-34 | Deniz ürünleri yağlı zeminde kayar; karidesi önce soyacağa götürmek |
-| 35-42 | Sebzeli pizzalar; bıçağa iki farklı sebze götürmek, pestoyu sos yerine kullanmak |
-| 43-50 | Peynirler: tek rendede iki peynir; 50. bölümde blok peynir ve blok parmesan aynı rendeden, yağlı zeminde |
+| 19-26 | 19: soyacak tanıtımı (Cipolla), 20: tava tanıtımı (Pollo); sonra barbekü sosu ve beş malzemeli et pizzaları |
+| 27-34 | 27: yağlı zeminde karides (kısa tanıtım); deniz ürünleri kayar, karides önce soyacağa |
+| 35-42 | 35: pesto tabanı (kısa tanıtım); sebzeli pizzalar, bıçağa iki farklı sebze götürmek |
+| 43-50 | 43: parmesan rendesi (kısa tanıtım); tek rendede iki peynir; 50. bölümde blok peynir ve blok parmesan aynı rendeden, yağlı zeminde |
 
 ### Haritalar
 
@@ -98,7 +98,10 @@ en kısa çözümü bir çözücüyle denendi. Her pizzada en az dört malzeme v
 `W` blok parmesan, `Y` blok beyaz peynir (rendeye), `E` bütün salam, `Q` bütün jalapeño, `L` bütün patlıcan,
 `O` bütün enginar (bıçağa), `N` bütün soğan, `H` bütün ananas, `J` kabuklu karides (soyacağa),
 `X` çiğ yumurta, `A` çiğ tavuk (tavaya). Bu haritalar `araclar/cozucu`'nun kurallarıyla rastgele kurulup
-çözülen yüzlerce harita arasından, en kısa çözümü mutfağın zorluğuna uyanlar seçilerek yapıldı.
+çözülen yüzlerce harita arasından, en kısa çözümü mutfağın zorluğuna uyanlar seçilerek yapıldı
+(`go run . -uret`, bkz. `araclar/cozucu/BENIOKU.md`). Her mutfağın ilk bölümü yeni şeyi tek başına
+gösteren kısa bir tanıtım; kalanlar en kısa çözümün uzunluğuna ve çözücünün taradığı durum sayısına göre
+kolaydan zora sıralı.
 
 #### 1. Mutfak: Mahalle Pizzacısı
 
@@ -421,37 +424,36 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 
 #### 5. Mutfak: Kasap Tezgâhı
 
-**Bölüm 19 (Pepperoni)** · Tarif: sos, peynir, salam · En kısa çözüm: 32 hamle
+**Bölüm 19 (Cipolla)** · Tarif: sos, peynir, soğan · En kısa çözüm: 26 hamle
+
+```
+#####F##
+#..s..@#
+#..pD..#
+##.SN.##
+##...###
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓←↓←↓←←↑↑→←↓→↓→→↑↑←←↑→→↓→↑`
+</details>
+
+**Bölüm 20 (Pollo)** · Tarif: sos, peynir, tavuk · En kısa çözüm: 32 hamle
 
 ```
 ########
-###....#
-#.Dpe..#
-#...s..#
-#..@...#
-#####F##
+#.....F#
+#.DAsV##
+#..p@.##
+#...####
+########
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→↑←←→→↑↑←↓←↓↓←↑←↑→→↓↓→↑←↑→↑→↓↓↓`
-</details>
-
-**Bölüm 20 (Kavurmalı)** · Tarif: sos, peynir, kavurma, biber · En kısa çözüm: 32 hamle
-
-```
-#########
-####...##
-####..G.#
-#...pBs.#
-#..c.D@.#
-#####..##
-######F##
-```
-
-<details><summary>Çözüm</summary>
-
-`←→→↑↑←↑←↓←↓←←↓→→↑↑→↓←↓↓→←↑↑→→↓↓↓`
+`←↓←↑↑←↑→→←↓↓→→↑↓←←↑→↑→←↓→↓→↑←↑↑→`
 </details>
 
 **Bölüm 21 (Prosciutto Cotto)** · Tarif: sos, peynir, jambon, mantar · En kısa çözüm: 35 hamle
@@ -470,21 +472,20 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `↑→↓→→→↑→↑←↓↓←↑↑←←↑→↓←↓→↓→→↑↑→→↑←←←←`
 </details>
 
-**Bölüm 22 (Pastırmalı)** · Tarif: sos, peynir, pastırma, soğan · En kısa çözüm: 38 hamle
+**Bölüm 22 (Pepperoni)** · Tarif: sos, peynir, salam · En kısa çözüm: 32 hamle
 
 ```
-####F####
-####.f..#
-##..N...#
-#...Sp..#
-##@sD.###
-####..###
-#########
+########
+###....#
+#.Dpe..#
+#...s..#
+#..@...#
+#####F##
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→←↑↑→↑→←↓→↓→→↑←←↑←↓↓←↓↓→↓→↑↑↑→→↑←←↓←↑`
+`→→↑←←→→↑↑←↓←↓↓←↑←↑→→↓↓→↑←↑→↑→↓↓↓`
 </details>
 
 **Bölüm 23 (Barbekü Tavuk)** · Tarif: barbekü sosu, peynir, tavuk, soğan · En kısa çözüm: 44 hamle
@@ -503,41 +504,7 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `←←↑→→←↑→↑→→↓↓←↑←↑←←←←↓←↓→↑→→↓↓→↑↑→↑←←↓↓↓←↑↑↑`
 </details>
 
-**Bölüm 24 (Hawaii)** · Tarif: sos, peynir, jambon, ananas · En kısa çözüm: 45 hamle
-
-```
-########
-#...####
-#.DS##F#
-#.H....#
-#@.psj.#
-#......#
-########
-```
-
-<details><summary>Çözüm</summary>
-
-`↑→←↑↑→↓←↓↓↓→→→↑←↑↓→→↑←←↓↓←↑←↑→↑↑→↓←↓↓→→→↓↓→↑↑`
-</details>
-
-**Bölüm 25 (Etli Şölen)** · Tarif: sos, peynir, salam, jambon, sucuk · En kısa çözüm: 45 hamle
-
-```
-#####F##
-#@.u..##
-#.jB..##
-#.D.p.##
-##.E.s.#
-##.....#
-########
-```
-
-<details><summary>Çözüm</summary>
-
-`→↓←↓→↓↓→→→↑↑←↓←↓←↑↑→↓→↑←←←↑→→↓→→↑↓←←↑↑→→↓↓→↑↑`
-</details>
-
-**Bölüm 26 (Mexicana)** · Tarif: sos, peynir, tavuk, jalapeño, mısır · En kısa çözüm: 48 hamle
+**Bölüm 24 (Mexicana)** · Tarif: sos, peynir, tavuk, jalapeño, mısır · En kısa çözüm: 48 hamle
 
 ```
 ##########
@@ -554,9 +521,60 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `→↓←←↓→→→→↑→→→↓←←↑↑↑←↓↓←←↑→←↓←↓→→→↑→→↑↑←↓↓→↓←←↑←↓`
 </details>
 
+**Bölüm 25 (Hawaii)** · Tarif: sos, peynir, jambon, ananas · En kısa çözüm: 45 hamle
+
+```
+########
+#...####
+#.DS##F#
+#.H....#
+#@.psj.#
+#......#
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`↑→←↑↑→↓←↓↓↓→→→↑←↑↓→→↑←←↓↓←↑←↑→↑↑→↓←↓↓→→→↓↓→↑↑`
+</details>
+
+**Bölüm 26 (Etli Şölen)** · Tarif: sos, peynir, salam, jambon, sucuk · En kısa çözüm: 45 hamle
+
+```
+#####F##
+#@.u..##
+#.jB..##
+#.D.p.##
+##.E.s.#
+##.....#
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`→↓←↓→↓↓→→→↑↑←↓←↓←↑↑→↓→↑←←←↑→→↓→→↑↓←←↑↑→→↓↓→↑↑`
+</details>
+
 #### 6. Mutfak: Deniz Kenarı
 
-**Bölüm 27 (Frutti di Mare)** · Tarif: sos, karides, ton balığı, domates · En kısa çözüm: 40 hamle
+**Bölüm 27 (Gamberetti)** · Tarif: sos, peynir, karides, fesleğen · En kısa çözüm: 34 hamle
+
+```
+########
+##.~.###
+##~..p.#
+#..SD..#
+##FJls.#
+#@~..###
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`→→↑↓→↑↑→→↑←←↑←←↓→↑→↓↓→→↓←←↑↑←↓→↓↓←`
+</details>
+
+**Bölüm 28 (Frutti di Mare)** · Tarif: sos, karides, ton balığı, domates · En kısa çözüm: 40 hamle
 
 ```
 ########
@@ -573,7 +591,7 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `→↓←←↓↓→↑←←←←↑↑→↓←↓→→↑→↓→↑→↑←←↑←←↓↓↓→→↓←←`
 </details>
 
-**Bölüm 28 (Pugliese)** · Tarif: sos, peynir, soğan, zeytin · En kısa çözüm: 44 hamle
+**Bölüm 29 (Pugliese)** · Tarif: sos, peynir, soğan, zeytin · En kısa çözüm: 44 hamle
 
 ```
 #########
@@ -589,24 +607,24 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `←↑←←←↓↓↓→↑←↑→↑→→→↓↓←→↑↑←↓→→→↓←←↑↑←←←↓↓→→→↑→↓`
 </details>
 
-**Bölüm 29 (Gamberetti)** · Tarif: sos, peynir, karides, fesleğen · En kısa çözüm: 49 hamle
+**Bölüm 30 (Tropikal Karides)** · Tarif: sos, peynir, karides, ananas, jalapeño · En kısa çözüm: 50 hamle
 
 ```
-##########
-#...@...##
-#~S~~J..F#
-#####s.D.#
-#####.l.p#
-######...#
-##########
+#########
+##...@###
+##p~.J..#
+#.DS..sq#
+#.~.h..~#
+#######F#
+#########
 ```
 
 <details><summary>Çözüm</summary>
 
-`→→↓←↑←←←←↓→↑→→→→→→↓←↓→↓↓←↑←↑→→↑↑←←←↓→↑→↓←↓→→↓↓→↑↑`
+`←←←↓↓↑→→↓→↓←←→↑↑←←↓←↓→→→→↑←↑↑→↓→↓←←↑←↓←↓↓→→→→↑↑→↓↓`
 </details>
 
-**Bölüm 30 (Tonno Mais)** · Tarif: sos, peynir, ton balığı, mısır · En kısa çözüm: 49 hamle
+**Bölüm 31 (Tonno Mais)** · Tarif: sos, peynir, ton balığı, mısır · En kısa çözüm: 49 hamle
 
 ```
 #########
@@ -623,7 +641,7 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `↑←←↓←→→↓↓←←↑↓→→↑↑←←↓←←↑→→↓↓→↑→↑↑←↓→↓←←←↑←↓→→↓←↑←↓`
 </details>
 
-**Bölüm 31 (Marinara Gamberi)** · Tarif: sos, karides, domates, fesleğen · En kısa çözüm: 49 hamle
+**Bölüm 32 (Marinara Gamberi)** · Tarif: sos, karides, domates, fesleğen · En kısa çözüm: 49 hamle
 
 ```
 ####F###
@@ -638,23 +656,6 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 <details><summary>Çözüm</summary>
 
 `↓←↑←←↑↑→↓→←←↓→→↓→↑↑↓↓→→↑↑←←↓←←↑↑→↓←↓→→↑→→↓←↓←←↑↑↑`
-</details>
-
-**Bölüm 32 (Tropikal Karides)** · Tarif: sos, peynir, karides, ananas, jalapeño · En kısa çözüm: 50 hamle
-
-```
-#########
-##...@###
-##p~.J..#
-#.DS..sq#
-#.~.h..~#
-#######F#
-#########
-```
-
-<details><summary>Çözüm</summary>
-
-`←←←↓↓↑→→↓→↓←←→↑↑←←↓←↓→→→→↑←↑↑→↓→↓←←↑←↓←↓↓→→→→↑↑→↓↓`
 </details>
 
 **Bölüm 33 (Tonno)** · Tarif: sos, peynir, ton balığı, soğan · En kısa çözüm: 55 hamle
@@ -693,21 +694,20 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 
 #### 7. Mutfak: Bahçe Mutfağı
 
-**Bölüm 35 (Pesto Genovese)** · Tarif: pesto, peynir, domates · En kısa çözüm: 40 hamle
+**Bölüm 35 (Pesto Genovese)** · Tarif: Pesto, peynir, domates · En kısa çözüm: 25 hamle
 
 ```
-########
-##...@##
-#F..D.##
-##.t.v##
-###..p.#
-####...#
-########
+######
+#....#
+#.Dv.#
+#.pt@#
+#..F##
+######
 ```
 
 <details><summary>Çözüm</summary>
 
-`←↓←←↓→↓→↓→→↑←↓←↑↑←↑↑→→↓↓←↓↓→→↑←↓←↑↑→↑←←←`
+`↑←↑←←↓↓↓→↑←↑↑→↓→→↓←↑←↓←↓→`
 </details>
 
 **Bölüm 36 (Fiorentina)** · Tarif: sos, peynir, ispanak, yumurta · En kısa çözüm: 43 hamle
@@ -727,41 +727,7 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `↓↓←←←↑↑→←↓↓→→↑→↑←←→↑↑←↓↑←↓→↓←↓↓→↑→↑↑←←↑↑←↓↓`
 </details>
 
-**Bölüm 37 (Pesto Vegetariana)** · Tarif: pesto, peynir, patlıcan, biber, domates · En kısa çözüm: 47 hamle
-
-```
-#######F##
-###....b.#
-#..t.Bv..#
-##.@..Dp.#
-######.L.#
-#######..#
-##########
-```
-
-<details><summary>Çözüm</summary>
-
-`←↑→↑→→→↓→→↓←→↓↓←↑↑↓←↑↑↓→→↑↑←←→→↓←←↓←↑←↑←↑→→→↓→↑`
-</details>
-
-**Bölüm 38 (Rucola)** · Tarif: sos, peynir, roka, domates · En kısa çözüm: 48 hamle
-
-```
-########
-##....##
-#.T..p##
-#.Br.D@#
-###.s..F
-###....#
-########
-```
-
-<details><summary>Çözüm</summary>
-
-`↓↓←←↑←↑→↑↑→↓↑←←←↓←↓→↑→→→↑→↓↓←↓←↑→↑↑←←↓→↑→↓↓←↓→→→`
-</details>
-
-**Bölüm 39 (Carciofi)** · Tarif: sos, peynir, enginar, zeytin · En kısa çözüm: 51 hamle
+**Bölüm 37 (Carciofi)** · Tarif: sos, peynir, enginar, zeytin · En kısa çözüm: 51 hamle
 
 ```
 #########
@@ -778,24 +744,41 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 `↓←←↑←↑←←↓→→→←↑←↑↑→↓↓←↓→→→↑←↓←←←↑↑→↓←↓→→→↓→↑←↑→↓↓→↑↑`
 </details>
 
-**Bölüm 40 (Primavera)** · Tarif: pesto, peynir, ispanak, enginar, roka · En kısa çözüm: 52 hamle
+**Bölüm 38 (Pesto Vegetariana)** · Tarif: Pesto, peynir, patlıcan, biber, domates · En kısa çözüm: 47 hamle
 
 ```
-##########
-####..####
-##..r@.v.#
-##~d.OpD.#
-#F..B....#
-##.~######
+#######F##
+###....b.#
+#..t.Bv..#
+##.@..Dp.#
+######.L.#
+#######..#
 ##########
 ```
 
 <details><summary>Çözüm</summary>
 
-`↓→↓←←→→→↑←←←↑↑←↓←←↓→←↓↓→↑←↑→↑→→↓→→→↑←←←↑←↓→↓←←↑←↓→↓←`
+`←↑→↑→→→↓→→↓←→↓↓←↑↑↓←↑↑↓→→↑↑←←→→↓←←↓←↑←↑←↑→→→↓→↑`
 </details>
 
-**Bölüm 41 (Parmigiana)** · Tarif: sos, peynir, patlıcan, parmesan · En kısa çözüm: 55 hamle
+**Bölüm 39 (Rucola)** · Tarif: sos, peynir, roka, domates · En kısa çözüm: 48 hamle
+
+```
+########
+##....##
+#.T..p##
+#.Br.D@#
+###.s..F
+###....#
+########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓↓←←↑←↑→↑↑→↓↑←←←↓←↓→↑→→→↑→↓↓←↓←↑→↑↑←←↓→↑→↓↓←↓→→→`
+</details>
+
+**Bölüm 40 (Parmigiana)** · Tarif: sos, peynir, patlıcan, parmesan · En kısa çözüm: 55 hamle
 
 ```
 ##F#####
@@ -810,6 +793,23 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 <details><summary>Çözüm</summary>
 
 `←↓↓→→↑→→→↓←←←↓↓→↑↑→↑←↑←↓↓→↓←↑↑↑←↓←↓↓→↑→↑→→↓↓↓←↑↑↑→↑←↓←↑`
+</details>
+
+**Bölüm 41 (Primavera)** · Tarif: Pesto, peynir, ispanak, enginar, roka · En kısa çözüm: 52 hamle
+
+```
+##########
+####..####
+##..r@.v.#
+##~d.OpD.#
+#F..B....#
+##.~######
+##########
+```
+
+<details><summary>Çözüm</summary>
+
+`↓→↓←←→→→↑←←←↑↑←↓←←↓→←↓↓→↑←↑→↑→→↓→→→↑←←←↑←↓→↓←←↑←↓→↓←`
 </details>
 
 **Bölüm 42 (Quattro Stagioni)** · Tarif: sos, peynir, jambon, mantar, enginar · En kısa çözüm: 57 hamle
@@ -831,21 +831,21 @@ kırmızı ve beyaz zikzaklar görünür; tek sos olan bölümlerde ketçap kaş
 
 #### 8. Mutfak: Peynir Mahzeni
 
-**Bölüm 43 (Pesto Formaggi)** · Tarif: pesto, peynir, gorgonzola, parmesan · En kısa çözüm: 35 hamle
+**Bölüm 43 (Pesto Formaggi)** · Tarif: Pesto, peynir, gorgonzola, parmesan · En kısa çözüm: 27 hamle
 
 ```
-#########
-##....@.#
-#..WR..##
-#.pD.g.##
-##.v..###
-###F..###
-#########
+########
+##...###
+##W..###
+#.@p...#
+#..RDv.#
+###F.g.#
+########
 ```
 
 <details><summary>Çözüm</summary>
 
-`↓↓←←→↑↑←←←↓←↓→↓→←↑↑→↓→→↓←↑→↑←↑←←↓↓↓`
+`→↑↑←↓↓←↓→→↑↑→→↓→→↓←↑←↓→→↓←←`
 </details>
 
 **Bölüm 44 (Gorgonzola Funghi)** · Tarif: sos, peynir, gorgonzola, mantar · En kısa çözüm: 38 hamle
@@ -974,6 +974,8 @@ FP...m.#
   Oyunu kapatıp açınca kalınan yerden devam edilir.
 - Kayıt dosyasında haritaların sürümü yazar. Haritalar değişince sürüm artırılır ve eski
   kayıtlar yok sayılır, çünkü eski bölümlerin hamle sayıları yeni haritalara uymaz.
+  19-50. bölümlerin ayrı bir sürümü var: yalnızca onlar değişince yalnızca onların rekorları ve
+  siparişleri atılır; ilk 18 bölüm, bahşiş ve dükkân kalır.
 
 ### Yıldızlar
 
