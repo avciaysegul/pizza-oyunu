@@ -1,8 +1,9 @@
 <!-- Telefonda: dik tutulunca "yan çevir" ekranı; ilk dokunuşta tam ekran ve yatay kilit (tarayıcı izin veriyorsa).
      Ekran döndürme kilidi açık telefonda ekran dönmez: "yan çevir" ekranına dokununca tam ekran ve yatay
      kilit denenir, ekran yine de dik kalırsa bu ekran kalkar ve oyun dik ekranda açılır.
-     Threads, Instagram, Facebook gibi uygulamaların içindeki tarayıcı hiç dönmez: orada "Tarayıcıda aç"
-     düğmesi çıkar (Android'de Chrome'u, iPhone'da Safari'yi açar).
+     Threads, Instagram, Facebook gibi uygulamaların içindeki tarayıcı hiç dönmez. Android'de "Chrome'da aç"
+     düğmesi ve açılmazsa sağ üstteki menüyü gösteren bir ok çıkar. iPhone'da bir sayfanın Safari'yi açması mümkün değil: sağ üstteki menüyü gösteren bir ok,
+     ne seçileceği ve "Bağlantıyı kopyala" düğmesi çıkar (Safari'ye yapıştırmak için).
      Godot bunu dışa aktarırken index.html'in <head> kısmına koyar (export_presets.cfg: html/head_include). -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +17,9 @@
 #yan-cevir .not{font-weight:400;font-size:15px;opacity:.85;max-width:300px}
 @media (orientation:portrait) and (pointer:coarse){#yan-cevir{display:flex}}
 #yan-cevir.gec{display:none!important}
-#yan-cevir .ac{display:inline-block;background:#ffd23f;color:#2b1d16;border-radius:10px;padding:12px 22px;text-decoration:none;font-size:18px}
+#yan-cevir .ac{display:inline-block;background:#ffd23f;color:#2b1d16;border:0;border-radius:10px;padding:12px 22px;text-decoration:none;font:700 18px system-ui,sans-serif}
+#yan-cevir .ok{position:absolute;top:6px;right:12px;font-size:44px;line-height:1;color:#ffd23f;animation:yan-ok 1s ease-in-out infinite alternate}
+@keyframes yan-ok{to{transform:translate(4px,-6px)}}
 @media (prefers-reduced-motion:reduce){#yan-cevir .tel{animation:none;transform:rotate(-90deg)}}
 </style>
 <script>
@@ -25,24 +28,40 @@
 	var ua = navigator.userAgent;
 	// Uygulama içi tarayıcı (Threads = Barcelona, Instagram, Facebook, LinkedIn, TikTok, Snapchat...)
 	var uygulamaIci = /Barcelona|Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|musical_ly|BytedanceWebview|Snapchat|Twitter|Line\//i.test(ua);
-	function tarayicidaAcAdresi() {
-		var adres = location.href.replace(/^https?:\/\//, '');
-		if (/Android/i.test(ua)) return 'intent://' + adres + '#Intent;scheme=https;package=com.android.chrome;end';
-		if (/iPhone|iPad|iPod/i.test(ua)) return 'x-safari-https://' + adres;
-		return location.href;
+	var android = /Android/i.test(ua);
+	function kopyala(metin) {
+		if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(metin);
+		var t = document.createElement('textarea');
+		t.value = metin;
+		document.body.appendChild(t);
+		t.select();
+		document.execCommand('copy');
+		t.remove();
+		return Promise.resolve();
 	}
-	var iphone = /iPhone|iPad|iPod/i.test(ua);
-	var tarayici = iphone ? 'Safari' : (/Android/i.test(ua) ? 'Chrome' : '');
-	var acYazisi = turkce ? (tarayici ? tarayici + '\u2019de a\u00e7' : 'Taray\u0131c\u0131da a\u00e7') : (tarayici ? 'Open in ' + tarayici : 'Open in browser');
 	document.addEventListener('DOMContentLoaded', function () {
 		var d = document.createElement('div');
 		d.id = 'yan-cevir';
-		if (uygulamaIci) {
-			d.innerHTML = '<div class=tel></div><div>' + (turkce ? 'Bu uygulaman\u0131n i\u00e7inde ekran d\u00f6nm\u00fcyor.' : 'The screen does not turn inside this app.') +
-				'</div><a class=ac href="' + tarayicidaAcAdresi() + '">' + acYazisi + '</a>' +
-				'<div class=not>' + (turkce ? 'A\u00e7\u0131lmazsa sa\u011f \u00fcstteki \u2026 men\u00fcs\u00fcnden \u201c' + acYazisi + '\u201d se\u00e7. Dik oynamak i\u00e7in bo\u015f bir yere dokun.'
-					: 'If nothing happens, choose \u201c' + acYazisi + '\u201d from the \u2026 menu. Tap anywhere else to play upright.') + '</div>';
+		var dikNotu = turkce ? 'Dik oynamak i\u00e7in bo\u015f bir yere dokun.' : 'Tap anywhere else to play upright.';
+		if (uygulamaIci && android) {  // Android: Chrome'u açan bağlantı çalışır
+			var adres = 'intent://' + location.href.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+			d.innerHTML = '<div class=ok>\u2197</div><div class=tel></div><div>' + (turkce ? 'Bu uygulaman\u0131n i\u00e7inde ekran d\u00f6nm\u00fcyor.' : 'The screen does not turn inside this app.') +
+				'</div><a class=ac href="' + adres + '">' + (turkce ? 'Chrome\u2019da a\u00e7' : 'Open in Chrome') + '</a><div class=not>' +
+				(turkce ? 'A\u00e7\u0131lmazsa sa\u011f \u00fcstteki \u22ee men\u00fcs\u00fcne dokun ve \u201cTaray\u0131c\u0131da a\u00e7\u201d ya da \u201cChrome\u2019da a\u00e7\u201d se\u00e7. '
+					: 'If nothing happens, tap the \u22ee menu at the top right and choose \u201cOpen in browser\u201d or \u201cOpen in Chrome\u201d. ') + dikNotu + '</div>';
 			d.querySelector('.ac').addEventListener('click', function (e) { e.stopPropagation(); });
+		} else if (uygulamaIci) {  // iPhone: sayfa Safari'yi açamaz; menüyü göster, bağlantıyı kopyalat
+			d.innerHTML = '<div class=ok>\u2197</div><div class=tel></div><div>' + (turkce ? 'Bu uygulaman\u0131n i\u00e7inde ekran d\u00f6nm\u00fcyor.' : 'The screen does not turn inside this app.') +
+				'</div><div class=not>' + (turkce ? 'Sa\u011f \u00fcstteki \u2022\u2022\u2022 men\u00fcs\u00fcne dokun ve \u201cTaray\u0131c\u0131da a\u00e7\u201d ya da \u201cSafari\u2019de a\u00e7\u201d se\u00e7.'
+					: 'Tap the \u2022\u2022\u2022 menu at the top right and choose \u201cOpen in browser\u201d or \u201cOpen in Safari\u201d.') +
+				'</div><button class=ac>' + (turkce ? 'Ba\u011flant\u0131y\u0131 kopyala' : 'Copy link') + '</button><div class=not>' + dikNotu + '</div>';
+			var dugme = d.querySelector('.ac');
+			dugme.addEventListener('click', function (e) {
+				e.stopPropagation();
+				kopyala(location.href.split('?')[0]).then(function () {
+					dugme.textContent = turkce ? 'Kopyaland\u0131! Safari\u2019yi a\u00e7\u0131p adres \u00e7ubu\u011funa yap\u0131\u015ft\u0131r.' : 'Copied! Paste it into Safari.';
+				});
+			});
 		} else {
 			d.innerHTML = '<div class=tel></div><div>' + (turkce ? 'Oynamak i\u00e7in telefonunu yan \u00e7evir' : 'Turn your phone sideways to play') +
 				'</div><div class=not>' + (turkce ? 'Ekran d\u00f6nm\u00fcyorsa buraya dokun.' : 'Screen not turning? Tap here.') + '</div>';
