@@ -4,6 +4,16 @@ extends RefCounted
 
 const KAYDIRMA_ESIGI := 12.0  # piksel: bundan uzun kaydırma "kaydırma", kısası "dokunma" sayılır
 const ASCI_YARICAPI := 10.0  # aşçının tam üstüne dokunmak bir şey yapmaz
+const SURUKLEME_ADIMI := 22.0  # piksel: parmak basılıyken bu kadar kayınca aşçı bir kare yürür
+
+
+## Parmak basılıyken sürüklendikçe yürüme: son adımın yerinden SURUKLEME_ADIMI kadar uzaklaşınca
+## o yöne bir kare; parmağı kaldırmadan art arda yürünür. Daha az kaydıysa Vector2i.ZERO.
+static func surukleme(bas: Vector2, simdi: Vector2) -> Vector2i:
+	var kayma := simdi - bas
+	if kayma.length() < SURUKLEME_ADIMI:
+		return Vector2i.ZERO
+	return _baskin_yon(kayma)
 
 
 ## Parmağın indiği ve kalktığı yerlere göre yürüme yönü; yürünmeyecekse Vector2i.ZERO.

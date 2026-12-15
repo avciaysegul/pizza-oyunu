@@ -13,6 +13,7 @@ const Bolumler := preload("res://betikler/bolumler.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
 const Istatistik := preload("res://betikler/istatistik.gd")
 const Basarimlar := preload("res://betikler/basarimlar.gd")
+const Kaydirma := preload("res://betikler/kaydirma.gd")
 
 const MASA := Color("7a1020")
 const KAGIT := Color("fbf4e4")
@@ -38,6 +39,7 @@ var _sayfalar: Array[Control] = []  # soldan sağa: çift sıradakiler sol, tekl
 var _sayfa_no := {}  # bölüm no -> içinde bulunduğu sayfanın sırası (0'dan)
 var _satirlar := {}  # bölüm no -> MenuSatiri
 var _toplam_metni := ""
+var _kaydirma := Kaydirma.new()
 var _istatistik: ColorRect  # yıldız toplamına basınca açılan istatistik penceresi
 var _onceki: Button
 var _sonraki: Button
@@ -390,7 +392,13 @@ func _istatistikleri_ac() -> void:
 
 
 ## Sol sayfada sola, sağ sayfada (ya da tek sayfalı yaprakta) sağa basınca sayfa çevrilir.
+## Telefonda parmakla sola ya da sağa kaydırınca da çevrilir; kaydırılan satır seçilmez.
 func _input(olay: InputEvent) -> void:
+	if not _istatistik.visible:
+		var kayma := _kaydirma.olay(olay, get_viewport())
+		if kayma != 0:
+			_cevir.call_deferred(kayma, kayma < 0)
+			return
 	var odak := get_viewport().gui_get_focus_owner() as MenuSatiri
 	if odak == null:  # açık bölümü olmayan sayfalarda seçili satır yok
 		if olay.is_action_pressed("ui_right"):

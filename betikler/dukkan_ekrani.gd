@@ -10,6 +10,7 @@ extends Control
 
 const Tema := preload("res://betikler/tema.gd")
 const Dukkan := preload("res://betikler/dukkan.gd")
+const Kaydirma := preload("res://betikler/kaydirma.gd")
 const UrunResmi := preload("res://betikler/urun_resmi.gd")
 
 const DUVAR := Color("e9d2a8")
@@ -25,6 +26,7 @@ const SEKMELER := ["yukseltme", "sus", "kaldirim", "asci", "kedi", "odul", "depo
 var _urunler: Array = []  # raftaki Urun düğmeleri
 var _kayan_yazilar: Array = []  # [konum, metin, yaş]
 var _depo_sayfasi := 0
+var _kaydirma := Kaydirma.new()
 var _depo_oklari: Array = []
 var _sekme := "yukseltme"
 var _sekmeler := {}  # tür -> Tabela
@@ -126,6 +128,26 @@ func _bas(u: Urun) -> void:
 
 func _geri() -> void:
 	Genel.ekrana_git(Genel.SIPARISLER)
+
+
+## Telefonda parmakla sola ya da sağa kaydırınca sonraki ya da önceki sekmeye (Depo'da sayfaya) geçilir.
+func _input(olay: InputEvent) -> void:
+	var kayma := _kaydirma.olay(olay, get_viewport())
+	if kayma != 0:
+		_kaydir.call_deferred(kayma)
+
+
+func _kaydir(yon: int) -> void:
+	if _sekme == "depo" and _depo_oklari[0 if yon < 0 else 1].visible:
+		_depo_sayfasi += yon
+	else:
+		var sira := SEKMELER.find(_sekme) + yon
+		if sira < 0 or sira >= SEKMELER.size():
+			return
+		_sekme = SEKMELER[sira]
+		_depo_sayfasi = 0
+	Ses.cal("kayma")
+	_sekmeyi_ac(_sekme)
 
 
 func _unhandled_input(olay: InputEvent) -> void:

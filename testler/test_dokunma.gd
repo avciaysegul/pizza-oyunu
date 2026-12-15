@@ -2,6 +2,7 @@ extends "res://testler/temel_test.gd"
 ## Dokunarak ve kaydırarak yürüme yönü (dokunma.gd).
 
 const Dokunma := preload("res://betikler/dokunma.gd")
+const Kaydirma := preload("res://betikler/kaydirma.gd")
 
 const ASCI := Vector2(100, 100)
 
@@ -26,3 +27,17 @@ func test_dokunulan_yone_yurur() -> void:
 
 func test_ascinin_ustune_dokunmak_bir_sey_yapmaz() -> void:
 	esit(Dokunma.yon(Vector2(103, 97), Vector2(103, 97), ASCI), Vector2i.ZERO, "aşçının üstü")
+
+
+func test_surukleyerek_art_arda_yurur() -> void:
+	var adim := Dokunma.SURUKLEME_ADIMI
+	esit(Dokunma.surukleme(Vector2(100, 100), Vector2(100 + adim - 1, 100)), Vector2i.ZERO, "kısa sürükleme")
+	esit(Dokunma.surukleme(Vector2(100, 100), Vector2(100 + adim, 104)), Vector2i.RIGHT, "sağa sürükleme")
+	esit(Dokunma.surukleme(Vector2(100, 100), Vector2(95, 100 - adim - 2)), Vector2i.UP, "yukarı sürükleme")
+
+
+func test_sayfa_kaydirma() -> void:
+	esit(Kaydirma.yon_bul(Vector2(300, 100), Vector2(240, 110)), 1, "sola kaydırınca sonraki sayfa")
+	esit(Kaydirma.yon_bul(Vector2(200, 100), Vector2(260, 95)), -1, "sağa kaydırınca önceki sayfa")
+	esit(Kaydirma.yon_bul(Vector2(200, 100), Vector2(220, 100)), 0, "kısa kayma dokunuştur")
+	esit(Kaydirma.yon_bul(Vector2(200, 100), Vector2(250, 160)), 0, "çapraz kayma sayfa çevirmez")

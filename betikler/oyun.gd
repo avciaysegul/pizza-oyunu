@@ -136,6 +136,7 @@ var _bitis_yolu := ""  # pizza piştiğinde _yolum
 var _kendi_izleme := false  # oynatılan, oyuncunun kendi çözümü: bitince yeni sonuç yazılmaz
 var _izleme_sayaci := 0.0
 var _dokunma_basi = null  # Vector2: parmağın (ya da farenin) indiği yer; basılı değilse null
+var _suruklerken_yurudu := false  # parmak kalkmadan sürüklenerek yüründü: bırakınca bir adım daha atılmaz
 var _cozum_izlendi := false  # bu bölüm yüklendiğinden beri çözüm izlendiyse yıldız ve rekor verilmez
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
@@ -314,10 +315,23 @@ func _unhandled_input(olay: InputEvent) -> void:
 	if fare and fare.button_index == MOUSE_BUTTON_LEFT:
 		if fare.pressed:
 			_dokunma_basi = fare.position
+			_suruklerken_yurudu = false
 		elif _dokunma_basi != null:
 			var yon := Dokunma.yon(_dokunma_basi, fare.position, _yerler.asci)
 			_dokunma_basi = null
-			if yon != Vector2i.ZERO and not bolum.bitti and not _siparis_bitti:
+			if yon != Vector2i.ZERO and not _suruklerken_yurudu and not bolum.bitti and not _siparis_bitti:
+				_hamle_yap(yon)
+				queue_redraw()
+		get_viewport().set_input_as_handled()
+		return
+	# Parmak kaldırılmadan sürüklendikçe aşçı art arda yürür: her SURUKLEME_ADIMI'nda bir kare.
+	var surukleme := olay as InputEventMouseMotion
+	if surukleme and _dokunma_basi != null and surukleme.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		var yon := Dokunma.surukleme(_dokunma_basi, surukleme.position)
+		if yon != Vector2i.ZERO:
+			_dokunma_basi = surukleme.position
+			_suruklerken_yurudu = true
+			if not bolum.bitti and not _siparis_bitti:
 				_hamle_yap(yon)
 				queue_redraw()
 		get_viewport().set_input_as_handled()
