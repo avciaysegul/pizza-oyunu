@@ -265,14 +265,34 @@ func _radyo(taban: Vector2) -> void:
 		a.draw_arc(d, 3.5, 0, TAU, 10, Tema.KONTUR, 1.0)
 	if muzik <= 0.0:
 		return
-	var font := Tema.baslik_yazisi()
 	var sayi := 2 + int(muzik * 3.0)
 	for i in sayi:
 		var t := fposmod(_zaman * 0.45 + i / float(sayi), 1.0)
 		var yer := hoparlor + Vector2(sin(t * 6.0 + i) * 10.0 + (i % 2) * 8.0 - 4.0, -14.0 - t * 52.0)
 		var renk := Tema.KIRMIZI if i % 2 == 0 else Tema.FESLEGEN_YESILI
 		renk.a = (1.0 - t) * clampf(muzik * 1.5, 0.3, 1.0)
-		a.draw_string(font, yer, "♪" if i % 2 == 0 else "♫", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, renk)
+		var sallan := sin(_zaman * 3.0 + i) * 0.25
+		_nota_ciz(a, yer, i % 2 == 1, renk, sallan)
+
+
+## Elle çizilmiş nota (yazı tipinde ♪ yok; olmayınca yerinde "26 6A" gibi bir kutu çıkar). yer: notanın
+## yuvarlak başının ortası. cift: iki notalı, bağlı (♫); değilse tek, bayraklı (♪).
+static func _nota_ciz(a: CanvasItem, yer: Vector2, cift: bool, renk: Color, aci: float) -> void:
+	a.draw_set_transform(yer, aci)
+	var bas := func(m: Vector2) -> void:
+		a.draw_set_transform(yer + m.rotated(aci), aci - 0.35, Vector2(1.0, 0.75))
+		a.draw_circle(Vector2.ZERO, 2.6, renk)
+		a.draw_set_transform(yer, aci)
+	bas.call(Vector2.ZERO)
+	a.draw_line(Vector2(2.2, -0.6), Vector2(2.2, -10.0), renk, 1.3)  # sap
+	if cift:
+		bas.call(Vector2(7.0, -2.0))
+		a.draw_line(Vector2(9.2, -2.6), Vector2(9.2, -12.0), renk, 1.3)
+		a.draw_colored_polygon(PackedVector2Array([Vector2(2.2, -10.0), Vector2(9.2, -12.0), Vector2(9.2, -9.8),
+				Vector2(2.2, -7.8)]), renk)  # bağ
+	else:
+		a.draw_polyline(PackedVector2Array([Vector2(2.2, -10.0), Vector2(5.6, -7.2), Vector2(5.0, -3.6)]), renk, 1.4)  # bayrak
+	a.draw_set_transform(Vector2.ZERO)
 
 
 ## Satırların başındaki küçük simgeler: müzik notası, hoparlör, dünya, ekran.
