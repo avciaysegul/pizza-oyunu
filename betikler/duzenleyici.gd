@@ -49,7 +49,7 @@ var _boyuyor := ""  # sürüklerken konan harf; boyamıyorsa ""
 var _durum: Label
 var _paylas: Button
 var _geri_al: Button
-var _boyut: Label
+var _boyut_yazilari: Array[Label] = []  # genişlik ve yükseklik sayıları
 var _gecmis: Array = []  # [{"harita": satırlar, "rekor": int}, ...], en yenisi sonda
 
 
@@ -74,29 +74,32 @@ func _ready() -> void:
 	_durum = Tema.yazi("", Tema.UN_BEYAZI, 9)
 	_durum.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_durum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_durum.position = Vector2(PALET_YERI.x, 188)
-	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 48)
+	_durum.position = Vector2(PALET_YERI.x, 190)
+	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 46)
 	add_child(_durum)
 
-	# Boyut: paletin altında; üstte "Boyut: 12×7", altında paletin eni kadar dört düğme.
-	_boyut = Tema.yazi("", Tema.UN_BEYAZI, 9, true)
-	_boyut.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_boyut.position = Vector2(PALET_YERI.x, 145)
-	add_child(_boyut)
-	var boyut := HBoxContainer.new()
-	boyut.add_theme_constant_override("separation", 4)
-	boyut.position = Vector2(PALET_YERI.x, 160)
-	boyut.size = Vector2(PALET_SUTUN * PALET_KARE, 0)
-	add_child(boyut)
-	for b in [["↔ −", Vector2i(-1, 0), "Daralt"], ["↔ +", Vector2i(1, 0), "Genişlet"],
-			["↕ −", Vector2i(0, -1), "Kısalt"], ["↕ +", Vector2i(0, 1), "Uzat"]]:
-		var fark: Vector2i = b[1]
-		var d := Tema.dugme(b[0], func(): _boyutlandir(fark))
-		d.tooltip_text = tr(b[2])
-		d.add_theme_font_size_override("font_size", 8)
-		d.focus_mode = Control.FOCUS_NONE
-		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		boyut.add_child(d)
+	# Boyut: paletin altında iki satır, "Genişlik  −  12  +" ve "Yükseklik  −  7  +".
+	for satir in [["Genişlik", Vector2i(1, 0)], ["Yükseklik", Vector2i(0, 1)]]:
+		var yon: Vector2i = satir[1]
+		var kutu := HBoxContainer.new()
+		kutu.add_theme_constant_override("separation", 6)
+		kutu.position = Vector2(PALET_YERI.x, 144 + yon.y * 21)
+		add_child(kutu)
+		var ad := Tema.yazi(tr(satir[0]), Tema.UN_BEYAZI, 9, true)
+		ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		ad.custom_minimum_size.x = 62
+		kutu.add_child(ad)
+		var sayi := Tema.yazi("", Tema.PEYNIR_SARISI, 10, true)
+		sayi.custom_minimum_size.x = 18
+		for fark in [-1, 1]:
+			var d := Tema.dugme("−" if fark < 0 else "+", func(): _boyutlandir(yon * fark))
+			d.add_theme_font_size_override("font_size", 9)
+			d.custom_minimum_size.x = 20
+			d.focus_mode = Control.FOCUS_NONE
+			kutu.add_child(d)
+			if fark < 0:
+				kutu.add_child(sayi)
+		_boyut_yazilari.append(sayi)
 
 	var alt := HBoxContainer.new()
 	alt.add_theme_constant_override("separation", 5)
@@ -312,7 +315,8 @@ func _guncelle() -> void:
 				PackedStringArray(tarif.map(func(ad): return Bolumler.malzeme_adi(ad))))
 	_paylas.disabled = Genel.duzenlenen_rekor == 0
 	_geri_al.disabled = _gecmis.is_empty()
-	_boyut.text = tr("Boyut: %d×%d") % [String(Genel.duzenlenen[0]).length(), Genel.duzenlenen.size()]
+	_boyut_yazilari[0].text = str(String(Genel.duzenlenen[0]).length())
+	_boyut_yazilari[1].text = str(Genel.duzenlenen.size())
 	queue_redraw()
 
 
