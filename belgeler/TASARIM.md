@@ -976,11 +976,6 @@ FP...m.#
   kayıtlar yok sayılır, çünkü eski bölümlerin hamle sayıları yeni haritalara uymaz.
   19-50. bölümlerin ayrı bir sürümü var: yalnızca onlar değişince yalnızca onların rekorları ve
   siparişleri atılır; ilk 18 bölüm, bahşiş ve dükkân kalır.
-- İlerleme bir koda çevrilip başka bir tarayıcıya ya da bilgisayara taşınabilir: Ayarlar'da
-  "Kaydı kopyala" bütün ilerlemeyi sıkıştırıp panoya bir kod olarak koyar (`PZK1.` ile başlar,
-  bozuk kod sağlamasından anlaşılır). Öbür cihazda "Kaydı yükle" iki basışla (önce onay) kodu
-  açar. Web'de tarayıcı panoyu oyuna vermediği için kod küçük bir giriş kutusuna yapıştırılır;
-  düzenleyicinin "Kod yapıştır" düğmesi de web'de böyle çalışır.
 
 ### Günün Pizzası
 
@@ -1005,9 +1000,9 @@ değişikliğini geri alır. Kedi yolu kurallara uymazsa sorun açıkça yazar: 
 olmamalı, her yolda tek kedi olmalı. Tarif haritadaki malzemelerden çıkar; bütün gelenler
 işlenmiş hâlleriyle tarife girer. "Pişir ve dene" haritayı oynatır. Paylaşmak için önce yapanın
 kendisi pizzayı pişirmeli: böylece paylaşılan her harita çözülebilir. Paylaşma kodu haritayla
-yapanın hamle sayısını taşır (`PZ1.` ile başlar). Web sürümünde kod bir bağlantıya eklenir
-(`?harita=...`), bağlantıyı açan doğrudan o mutfağı oynar. Bilgisayarda kod panoya kopyalanır,
-arkadaş "Kod yapıştır" ile açar. Pişirdikten sonra bir zorluk tahmini görünür: yapanın hamle
+yapanın hamle sayısını taşır (`PZ1.` ile başlar). "Paylaş" bu kodu web oyununun
+bağlantısına ekleyip (`?harita=...`) panoya kopyalar; bilgisayar sürümünde de bağlantı web oyununa
+gider. Bağlantıyı açan doğrudan o mutfağı oynar. Pişirdikten sonra bir zorluk tahmini görünür: yapanın hamle
 sayısı kitaptaki bölümlerin en kısa çözümlerinin ilk çeyreğindeyse Kolay, yarısındaysa Orta,
 %80'indeyse Zor, ötesindeyse Çok zor. Bitirince yapanın hamle sayısıyla karşılaştırma görünür; yıldız
 verilmez.

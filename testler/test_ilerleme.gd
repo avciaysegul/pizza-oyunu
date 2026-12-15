@@ -142,30 +142,3 @@ func test_gunun_pizzasinda_seri_bahsisi_gunde_bir_kez() -> void:
 class KaydetmeyenIlerleme extends "res://betikler/ilerleme.gd":
 	func kaydet(_yol := DOSYA) -> bool:
 		return true
-
-
-func test_tasima_kodu_gidip_gelir() -> void:
-	var i := Ilerleme.new()
-	i.bolum_bitti(1, 30)
-	i.bolum_bitti(2, 40)
-	i.bahsis = 123
-	i.alinanlar = ["vespa"]
-	i.gunluk_bitti("2026-12-20", 33)
-	var kod := i.kod()
-	dogru(kod.begins_with(Ilerleme.KOD_ONEKI), "önek")
-	for c in ["+", "/", "=", " ", "\n"]:
-		yanlis(c in kod, "kodda '%s' yok" % c)
-	var j := Ilerleme.new()
-	j.bolum_bitti(5, 10)
-	dogru(j.koddan_yukle("  " + kod + "\n"), "kod yüklenir")
-	esit(j.sozluk(), i.sozluk(), "bütün ilerleme aynı")
-	yanlis(j.bitti_mi(5), "eski ilerlemenin yerine geçer")
-
-
-func test_bozuk_tasima_kodu_bir_sey_degistirmez() -> void:
-	var j := Ilerleme.new()
-	j.bolum_bitti(5, 10)
-	var once := j.sozluk()
-	for kod in ["", "PZK1.", "PZK1.!!!", "PZK1.AAAA", "PZK1.12345678.AAAA", "merhaba", "PZ1.eyJoIjoiIyJ9"]:
-		yanlis(j.koddan_yukle(kod), "reddedilir: '%s'" % kod)
-	esit(j.sozluk(), once, "ilerleme değişmedi")

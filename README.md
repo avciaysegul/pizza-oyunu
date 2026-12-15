@@ -30,8 +30,7 @@ fırına götürdüğümüz bir bulmaca oyunu.
 - **Mutfağını kur.** Bölüm düzenleyici; mutfak bir kodla ya da web'de bağlantıyla paylaşılır.
 - **Başarımlar ve istatistikler.** On üç başarım. Oynanış sayıları yalnızca oyuncunun kendi
   kaydında durur, CSV olarak kopyalanabilir.
-- **Ayarlar.** Türkçe ve İngilizce, sade zemin, az hareket, ses düzeyleri. Kayıt bir kodla başka
-  bilgisayara taşınabilir.
+- **Ayarlar.** Türkçe ve İngilizce, sade zemin, az hareket, müzik ve efekt düzeyleri.
 
 ## Başlarken
 

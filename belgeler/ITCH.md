@@ -22,8 +22,7 @@ sahibi açar; buradaki metinler kopyalanıp yapıştırılmak için.
 4. Screenshots: `belgeler/gorseller/` içindeki `oyun.png`, `siparisler.png`, `kitap.png`,
    `duzenleyici.png`, `menu.png`; ilk sıraya `oynanis.gif`.
 
-Not: itch.io'daki oyun kayıtları kendi alan adında tutulur. GitHub Pages'teki ilerleme oraya
-geçmez, ama **Ayarlar → Kaydı kopyala / Kaydı yükle** ile taşınır.
+Not: itch.io'daki oyun kayıtları kendi alan adında tutulur; GitHub Pages'teki ilerleme oraya geçmez.
 
 ## Sayfa metni
 

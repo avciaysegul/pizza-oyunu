@@ -17,6 +17,7 @@ const Bolum := preload("res://betikler/bolum.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Harita := preload("res://betikler/harita.gd")
 const Tema := preload("res://betikler/tema.gd")
+const Gunluk := preload("res://betikler/gunluk.gd")
 
 const GENISLIK := 12  # en büyük
 const YUKSEKLIK := 8
@@ -73,19 +74,20 @@ func _ready() -> void:
 	_durum = Tema.yazi("", Tema.UN_BEYAZI, 9)
 	_durum.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_durum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_durum.position = Vector2(PALET_YERI.x, 174)
-	_durum.size = Vector2(182, 60)
+	_durum.position = Vector2(PALET_YERI.x, 188)
+	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 48)
 	add_child(_durum)
 
-	# Boyut: en ve boy birer kare büyür ya da küçülür.
-	var boyut := HBoxContainer.new()
-	boyut.add_theme_constant_override("separation", 3)
-	boyut.position = Vector2(PALET_YERI.x, 150)
-	add_child(boyut)
+	# Boyut: paletin altında; üstte "Boyut: 12×7", altında paletin eni kadar dört düğme.
 	_boyut = Tema.yazi("", Tema.UN_BEYAZI, 9, true)
-	_boyut.custom_minimum_size.x = 62
 	_boyut.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	boyut.add_child(_boyut)
+	_boyut.position = Vector2(PALET_YERI.x, 145)
+	add_child(_boyut)
+	var boyut := HBoxContainer.new()
+	boyut.add_theme_constant_override("separation", 4)
+	boyut.position = Vector2(PALET_YERI.x, 160)
+	boyut.size = Vector2(PALET_SUTUN * PALET_KARE, 0)
+	add_child(boyut)
 	for b in [["↔ −", Vector2i(-1, 0), "Daralt"], ["↔ +", Vector2i(1, 0), "Genişlet"],
 			["↕ −", Vector2i(0, -1), "Kısalt"], ["↕ +", Vector2i(0, 1), "Uzat"]]:
 		var fark: Vector2i = b[1]
@@ -93,6 +95,7 @@ func _ready() -> void:
 		d.tooltip_text = tr(b[2])
 		d.add_theme_font_size_override("font_size", 8)
 		d.focus_mode = Control.FOCUS_NONE
+		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		boyut.add_child(d)
 
 	var alt := HBoxContainer.new()
@@ -102,7 +105,7 @@ func _ready() -> void:
 	var pisir := Tema.dugme(tr("Pişir ve dene"), _pisir)
 	Tema.birincil_yap(pisir)
 	for d: Button in [Tema.dugme(tr("Ana menü"), func(): Genel.ekrana_git(Genel.ANA_MENU)), pisir,
-			Tema.dugme(tr("Temizle"), _temizle), Tema.dugme(tr("Kod yapıştır"), _kod_yapistir)]:
+			Tema.dugme(tr("Temizle"), _temizle)]:
 		d.add_theme_font_size_override("font_size", 9)
 		d.focus_mode = Control.FOCUS_NONE
 		alt.add_child(d)
@@ -284,23 +287,15 @@ func _temizle() -> void:
 	_guncelle()
 
 
-func _kod_yapistir() -> void:
-	var bulunan := koddan(Tema.kod_iste(tr("Mutfak kodunu buraya yapıştır:")))
-	if bulunan.is_empty():
-		_durum.text = tr("Panoda geçerli bir mutfak kodu yok.")
-		return
-	Genel.ozel_oyna(ozel_bolum(bulunan["harita"], bulunan["rekor"], tr("Arkadaşının pizzası")), false)
-
-
 func _paylas_bas() -> void:
-	var metin := kod(Genel.duzenlenen, Genel.duzenlenen_rekor)
+	# Bağlantı her zaman web oyununa gider (bilgisayar sürümünde de): açan, mutfağı tarayıcıda oynar.
+	var adres := Gunluk.ADRES
 	if OS.has_feature("web"):
-		var adres: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname")
-		if adres is String:
-			metin = "%s?harita=%s" % [adres, metin]
-	DisplayServer.clipboard_set(metin)
-	_durum.text = tr("Bağlantı kopyalandı: arkadaşına gönder.") if OS.has_feature("web") \
-			else tr("Kod kopyalandı: arkadaşın Kod yapıştır ile açar.")
+		var burasi: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname")
+		if burasi is String:
+			adres = burasi
+	DisplayServer.clipboard_set("%s?harita=%s" % [adres, kod(Genel.duzenlenen, Genel.duzenlenen_rekor)])
+	_durum.text = tr("Bağlantı kopyalandı: arkadaşına gönder.")
 	Ses.cal("tik")
 
 
