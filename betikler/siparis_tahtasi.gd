@@ -493,23 +493,36 @@ class MusteriYeri extends Button:
 		var olcek := _balon()
 		return Transform2D(0.0, Vector2(olcek, olcek), 0.0, Vector2(70, BALON.end.y - _kalkma))
 
-	## Sağda müşterinin kalan sabrı: azaldıkça boşalan bir saat ve kalan dakika. Sıkılınca turuncu,
-	## kızınca kırmızı.
+	## Sağda müşterinin kalan sabrı: küçük bir kronometre ve kalan dakika. Kadranda kalan süre renkli bir
+	## dilim olarak saat yönünde boşalır; ince ibre durmadan döner, saat işliyor. Sıkılınca turuncu,
+	## kızınca kırmızı (kızgınken ibre hızlanır).
 	func _sabri_ciz(sag: Vector2) -> void:
 		var renk: Color = {"mutlu": Tema.KONTUR, "sikkin": Color("d9822b"), "kizgin": Tema.KIRMIZI}[_hal]
 		var metin := tr("%d dk") % Siparisler.kalan(siparis)
 		var yazi := Tema.baslik_yazisi()
 		var eni := yazi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		draw_string(yazi, sag - Vector2(eni, 0), metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, renk)
-		var m := sag - Vector2(eni + 6, 3)
+		var m := sag - Vector2(eni + 7.5, 2.5)
+		var r := 4.6
 		var oran := clampf(float(Siparisler.kalan(siparis)) / maxf(siparis["sabir"], 1.0), 0.0, 1.0)
-		draw_circle(m, 4.4, renk)
-		draw_circle(m, 3.4, Color("efe6d6"))
-		if oran > 0.0:  # kalan süre, saat yönünde boşalan dilim
+		# Tepedeki düğme ve yandaki kulak: kronometre olduğu belli olsun
+		draw_rect(Rect2(m + Vector2(-1.2, -r - 3.0), Vector2(2.4, 2.2)), renk)
+		draw_line(m + Vector2.from_angle(-PI * 0.25) * (r + 0.4), m + Vector2.from_angle(-PI * 0.25) * (r + 2.2), renk, 1.6)
+		draw_circle(m, r + 1.0, renk)
+		draw_circle(m, r, Color("fbf4e4"))
+		if oran > 0.0:  # kalan süre: saat yönünde boşalan dilim
 			var nokta := PackedVector2Array([m])
 			for k in 17:
-				nokta.append(m + Vector2.UP.rotated(TAU * (1.0 - oran) + TAU * oran * k / 16.0) * 3.4)
-			draw_colored_polygon(nokta, renk.lightened(0.35))
+				nokta.append(m + Vector2.UP.rotated(TAU * (1.0 - oran) + TAU * oran * k / 16.0) * r)
+			var dolgu := Tema.FESLEGEN_YESILI.lightened(0.35) if _hal == "mutlu" else renk.lightened(0.45)
+			draw_colored_polygon(nokta, dolgu)
+		for i in 4:  # 12, 3, 6, 9 çentikleri
+			var y := Vector2.UP.rotated(TAU * i / 4.0)
+			draw_line(m + y * (r - 1.4), m + y * r, renk, 0.8)
+		var hiz := 1.6 if _hal == "kizgin" else 0.8  # tur / saniye
+		var ibre := Vector2.UP.rotated(TAU * fposmod(maxf(_zaman, 0.0) * hiz, 1.0))
+		draw_line(m, m + ibre * (r - 0.8), Tema.KIRMIZI if _hal != "kizgin" else Tema.KONTUR, 0.9)
+		draw_circle(m, 0.9, renk)
 
 	## Bahşiş simgesi: sarı bir bozuk para.
 	static func bozuk_para(tuval: CanvasItem, merkez: Vector2, r: float) -> void:
