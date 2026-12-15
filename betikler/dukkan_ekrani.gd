@@ -20,7 +20,7 @@ const RAF_SOL := 12.0
 const RAF_SAG := 468.0
 const RAFTA := 4  # bir rafta ürün sayısı
 const SERIT := Rect2(12, 214, 456, 50)  # alttaki bilgi şeridi
-const SEKMELER := ["yukseltme", "sus", "kaldirim", "asci", "kedi", "depo"]
+const SEKMELER := ["yukseltme", "sus", "kaldirim", "asci", "kedi", "odul", "depo"]
 
 var _urunler: Array = []  # raftaki Urun düğmeleri
 var _kayan_yazilar: Array = []  # [konum, metin, yaş]
@@ -117,7 +117,8 @@ func _bas(u: Urun) -> void:
 	Genel.ilerleme.kaydet()
 	Ses.cal("miyav" if u.urun["tur"] == "kedi" else "bitti")
 	u.yeni_alindi()
-	_kayan_yazilar.append([u.position + Vector2(u.size.x / 2 + 10, 6), "-%d" % u.urun["fiyat"], 0.0])
+	if u.urun["fiyat"] > 0:
+		_kayan_yazilar.append([u.position + Vector2(u.size.x / 2 + 10, 6), "-%d" % u.urun["fiyat"], 0.0])
 	for diger in _urunler:  # bahşiş azaldı: öbür etiketlerin rengi değişebilir
 		diger.queue_redraw()
 	queue_redraw()
@@ -201,6 +202,8 @@ func _seridi_ciz(baslik: Font, metin: Font) -> void:
 		var ipucu := tr("Bahşişini dükkânına yatır. Bölümler yalnızca pizza yaparak açılır.")
 		if _sekme == "depo":
 			ipucu = tr("Bir süse basınca dükkânın önünden kaldırılır ya da yerine konur.")
+		elif _sekme == "odul":
+			ipucu = tr("Ödüller bahşişle alınmaz: bölümlerde yıldız topladıkça açılır.")
 		elif _sekme != "yukseltme":
 			ipucu = tr("Alınan süs hemen dükkânın önüne konur. Depodan istediğin zaman kaldırabilirsin.")
 		draw_string(metin, Vector2(SERIT.position.x, SERIT.get_center().y + 3), ipucu, HORIZONTAL_ALIGNMENT_CENTER,
@@ -219,6 +222,10 @@ func _seridi_ciz(baslik: Font, metin: Font) -> void:
 		elif ilerleme.alindi_mi(id):
 			durum = tr("Alındı")
 			renk = Tema.FESLEGEN_YESILI
+		elif u.urun.has("yildiz"):
+			var eksik: int = u.urun["yildiz"] - Dukkan.toplam_yildiz(ilerleme)
+			durum = tr("Al: ödülün hazır") if eksik <= 0 else tr("%d yıldız daha gerek") % eksik
+			renk = Tema.KIRMIZI if eksik <= 0 else Tema.KONTUR.lightened(0.35)
 		elif ilerleme.bahsis >= u.urun["fiyat"]:
 			durum = tr("Satın al: %d") % u.urun["fiyat"]
 			renk = Tema.KIRMIZI
@@ -421,6 +428,9 @@ class Urun extends Button:
 		if alindi:
 			yazi = tr("Alındı")
 			renk = Tema.FESLEGEN_YESILI
+		elif urun.has("yildiz"):
+			yazi = str(urun["yildiz"])
+			renk = Tema.KONTUR if Dukkan.alinabilir_mi(ilerleme, urun["id"]) else Tema.KIRMIZI.darkened(0.1)
 		else:
 			yazi = str(urun["fiyat"])
 			renk = Tema.KONTUR if ilerleme.bahsis >= urun["fiyat"] else Tema.KIRMIZI.darkened(0.1)
@@ -435,7 +445,16 @@ class Urun extends Button:
 		draw_polyline(kose + PackedVector2Array([kose[0]]), Tema.KONTUR, 0.8)
 		draw_circle(r.position + Vector2(4, r.size.y / 2), 1.2, Tema.KONTUR)  # ipin deliği
 		var x := r.position.x + 8
-		if fiyat:
+		if fiyat and urun.has("yildiz"):  # bahşiş parası yerine yıldız
+			var m := Vector2(x + 3, r.get_center().y)
+			var yildiz := PackedVector2Array()
+			for i in 10:
+				var a := -PI / 2 + i * PI / 5
+				yildiz.append(m + Vector2(cos(a), sin(a)) * (4.0 if i % 2 == 0 else 1.8))
+			draw_colored_polygon(yildiz, Tema.PEYNIR_SARISI)
+			draw_polyline(yildiz + PackedVector2Array([yildiz[0]]), Color("b8902e"), 0.8)
+			x += 8
+		elif fiyat:
 			var para := Vector2(x + 3, r.get_center().y)
 			draw_circle(para, 3.5, Color("b8902e"))
 			draw_circle(para, 2.6, Tema.PEYNIR_SARISI)

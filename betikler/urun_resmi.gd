@@ -307,6 +307,15 @@ static func ciz(c: CanvasItem, id: String, m: Vector2, t := 0.0) -> void:
 			c.draw_polyline(PackedVector2Array([m + Vector2(-16, -38), m + Vector2(16, -38), m + Vector2(16, -33), m + Vector2(0, -2),
 					m + Vector2(-16, -33), m + Vector2(-16, -38)]), K, 1.3)
 			c.draw_line(m + Vector2(-2, -6), m + Vector2(-2, 0), PEYNIR, 2.0)  # sarkan peynir
+		# --- Ödüller ---
+		"kupa_bronz":
+			kupa(c, m, Color("c27a3a"))
+		"kupa_gumus":
+			kupa(c, m, Color("c9d1d8"))
+		"kupa_altin":
+			kupa(c, m, ALTIN)
+		"diploma":
+			diploma(c, m + Vector2(0, -20), 1.0)
 		# --- Kedi ---
 		"tasma":
 			c.draw_arc(m + Vector2(0, -20), 13.0, 0, TAU, 24, K, 6.0)
@@ -492,3 +501,36 @@ static func _balik_sekli(c: CanvasItem, m: Vector2, o: float, renk: Color) -> vo
 	c.draw_colored_polygon(g, renk)
 	c.draw_polyline(g + PackedVector2Array([g[0]]), K, 1.0)
 	c.draw_circle(m + Vector2(-4.5, -0.8) * o, 0.9 * o, K)
+
+
+## Kulplu kupa, tahta kaidesinde; m: kaidenin altının ortası. Menüdeki rafta küçültülerek de çizilir.
+static func kupa(c: CanvasItem, m: Vector2, renk: Color) -> void:
+	var koyu := renk.darkened(0.3)
+	c.draw_rect(Rect2(m + Vector2(-11, -7), Vector2(22, 7)), AHSAP)
+	c.draw_rect(Rect2(m + Vector2(-11, -7), Vector2(22, 7)), K, false, 1.0)
+	c.draw_rect(Rect2(m + Vector2(-3, -14), Vector2(6, 7)), koyu)
+	var govde := PackedVector2Array([m + Vector2(-13, -38), m + Vector2(13, -38), m + Vector2(10, -24),
+			m + Vector2(4, -15), m + Vector2(-4, -15), m + Vector2(-10, -24)])
+	for yan in [-1.0, 1.0]:  # kulplar
+		c.draw_arc(m + Vector2(13.0 * yan, -31), 5.5, -PI / 2 if yan > 0 else PI / 2, PI / 2 if yan > 0 else PI * 1.5,
+				8, K, 3.6)
+		c.draw_arc(m + Vector2(13.0 * yan, -31), 5.5, -PI / 2 if yan > 0 else PI / 2, PI / 2 if yan > 0 else PI * 1.5,
+				8, renk, 2.0)
+	c.draw_colored_polygon(govde, renk)
+	c.draw_line(m + Vector2(-7, -34), m + Vector2(-5, -22), renk.lightened(0.45), 2.0)  # parıltı
+	c.draw_polyline(govde + PackedVector2Array([govde[0]]), K, 1.2)
+	c.draw_line(m + Vector2(-13, -38), m + Vector2(13, -38), koyu, 1.5)
+
+
+## Çerçeveli diploma; m: çerçevenin ortası, o: ölçek.
+static func diploma(c: CanvasItem, m: Vector2, o: float) -> void:
+	var cerceve := Rect2(m - Vector2(18, 14) * o, Vector2(36, 28) * o)
+	c.draw_rect(cerceve, ACIK_AHSAP)
+	c.draw_rect(cerceve.grow(-3 * o), KREM)
+	c.draw_rect(cerceve, K, false, 1.0)
+	for i in 3:  # yazı satırları
+		var y := m.y + (-7 + i * 4) * o
+		c.draw_line(Vector2(m.x - (11 - i * 2) * o, y), Vector2(m.x + (11 - i * 2) * o, y), K.lightened(0.5), 1.0)
+	c.draw_circle(m + Vector2(9, 7) * o, 4.0 * o, KIRMIZI)  # mühür
+	c.draw_line(m + Vector2(7, 10) * o, m + Vector2(6, 14) * o, KIRMIZI, 1.5 * o)
+	c.draw_line(m + Vector2(11, 10) * o, m + Vector2(12, 14) * o, KIRMIZI, 1.5 * o)

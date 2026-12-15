@@ -21,6 +21,10 @@ func _ilerleme(bahsis := 1000) -> Ilerleme:
 func test_urunler_duzgun() -> void:
 	var kimlikler := {}
 	for u in Dukkan.URUNLER:
+		if u["tur"] == "odul":  # ödüller yıldızla açılır (test_oduller.gd)
+			esit(u["fiyat"], 0, "%s bahşişle alınmaz" % u["id"])
+			kimlikler[u["id"]] = true
+			continue
 		dogru(u["fiyat"] > 0, "%s fiyatı" % u["id"])
 		if u["tur"] != "yukseltme":
 			dogru(u["fiyat"] >= 150, "%s: süsler 150'den başlar" % u["id"])

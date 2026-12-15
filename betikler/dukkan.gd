@@ -5,6 +5,9 @@ extends RefCounted
 ## Süsler dört sayfada: vitrin süsleri, kaldırım, aşçı ve kedi. Oyuncu Depo bölümünde bir süsü kaldırıp depoya
 ## koyabilir, sonra yine yerine koyabilir ("depodakiler").
 ## Bahşiş bölüm açmaz: bölümler yalnızca bulmaca çözerek açılır.
+## Ödüller ("odul") bahşişle alınmaz: bölümlerde toplanan yıldızlar yetince bedavaya alınır ("yildiz").
+
+const Bolumler := preload("res://betikler/bolumler.gd")
 
 const TABURE_SABRI := 15  # rahat tabureler: müşteriler bu kadar dakika daha bekler
 const USTA_HAMLESI := 2  # taş fırın ustalığı: her siparişin hamle sınırı
@@ -14,9 +17,9 @@ const CAYLI_DAKIKA := 0.4  # çay ocağı: bekleyenler için bir hamlede geçen 
 const KUREK_BAHSISI := 10  # altın kürek: aceleci müşterilerin bahşişine eklenir
 
 ## Dükkânın sayfaları (sırasıyla); "yukseltme" dışındakiler süstür.
-const SAYFALAR := ["yukseltme", "sus", "kaldirim", "asci", "kedi"]
+const SAYFALAR := ["yukseltme", "sus", "kaldirim", "asci", "kedi", "odul"]
 const SAYFA_ADLARI := {"yukseltme": "Dükkân için", "sus": "Vitrin süsleri", "kaldirim": "Kaldırım", "asci": "Aşçı",
-		"kedi": "Kedi"}
+		"kedi": "Kedi", "odul": "Ödüller"}
 
 ## Adlar ve açıklamalar çevrilir (betikler/ceviri.gd).
 const URUNLER := [
@@ -98,7 +101,24 @@ const URUNLER := [
 			"aciklama": "Kedinin en sevdiği oyuncak."},
 	{"id": "kelebek", "tur": "kedi", "fiyat": 280, "ad": "Kelebek",
 			"aciklama": "Kedinin başında dönüp duran bir kelebek."},
+	{"id": "kupa_bronz", "tur": "odul", "fiyat": 0, "yildiz": 25, "ad": "Bronz kupa",
+			"aciklama": "Vitrindeki rafa: 25 yıldızın ödülü."},
+	{"id": "kupa_gumus", "tur": "odul", "fiyat": 0, "yildiz": 60, "ad": "Gümüş kupa",
+			"aciklama": "Vitrindeki rafa: 60 yıldızın ödülü."},
+	{"id": "kupa_altin", "tur": "odul", "fiyat": 0, "yildiz": 100, "ad": "Altın kupa",
+			"aciklama": "Vitrindeki rafa: 100 yıldızın ödülü."},
+	{"id": "diploma", "tur": "odul", "fiyat": 0, "yildiz": 150, "ad": "Ustalık diploması",
+			"aciklama": "Bütün yıldızları toplayan ustaya, çerçeveli."},
 ]
+
+
+## Bütün bölümlerde en iyi hamlelerle kazanılan yıldızların toplamı.
+static func toplam_yildiz(ilerleme) -> int:
+	var toplam := 0
+	for no in range(1, Bolumler.sayi() + 1):
+		if ilerleme.bitti_mi(no):
+			toplam += Bolumler.yildiz(no, ilerleme.en_iyi(no))
+	return toplam
 
 
 static func urun(id: String) -> Dictionary:
@@ -137,7 +157,11 @@ static func alinan_susler(ilerleme) -> Array:
 
 static func alinabilir_mi(ilerleme, id: String) -> bool:
 	var u := urun(id)
-	return not u.is_empty() and not ilerleme.alindi_mi(id) and ilerleme.bahsis >= u["fiyat"]
+	if u.is_empty() or ilerleme.alindi_mi(id):
+		return false
+	if u.has("yildiz"):
+		return toplam_yildiz(ilerleme) >= u["yildiz"]
+	return ilerleme.bahsis >= u["fiyat"]
 
 
 ## Ürünü alır: bahşişten düşer. Yükseltmeler tezgâhta bekleyen müşterilere de hemen işler.

@@ -14,6 +14,7 @@ const Tema := preload("res://betikler/tema.gd")
 const Alev := preload("res://betikler/alev.gd")
 const Siparisler := preload("res://betikler/siparisler.gd")
 const Dukkan := preload("res://betikler/dukkan.gd")
+const UrunResmi := preload("res://betikler/urun_resmi.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Duzenleyici := preload("res://betikler/duzenleyici.gd")
 
@@ -465,6 +466,7 @@ func _vitrin() -> void:
 	draw_rect(Rect2(cam.position.x, cam.end.y - 4, cam.size.x, 4), Color("8a3b22"))
 	if Dukkan.yerinde_mi(Genel.ilerleme, "sarimsak"):
 		_sarimsak(cam.position + Vector2(10, 0))
+	_oduller(cam)
 	# Tezgâhın arkasındaki aşçı
 	if _cizimler.has("asci"):
 		# Gülerken her "ha"da hafifçe yukarı esner ve başını geriye atar; ayakları yerinde kalır.
@@ -488,6 +490,26 @@ func _vitrin() -> void:
 	draw_line(cam.position + Vector2(176, 24), cam.position + Vector2(156, 54), yansima, 3.0)
 	draw_rect(cam, AHSAP, false, 2.0)
 	_konusma_balonu(cam)
+
+
+## Yıldız ödülleri vitrinin sağ üst köşesinde: kupalar küçük bir rafta, diploma rafın üstünde asılı.
+func _oduller(cam: Rect2) -> void:
+	var kupalar := ["kupa_bronz", "kupa_gumus", "kupa_altin"].filter(
+			func(id): return Dukkan.yerinde_mi(Genel.ilerleme, id))
+	var diploma := Dukkan.yerinde_mi(Genel.ilerleme, "diploma")
+	if kupalar.is_empty() and not diploma:
+		return
+	var raf := Vector2(cam.end.x - 52, cam.position.y + 40)
+	if not kupalar.is_empty():
+		draw_rect(Rect2(raf, Vector2(46, 3)), AHSAP)
+		draw_rect(Rect2(raf, Vector2(46, 3)), KONTUR, false, 1.0)
+		var renkler := {"kupa_bronz": Color("c27a3a"), "kupa_gumus": Color("c9d1d8"), "kupa_altin": UrunResmi.ALTIN}
+		for i in kupalar.size():
+			draw_set_transform(raf + Vector2(9 + i * 14, 0), 0.0, Vector2(0.4, 0.4))
+			UrunResmi.kupa(self, Vector2.ZERO, renkler[kupalar[i]])
+		draw_set_transform(Vector2.ZERO)
+	if diploma:
+		UrunResmi.diploma(self, raf + Vector2(23, -28 if not kupalar.is_empty() else 4), 0.5)
 
 
 ## Aşçının başının üstünde, ona kuyruğuyla bağlanan konuşma balonu; belirirken hafifçe büyür.

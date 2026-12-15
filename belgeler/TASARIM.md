@@ -1008,6 +1008,10 @@ Yıldızlar, bölümün en kısa çözümüne (yukarıdaki haritalarda yazan ham
 | 2 | En kısa çözümün yarısından (yukarı yuvarlanır) fazla değil | 16–23 |
 | 1 | Daha fazla | 24 ve üstü |
 
+Yıldızların bir de ödülü var: dükkânın "Ödüller" sayfasında bronz kupa (25 yıldız), gümüş kupa
+(60), altın kupa (100) ve ustalık diploması (150, bütün yıldızlar) bahşişle alınmaz, yıldız yetince
+bedava alınır. Kupalar ana menüde vitrinin köşesindeki rafa, diploma rafın üstüne asılır.
+
 Bölüm sonu penceresi bir sonraki yıldız için kaç hamle gerektiğini söyler. Bölüm seçme ekranında
 her bölümün en iyi hamlesiyle kazanılan yıldızlar ve toplam yıldız görünür.
 
