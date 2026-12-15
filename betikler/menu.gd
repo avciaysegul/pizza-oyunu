@@ -18,6 +18,7 @@ const Bolumler := preload("res://betikler/bolumler.gd")
 
 const KAPI_BEKLEME := 0.5  # saniye: ekran açıldıktan sonra kapı açılmadan önce
 const KAPI_SURESI := 0.7
+const MIYAV_SURESI := 1.3  # saniye: kedinin "Miyav!" balonu
 const BALON_BEKLEME := 0.25  # saniye: aşçının konuşma balonu belirmeden önce
 const GULME_SURESI := 1.5  # saniye: aşçı bu sürede üç kez "ha" diye zıplar
 const ASCI_YERI := Rect2(74, 148, 60, 60)  # vitrindeki aşçı çizimi
@@ -52,6 +53,7 @@ const KONTUR := Tema.KONTUR
 # Yerleşim (ekran 480x270)
 const VITRIN := Rect2(56, 98, 214, 112)
 const KAPI_YERI := Rect2(318, 94, 104, 144)
+const KAPI_BOSLUGU := 15.0  # açık kanatların payı: düğmeler kapının iki yanından bu kadar içeride
 const ZEMIN_Y := 238.0
 
 var _kapi := 0.0:  # 0 kapalı, 1 açık
@@ -59,6 +61,8 @@ var _kapi := 0.0:  # 0 kapalı, 1 açık
 		_kapi = deger
 		queue_redraw()
 var _balon := 0.0  # aşçının konuşma balonu: 0 görünmez, 1 tam
+var _miyav := -1.0  # kedinin "Miyav!" balonunun yaşı (saniye); -1: balon yok
+var _fare_kedide := false
 var _selam := ""  # _ready'de, dil ayarı uygulandıktan sonra seçilir
 var _dugmeler: VBoxContainer  # kapının ardında: Oyuna başla, Ayarlar, Çıkış
 var _kapi_alani: Control  # kapalı kapının üstünde görünmez alan: fare üstüne gelince kapıyı açar
@@ -78,22 +82,23 @@ func _ready() -> void:
 		if ResourceLoader.exists(yol):
 			_cizimler[ad] = load(yol)
 
-	# Kapının ardı. Açık kapının kanadı solda kalır; düğmeler ondan sağda, içerinin ortasında.
+	# Kapının ardı. Açık kapının iki kanadı iki yanda dar birer şerit olarak kalır; düğmeler aralarında,
+	# içerinin ortasında, hepsi aynı enle.
 	_dugmeler = VBoxContainer.new()
-	_dugmeler.add_theme_constant_override("separation", 4)
-	_dugmeler.position = KAPI_YERI.position + Vector2(25, 28)
-	_dugmeler.size = Vector2(KAPI_YERI.size.x - 29, 0)
+	_dugmeler.add_theme_constant_override("separation", 5)
+	_dugmeler.position = KAPI_YERI.position + Vector2(KAPI_BOSLUGU, 26)
+	_dugmeler.size = Vector2(KAPI_YERI.size.x - KAPI_BOSLUGU * 2, 0)
 	_dugmeler.modulate.a = 0.0
 	_dugmeler.visible = false
 	add_child(_dugmeler)
 	var basla := Tema.dugme(tr("Oyuna başla"), func(): Genel.ekrana_git(Genel.BOLUM_SECME))
 	Tema.birincil_yap(basla)
-	basla.add_theme_font_size_override("font_size", 12)
+	basla.add_theme_font_size_override("font_size", 11)
 	for durum in ["normal", "hover", "pressed"]:  # dar kapıya sığsın diye yan boşluklar az
 		var kutu := basla.get_theme_stylebox(durum) as StyleBoxFlat
 		kutu.content_margin_left = 4
 		kutu.content_margin_right = 4
-	basla.custom_minimum_size.y = 30
+	basla.custom_minimum_size.y = 26
 	_dugmeler.add_child(basla)
 	_dugmeler.add_child(_siparisler_dugmesi())
 	_dugmeler.add_child(Tema.dugme(tr("Ayarlar"), func(): Genel.ekrana_git(Genel.AYARLAR)))
@@ -102,6 +107,8 @@ func _ready() -> void:
 		_dugmeler.add_child(Tema.dugme(tr("Çıkış"), func(): get_tree().quit()))
 	# Dört düğme kapıya sığsın: ikincil düğmelerin üst ve alt boşlukları az.
 	for d: Button in _dugmeler.get_children().slice(1):
+		d.add_theme_font_size_override("font_size", 10)
+		d.custom_minimum_size.y = 21
 		for durum in ["normal", "hover", "pressed", "focus"]:
 			var kutu := d.get_theme_stylebox(durum).duplicate() as StyleBoxFlat
 			if kutu:
@@ -205,7 +212,51 @@ func _process(delta: float) -> void:
 	if ustunde and not _fare_ascida:
 		_gul()
 	_fare_ascida = ustunde
+	# Fare ya da parmak kediye gelince kedi miyavlar.
+	if _miyav >= 0.0:
+		_miyav += delta
+		if _miyav > MIYAV_SURESI:
+			_miyav = -1.0
+	var kedide := _cizimler.has("kedi") and _kedi_yeri().grow(2).has_point(get_local_mouse_position())
+	if kedide and not _fare_kedide:
+		_miyav = 0.0
+		Ses.cal("miyav")
+	_fare_kedide = kedide
 	queue_redraw()
+
+
+## Kedinin menüdeki yeri: saksı varsa onun yanına kayar.
+func _kedi_yeri() -> Rect2:
+	return Rect2(446 if Dukkan.yerinde_mi(Genel.ilerleme, "saksi") else 430, ZEMIN_Y - 22, 30, 30)
+
+
+## Kedinin başının üstünde "Miyav!" balonu: pıt diye büyür, biraz durur, söner.
+func _miyav_balonu(kedi: Rect2) -> void:
+	if _miyav < 0.0:
+		return
+	var buyu := clampf(_miyav / 0.18, 0.0, 1.0)
+	var olcek := buyu + sin(buyu * PI) * 0.18
+	var a := clampf((MIYAV_SURESI - _miyav) / 0.3, 0.0, 1.0)
+	var font := Tema.baslik_yazisi()
+	var yazi := tr("Miyav!")
+	var en := font.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 12
+	var uc := kedi.position + Vector2(kedi.size.x * 0.45, 2)  # kuyruğun ucu: kedinin başı
+	var orta := Vector2(minf(uc.x - 6, size.x - en / 2 - 3), uc.y - 18)
+	draw_set_transform(uc, 0.0, Vector2.ONE * olcek)
+	var o := orta - uc
+	var kutu := Rect2(o - Vector2(en / 2, 9), Vector2(en, 16))
+	var kuyruk := PackedVector2Array([Vector2(o.x + 2, kutu.end.y - 1), Vector2(o.x + 9, kutu.end.y - 1), Vector2(0, 0)])
+	var stil := StyleBoxFlat.new()
+	stil.bg_color = Color(KREM, a)
+	stil.border_color = Color(KONTUR, a)
+	stil.set_border_width_all(1)
+	stil.set_corner_radius_all(7)
+	stil.draw(get_canvas_item(), kutu)
+	draw_colored_polygon(kuyruk, Color(KREM, a))
+	draw_polyline(PackedVector2Array([kuyruk[0], kuyruk[2], kuyruk[1]]), Color(KONTUR, a), 1.0)
+	draw_string(font, Vector2(kutu.position.x, kutu.position.y + 12), yazi, HORIZONTAL_ALIGNMENT_CENTER, kutu.size.x, 10,
+			Color(KIRMIZI, a))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _gul() -> void:
@@ -224,11 +275,11 @@ func _draw() -> void:
 	var ilerleme = Genel.ilerleme
 	_tabela()
 	if Dukkan.yerinde_mi(ilerleme, "saat"):
-		_duvar_saati(Vector2(402, 39))
+		_duvar_saati(Vector2(424, 39))
 	_tente()
 	if Dukkan.yerinde_mi(ilerleme, "guvercin"):
-		_guvercin(Vector2(378, 48), 1.0, 0.0)
-		_guvercin(Vector2(396, 48), -1.0, 1.7)
+		_guvercin(Vector2(370, 48), 1.0, 0.0)
+		_guvercin(Vector2(390, 48), -1.0, 1.7)
 	if Dukkan.yerinde_mi(ilerleme, "neon"):
 		_neon_dilim(Vector2(79, 37))
 	_vitrin()
@@ -236,7 +287,7 @@ func _draw() -> void:
 		_ciceklik()
 	_kapi_ciz()
 	if Dukkan.yerinde_mi(ilerleme, "can"):
-		_kapi_cani(Vector2(KAPI_YERI.end.x - 12, KAPI_YERI.position.y))
+		_kapi_cani(Vector2(KAPI_YERI.get_center().x, KAPI_YERI.position.y))
 	if Dukkan.yerinde_mi(ilerleme, "bayrak"):
 		_bayrak(Vector2(441, 124))
 	if Dukkan.yerinde_mi(ilerleme, "fener"):
@@ -262,7 +313,7 @@ func _draw() -> void:
 		_saksi(Vector2(296, ZEMIN_Y))
 		_saksi(Vector2(436, ZEMIN_Y))
 	if _cizimler.has("kedi"):
-		var kedi := Rect2(446 if saksi else 430, ZEMIN_Y - 22, 30, 30)
+		var kedi := _kedi_yeri()
 		var sepet := Dukkan.yerinde_mi(ilerleme, "yatak")
 		if sepet:
 			_kedi_sepeti(Vector2(kedi.get_center().x, ZEMIN_Y + 5), true)
@@ -289,6 +340,7 @@ func _draw() -> void:
 			draw_circle(Vector2(64, 90), 5.5, ALTIN)
 			draw_line(Vector2(59, 91), Vector2(69, 91), KONTUR, 1.5)
 			draw_set_transform(Vector2.ZERO)
+		_miyav_balonu(kedi)
 
 
 ## Tentenin altında sarkan renkli ampuller; yavaşça sırayla parlar.
@@ -604,7 +656,7 @@ func _guvercin(ayak: Vector2, yon: float, faz: float) -> void:
 	draw_line(ayak + Vector2(1, -1), ayak + Vector2(1, 0), Color("e07a5f"), 1.0)
 
 
-## Kapının üst köşesinde asılı pirinç çan; kapı açılırken sallanır.
+## Kapının üstünde, iki kanadın ortasında asılı pirinç çan; kapı açılırken sallanır.
 func _kapi_cani(tepe: Vector2) -> void:
 	var sallanma := sin(clampf(_kapi, 0.0, 1.0) * PI) * 0.5 * sin(_zaman * 14.0) + sin(_zaman * 1.4) * 0.04
 	draw_line(tepe, tepe + Vector2(0, 4), KONTUR, 1.0)
@@ -700,19 +752,19 @@ func _kedi_sepeti(m: Vector2, arka: bool) -> void:
 			p.append(m + Vector2.from_angle(lerpf(a0, a1, i / 16.0)) * r)
 		return p
 	if arka:
-		var dis: PackedVector2Array = elips.call(Vector2(19, 7), 0.0, TAU)
-		var minder: PackedVector2Array = elips.call(Vector2(16, 5), 0.0, TAU)
+		var dis: PackedVector2Array = elips.call(Vector2(15, 6), 0.0, TAU)
+		var minder: PackedVector2Array = elips.call(Vector2(12.5, 4), 0.0, TAU)
 		draw_colored_polygon(dis, Color("a8743f"))
 		draw_colored_polygon(minder, KIRMIZI)
 		return
-	var on: PackedVector2Array = elips.call(Vector2(19, 7), 0.0, PI)
+	var on: PackedVector2Array = elips.call(Vector2(15, 6), 0.0, PI)
 	var alt := PackedVector2Array(on)
 	for i in alt.size():
 		alt[i].y += 3.0
-	var govde := PackedVector2Array([m + Vector2(19, 0)]) + alt + PackedVector2Array([m + Vector2(-19, 0)])
+	var govde := PackedVector2Array([m + Vector2(15, 0)]) + alt + PackedVector2Array([m + Vector2(-15, 0)])
 	draw_colored_polygon(govde, Color("c99556"))
-	for x in range(-15, 18, 5):  # hasır örgüsü
-		draw_line(m + Vector2(x, 1), m + Vector2(x - 1, 9.5 - absf(x) * 0.18), Color("8a5a2b"), 1.0)
+	for x in range(-12, 14, 4):  # hasır örgüsü
+		draw_line(m + Vector2(x, 1), m + Vector2(x - 1, 8.5 - absf(x) * 0.2), Color("8a5a2b"), 1.0)
 	draw_polyline(govde, KONTUR, 1.2)
 	draw_polyline(on, Color("e2b77a"), 1.5)  # kenar
 
@@ -771,11 +823,11 @@ func _masa(taban: Vector2) -> void:
 		draw_line(s + Vector2(4, 0), s + Vector2(4, -9), AHSAP, 2.0)
 		draw_rect(Rect2(s + Vector2(-5, -10), Vector2(10, 2.5)), AHSAP)
 		draw_line(s + Vector2(5 * yon, -10), s + Vector2(5 * yon, -19), AHSAP, 2.0)
-	draw_line(taban, taban + Vector2(0, -56), Color("cfcfcf"), 1.5)  # şemsiye direği
+	draw_line(taban, taban + Vector2(0, -42), Color("cfcfcf"), 1.5)  # şemsiye direği: vitrinin çiçekliğine değmez
 	draw_rect(Rect2(taban + Vector2(-11, -15), Vector2(22, 3)), KREM)
 	draw_rect(Rect2(taban + Vector2(-11, -15), Vector2(22, 3)), KONTUR, false, 1.0)
 	draw_line(taban + Vector2(-1, -12), taban + Vector2(-1, 0), KONTUR, 2.0)
-	var semsiye := PackedVector2Array([taban + Vector2(-26, -46), taban + Vector2(0, -58), taban + Vector2(26, -46)])
+	var semsiye := PackedVector2Array([taban + Vector2(-24, -33), taban + Vector2(0, -43), taban + Vector2(24, -33)])
 	for i in 4:  # kırmızı-beyaz dilimler
 		var a := semsiye[0].lerp(semsiye[2], i / 4.0)
 		var b := semsiye[0].lerp(semsiye[2], (i + 1) / 4.0)
@@ -829,51 +881,47 @@ func _kapi_ciz() -> void:
 	draw_rect(Rect2(yer.position.x, yer.end.y - 18, yer.size.x, 18), Color("d99a4e"))
 	for x in range(int(yer.position.x) + 10, int(yer.end.x), 14):
 		draw_line(Vector2(x, yer.end.y - 18), Vector2(x - 6, yer.end.y), Color("c2833a"), 1.0)
-	# Kapı kanadı: sol kenarındaki menteşeden içeri döner; açıldıkça daralır ve kararır.
+	# Çift kanatlı kapı: iki kanat iki yandaki menteşelerinden içeri döner, açıldıkça daralır ve kararır.
+	# İki kanat birbirinin aynası; açıkken iki yanda aynı enli birer şerit kalır.
 	var k := maxf(_kapi, 0.0)
-	var genislik := yer.size.x * cos(minf(k, 1.15) * PI * 0.43)
-	var daralma := 8.0 * k
-	var sol_ust := yer.position
-	var sol_alt := Vector2(yer.position.x, yer.end.y)
-	var sag_ust := Vector2(yer.position.x + genislik, yer.position.y + daralma)
-	var sag_alt := Vector2(yer.position.x + genislik, yer.end.y - daralma)
-	var renk := KAPI.darkened(0.35 * minf(k, 1.0))
-	draw_colored_polygon(PackedVector2Array([sol_ust, sag_ust, sag_alt, sol_alt]), renk)
-	if genislik < 6.0:
-		return
-	# Kanadın üstündeki her şey kanatla birlikte döner: u kanadın eninde (0 menteşe, 1 dış kenar),
-	# v boyunda (0 üst, 1 alt) bir nokta.
-	var nokta := func(u: float, v: float) -> Vector2:
-		var x := yer.position.x + genislik * u
-		return Vector2(x, lerpf(yer.position.y + daralma * u, yer.end.y - daralma * u, v))
-	var dortgen := func(u0: float, v0: float, u1: float, v1: float) -> PackedVector2Array:
-		return PackedVector2Array([nokta.call(u0, v0), nokta.call(u1, v0), nokta.call(u1, v1), nokta.call(u0, v1)])
-	if k > 0.05:  # açılınca kanadın kalınlığı dış kenarında görünür
-		var kalinlik := 4.0 * minf(k, 1.0)
-		draw_colored_polygon(PackedVector2Array([sag_ust, sag_ust + Vector2(kalinlik, 1), sag_alt + Vector2(kalinlik, -1),
-				sag_alt]), KAPI.darkened(0.55))
-	draw_polyline(PackedVector2Array([sol_ust, sag_ust, sag_alt, sol_alt, sol_ust]), KONTUR, 1.5)
-	# Üstte cam, altta tahta pano, sağda kol
-	var ust_bosluk := 14.0 / yer.size.y
-	var cam: PackedVector2Array = dortgen.call(0.115, ust_bosluk, 0.885, ust_bosluk + 52.0 / yer.size.y)
-	draw_colored_polygon(cam, VITRIN_ISIGI.lerp(renk, 0.25 + 0.5 * minf(k, 1.0)))
-	draw_polyline(cam + PackedVector2Array([cam[0]]), KONTUR, 1.0)
-	var pano: PackedVector2Array = dortgen.call(0.115, 80.0 / yer.size.y, 0.885, 128.0 / yer.size.y)
-	draw_polyline(pano + PackedVector2Array([pano[0]]), renk.darkened(0.2), 2.0)
-	var kol: Vector2 = nokta.call(0.9, 76.0 / yer.size.y)
-	draw_circle(kol, 3.0 * lerpf(1.0, 0.75, minf(k, 1.0)), ALTIN)
-	draw_arc(kol, 3.0 * lerpf(1.0, 0.75, minf(k, 1.0)), 0, TAU, 10, KONTUR, 0.8)
-	# Camdaki "Açık" levhası; kapı döndükçe yan döner ve kaybolur
-	if k < 0.5:
-		var oran := genislik / yer.size.x
-		var levha := Rect2(yer.position.x + 26 * oran, yer.position.y + 30 + daralma * 0.5, 52 * oran, 22)
-		var ip := levha.position + Vector2(levha.size.x / 2, -10)
-		draw_line(ip, levha.position + Vector2(6 * oran, 0), KONTUR, 1.0)
-		draw_line(ip, levha.position + Vector2(levha.size.x - 6 * oran, 0), KONTUR, 1.0)
-		draw_rect(levha, KIRMIZI)
-		draw_rect(levha, KONTUR, false, 1.0)
-		draw_string(Tema.LOGO_YAZISI, Vector2(levha.position.x, levha.position.y + 16), tr("Açık"),
-				HORIZONTAL_ALIGNMENT_CENTER, levha.size.x, 13, KREM)
+	var yari := yer.size.x / 2.0
+	var genislik := maxf(yari * cos(minf(k, 1.1) * PI * 0.44), 2.0)
+	var daralma := 6.0 * minf(k, 1.0)
+	var renk := KAPI.darkened(0.3 * minf(k, 1.0))
+	var cam_rengi := VITRIN_ISIGI.lerp(renk, 0.25 + 0.5 * minf(k, 1.0))
+	for yon: float in [1.0, -1.0]:  # 1: soldaki kanat (menteşesi solda), -1: sağdaki
+		var mentese := yer.position.x if yon > 0 else yer.end.x
+		# Kanadın üstündeki her şey kanatla birlikte döner: u kanadın eninde (0 menteşe, 1 ortadaki
+		# kenar), v boyunda (0 üst, 1 alt) bir nokta.
+		var nokta := func(u: float, v: float) -> Vector2:
+			return Vector2(mentese + yon * genislik * u, lerpf(yer.position.y + daralma * u, yer.end.y - daralma * u, v))
+		var dortgen := func(u0: float, v0: float, u1: float, v1: float) -> PackedVector2Array:
+			return PackedVector2Array([nokta.call(u0, v0), nokta.call(u1, v0), nokta.call(u1, v1), nokta.call(u0, v1)])
+		var kanat: PackedVector2Array = dortgen.call(0.0, 0.0, 1.0, 1.0)
+		draw_colored_polygon(kanat, renk)
+		draw_polyline(kanat + PackedVector2Array([kanat[0]]), KONTUR, 1.2)
+		if genislik < 5.0:
+			continue
+		var cam: PackedVector2Array = dortgen.call(0.18, 12.0 / yer.size.y, 0.82, 66.0 / yer.size.y)
+		draw_colored_polygon(cam, cam_rengi)
+		draw_polyline(cam + PackedVector2Array([cam[0]]), KONTUR, 1.0)
+		var pano: PackedVector2Array = dortgen.call(0.18, 80.0 / yer.size.y, 0.82, 130.0 / yer.size.y)
+		draw_polyline(pano + PackedVector2Array([pano[0]]), renk.darkened(0.25), 1.5)
+		var kol: Vector2 = nokta.call(0.88, 73.0 / yer.size.y)
+		var r := 2.4 * lerpf(1.0, 0.7, minf(k, 1.0))
+		draw_circle(kol, r, ALTIN)
+		draw_arc(kol, r, 0, TAU, 10, KONTUR, 0.8)
+	# Ortadaki camlara asılı "Açık" levhası: kapı açılmaya başlayınca solup kaybolur.
+	if k < 0.2:
+		var a := 1.0 - k / 0.2
+		var levha := Rect2(yer.get_center().x - 24, yer.position.y + 30, 48, 20)
+		var ip := Vector2(yer.get_center().x, yer.position.y + 18)
+		draw_line(ip, levha.position + Vector2(6, 0), Color(KONTUR, a), 1.0)
+		draw_line(ip, levha.position + Vector2(levha.size.x - 6, 0), Color(KONTUR, a), 1.0)
+		draw_rect(levha, Color(KIRMIZI, a))
+		draw_rect(levha, Color(KONTUR, a), false, 1.0)
+		draw_string(Tema.LOGO_YAZISI, Vector2(levha.position.x, levha.position.y + 15), tr("Açık"),
+				HORIZONTAL_ALIGNMENT_CENTER, levha.size.x, 13, Color(KREM, a))
 
 
 func _kaldirim() -> void:
