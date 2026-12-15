@@ -77,6 +77,15 @@ func test_zorluk_kitaptaki_bolumlere_gore() -> void:
 	esit(Duzenleyici.zorluk(90), "Çok zor", "çok uzun")
 
 
+func test_yeni_harfli_harita_kodla_gider_eski_kod_okunur() -> void:
+	var harita := ["#########", "#@./.=0.#", "#..D..s.#", "#.<_|S..#", "####F####"]
+	esit(Duzenleyici.koddan(Duzenleyici.kod(harita, 31))["harita"], harita, "közlenmiş biber (/) satırları bölmez")
+	var eski := JSON.stringify({"h": "/".join(PackedStringArray(HARITA)), "r": 12})
+	var eski_kod: String = Duzenleyici.KOD_ONEKI + Marshalls.utf8_to_base64(eski).replace("+", "-") \
+			.replace("/", "_").replace("=", "")
+	esit(Duzenleyici.koddan(eski_kod)["harita"], HARITA, "eski (/ ile birleşmiş) kodlar okunur")
+
+
 func test_kedili_harita_kodla_gider() -> void:
 	var harita := ["#######", "#@.D.F#", "#.sK::#", "#######"]
 	esit(Duzenleyici.koddan(Duzenleyici.kod(harita, 9))["harita"], harita, "kedi ve yolu kodda kalır")

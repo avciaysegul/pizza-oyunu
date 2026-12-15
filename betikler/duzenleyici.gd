@@ -257,7 +257,8 @@ static func boyutlandir(satirlar: Array, en: int, boy: int) -> Array:
 
 ## Paylaşma kodu: "PZ1." ve haritayla yapanın hamle sayısı, URL'de bozulmayan base64 ile.
 static func kod(satirlar: Array, rekor: int) -> String:
-	var veri := JSON.stringify({"h": "/".join(PackedStringArray(satirlar)), "r": rekor})
+	# Satırlar "\n" ile birleşir: "/" artık közlenmiş biberin harfi. Eski kodlar "/" ile birleşmişti.
+	var veri := JSON.stringify({"h": "\n".join(PackedStringArray(satirlar)), "r": rekor})
 	return KOD_ONEKI + Marshalls.utf8_to_base64(veri).replace("+", "-").replace("/", "_").replace("=", "")
 
 
@@ -281,7 +282,8 @@ static func koddan(metin: String) -> Dictionary:
 	var veri: Variant = json.data
 	if not veri is Dictionary or not veri.get("h") is String:
 		return {}
-	var satirlar := Array(String(veri["h"]).split("/"))
+	var h := String(veri["h"])
+	var satirlar := Array(h.split("\n" if "\n" in h else "/"))
 	if satirlar.size() > 12 or satirlar.any(func(s): return String(s).length() > 16) or sorun(satirlar) != "":
 		return {}
 	var rekor: Variant = veri.get("r")
