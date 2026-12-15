@@ -236,6 +236,7 @@ static func teslim_et(ilerleme, sira: int, hamle: int, rng: RandomNumberGenerato
 	var usta_isi: bool = hamle <= Bolumler.bilgi(ilerleme.siparisler[sira]["bolum"])["en_kisa"]
 	if usta_isi:
 		kazanc += USTA_ISI_BAHSISI
+		ilerleme.usta_isi += 1
 	ilerleme.bahsis += kazanc
 	ilerleme.teslim_sayisi += 1
 	ilerleme.gun["teslim"] += 1

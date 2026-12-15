@@ -29,6 +29,10 @@ var alinanlar: Array = []
 var depodakiler: Array = []
 var bahsis := 0
 var teslim_sayisi := 0
+## En kısa yoldan teslim edilen sipariş sayısı (usta işi).
+var usta_isi := 0
+## Kazanılan başarımlar: id -> kazanıldığı tarih (betikler/basarimlar.gd).
+var basarimlar := {}
 ## Günün Pizzası rekorları: tarih ("2026-12-15") -> o günün bölümündeki en az hamle.
 var gunluk := {}
 ## Oynanış istatistikleri, yalnızca bu kayıtta (hiçbir yere gönderilmez): bölüm no -> her ISTATISTIK
@@ -100,7 +104,8 @@ func sozluk() -> Dictionary:
 	for no in _en_iyi:
 		en_iyi_metin[str(no)] = _en_iyi[no]
 	return {"surum": SURUM, "yeni_surum": YENI_SURUM, "en_iyi": en_iyi_metin, "siparisler": siparisler.duplicate(true),
-			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "gun": gun.duplicate(true),
+			"bahsis": bahsis, "teslim_sayisi": teslim_sayisi, "usta_isi": usta_isi,
+			"basarimlar": basarimlar.duplicate(), "gun": gun.duplicate(true),
 			"alinanlar": alinanlar.duplicate(), "depodakiler": depodakiler.duplicate(), "gunluk": gunluk.duplicate(),
 			"istatistik": _istatistik_metni()}
 
@@ -123,6 +128,8 @@ func sozlukten(veri: Variant) -> void:
 	siparisler.clear()
 	bahsis = 0
 	teslim_sayisi = 0
+	usta_isi = 0
+	basarimlar = {}
 	gun = _bos_gun()
 	alinanlar = []
 	depodakiler = []
@@ -140,6 +147,11 @@ func sozlukten(veri: Variant) -> void:
 			_en_iyi[String(anahtar).to_int()] = int(deger)
 	bahsis = _sayi(veri.get("bahsis"))
 	teslim_sayisi = _sayi(veri.get("teslim_sayisi"))
+	usta_isi = _sayi(veri.get("usta_isi"))
+	if veri.get("basarimlar") is Dictionary:
+		for id in veri["basarimlar"]:
+			if id is String and veri["basarimlar"][id] is String:
+				basarimlar[id] = veri["basarimlar"][id]
 	if veri.get("siparisler") is Array:
 		for s in veri["siparisler"]:
 			if s is Dictionary and s.get("aceleci") is bool and _sayi(s.get("musteri"), -1) >= 0 \

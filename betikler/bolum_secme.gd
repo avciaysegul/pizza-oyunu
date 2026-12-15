@@ -12,6 +12,7 @@ const Tema := preload("res://betikler/tema.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
 const Istatistik := preload("res://betikler/istatistik.gd")
+const Basarimlar := preload("res://betikler/basarimlar.gd")
 
 const MASA := Color("7a1020")
 const KAGIT := Color("fbf4e4")
@@ -286,6 +287,64 @@ func _geri() -> void:
 	Genel.ekrana_git(Genel.ANA_MENU)
 
 
+## Başarımlar: kazanılanlar renkli kupayla ve tarihiyle, kazanılmayanlar soluk.
+func _basarimlari_ac() -> void:
+	var icerik: VBoxContainer = _istatistik.get_meta("icerik")
+	for eski in icerik.get_children():
+		icerik.remove_child(eski)
+		eski.queue_free()
+	var kazanilan: Dictionary = Genel.ilerleme.basarimlar
+	icerik.add_child(Tema.yazi(tr("Başarımlar: %d / %d") % [kazanilan.size(), Basarimlar.LISTE.size()],
+			Tema.KIRMIZI, 14, true))
+	var izgara := GridContainer.new()
+	izgara.columns = 2
+	izgara.add_theme_constant_override("h_separation", 10)
+	izgara.add_theme_constant_override("v_separation", 1)
+	for b in Basarimlar.LISTE:
+		var var_mi: bool = kazanilan.has(b["id"])
+		var satir := HBoxContainer.new()
+		satir.add_theme_constant_override("separation", 4)
+		satir.custom_minimum_size.x = 150
+		var kupa := Control.new()
+		kupa.custom_minimum_size = Vector2(12, 16)
+		kupa.draw.connect(func(): _kupa_ciz(kupa, var_mi))
+		satir.add_child(kupa)
+		var yazilar := VBoxContainer.new()
+		yazilar.add_theme_constant_override("separation", -4)
+		var ad := Tema.yazi(tr(b["ad"]), Tema.KONTUR if var_mi else SOLUK, 9, true)
+		ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		yazilar.add_child(ad)
+		var aciklama := Tema.yazi(tr(b["aciklama"]), Tema.KONTUR if var_mi else SOLUK, 7)
+		aciklama.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		yazilar.add_child(aciklama)
+		satir.add_child(yazilar)
+		if var_mi:
+			satir.tooltip_text = tr("Kazanıldı: %s") % kazanilan[b["id"]]
+		izgara.add_child(satir)
+	icerik.add_child(izgara)
+	var sira := HBoxContainer.new()
+	sira.alignment = BoxContainer.ALIGNMENT_CENTER
+	sira.add_theme_constant_override("separation", 6)
+	var geri := Tema.dugme(tr("İstatistikler"), _istatistikleri_ac)
+	var kapat := Tema.dugme(tr("Kapat"), func(): _istatistik.hide())
+	Tema.birincil_yap(kapat)
+	for d: Button in [geri, kapat]:
+		d.add_theme_font_size_override("font_size", 9)
+		sira.add_child(d)
+	icerik.add_child(sira)
+	kapat.grab_focus()
+
+
+func _kupa_ciz(yer: Control, var_mi: bool) -> void:
+	var altin := Color("e0a82e") if var_mi else Color("cfc4b4")
+	var kontur := Tema.KONTUR if var_mi else SOLUK
+	var govde := PackedVector2Array([Vector2(2, 3), Vector2(10, 3), Vector2(9, 8), Vector2(6, 10), Vector2(3, 8)])
+	yer.draw_colored_polygon(govde, altin)
+	yer.draw_polyline(govde + PackedVector2Array([govde[0]]), kontur, 1.0)
+	yer.draw_rect(Rect2(5, 10, 2, 3), kontur)
+	yer.draw_rect(Rect2(3, 13, 6, 2), kontur)
+
+
 ## Oynanış istatistikleri: toplamlar, en çok uğraştıran bölümler, CSV olarak kopyalama.
 func _istatistikleri_ac() -> void:
 	var icerik: VBoxContainer = _istatistik.get_meta("icerik")
@@ -313,6 +372,8 @@ func _istatistikleri_ac() -> void:
 	var sira := HBoxContainer.new()
 	sira.alignment = BoxContainer.ALIGNMENT_CENTER
 	sira.add_theme_constant_override("separation", 6)
+	var basarim := Tema.dugme(tr("Başarımlar: %d / %d") % [Genel.ilerleme.basarimlar.size(), Basarimlar.LISTE.size()],
+			_basarimlari_ac)
 	var kopyala := Tema.dugme(tr("CSV olarak kopyala"), func(): pass)
 	kopyala.pressed.connect(func():
 		DisplayServer.clipboard_set(Istatistik.csv(ilerleme))
@@ -320,7 +381,7 @@ func _istatistikleri_ac() -> void:
 		Ses.cal("tik"))
 	var kapat := Tema.dugme(tr("Kapat"), func(): _istatistik.hide())
 	Tema.birincil_yap(kapat)
-	for d: Button in [kopyala, kapat]:
+	for d: Button in [basarim, kopyala, kapat]:
 		d.add_theme_font_size_override("font_size", 9)
 		sira.add_child(d)
 	icerik.add_child(sira)

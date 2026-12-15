@@ -7,6 +7,7 @@ extends Node2D
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Gunluk := preload("res://betikler/gunluk.gd")
 const Ipucu := preload("res://betikler/ipucu.gd")
+const Basarimlar := preload("res://betikler/basarimlar.gd")
 const Bolum := preload("res://betikler/bolum.gd")
 const Tema := preload("res://betikler/tema.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
@@ -137,6 +138,7 @@ var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 var _tanitim: ColorRect  # yeni mutfağın ilk bölümünde çıkan tanıtım kartı
 var _ipucu := {}  # gösterilen ipucu (Ipucu.bul) ve "zaman"; gösterilmiyorsa boş
 var _sure := 0.0  # istatistiğe henüz yazılmamış oynama süresi (saniye)
+var _kok: Control  # menülerin katmanı; başarım şeritleri de buraya
 var _ipucu_sayisi := 0  # bu denemede alınan ipucu: her biri Ipucu.BEDEL hamle sayılır
 var _bedel_zamani := -1.0  # sayacın yanında uçan "+3" yazısının yaşı; görünmüyorsa eksi
 var _ipucu_yolu := {}  # bu bölümün çözüm yolu (Ipucu.yol), ilk ipucunda hesaplanır
@@ -172,6 +174,7 @@ func _ready() -> void:
 	_tanitim = Tema.pencere()
 	_tanitim.hide()
 	kok.add_child(_tanitim)
+	_kok = kok
 	_bolumu_yukle(Genel.secili_bolum)
 
 
@@ -394,6 +397,44 @@ func _hamle_yap(yon: Vector2i) -> void:
 		get_tree().create_timer(GITME_BEKLEMESI).timeout.connect(_musteri_gitti)
 
 
+## Yeni kazanılan başarımlar ekranın üstünde, pencerenin önünde birer birer şerit olarak görünür.
+func _basarimlari_duyur() -> void:
+	var yeniler := Genel.basarimlari_denetle()
+	var seritler: Array = yeniler.map(func(id): return Basarimlar.bilgi(id))
+	if seritler.size() > 3:  # eski kayıtla bir anda çok başarım gelirse: ikisi ve kalanların sayısı
+		seritler = [seritler[0], seritler[1], {"ad": tr("%d başarım daha") % (yeniler.size() - 2),
+				"aciklama": tr("Hepsi bölüm kitabında, yıldız toplamının altında.")}]
+	for i in seritler.size():
+		var b: Dictionary = seritler[i]
+		var serit := PanelContainer.new()
+		var kutu := StyleBoxFlat.new()
+		kutu.bg_color = Tema.PEYNIR_SARISI
+		kutu.border_color = KONTUR
+		kutu.set_border_width_all(2)
+		kutu.set_content_margin_all(4)
+		kutu.content_margin_left = 10
+		kutu.content_margin_right = 10
+		serit.add_theme_stylebox_override("panel", kutu)
+		var satirlar := VBoxContainer.new()
+		satirlar.add_theme_constant_override("separation", -2)
+		satirlar.add_child(Tema.yazi(tr("Başarım: %s") % tr(b["ad"]), KONTUR, 11, true))
+		satirlar.add_child(Tema.yazi(tr(b["aciklama"]), KONTUR, 8))
+		serit.add_child(satirlar)
+		serit.z_index = 50
+		serit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_kok.add_child(serit)
+		serit.reset_size()
+		var x := (_kok.size.x - serit.size.x) / 2
+		serit.position = Vector2(x, -serit.size.y)
+		var hareket := create_tween()
+		hareket.tween_interval(0.4 + i * 3.0)
+		hareket.tween_callback(func(): Ses.cal("tik"))
+		hareket.tween_property(serit, "position:y", 4.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		hareket.tween_interval(2.2)
+		hareket.tween_property(serit, "position:y", -serit.size.y - 4, 0.3)
+		hareket.tween_callback(serit.queue_free)
+
+
 ## Bu bölümün oynanış istatistiğine ekler (ilerleme.istatistik); yalnızca kitaptaki bölümlerde.
 func _say(alan: String, miktar := 1.0) -> void:
 	if bolum_no >= 1 and bolum_no <= Bolumler.sayi():
@@ -581,6 +622,7 @@ func _devam() -> void:
 
 
 func _bolum_sonunu_goster() -> void:
+	_basarimlari_duyur.call_deferred()  # pencere kurulup kayıt yapıldıktan sonra
 	if not _siparis.is_empty():
 		_siparisi_teslim_et()
 		return

@@ -1020,6 +1020,15 @@ bölüm numarası yerine sarı "Günün Pizzası" yazar. Teslim edilirse günün
 seri bahşişi de eklenir. Hangi sipariş olursa olsun pizza en kısa çözüm kadar hamleyle teslim
 edilirse +10 "usta işi" bahşişi gelir. Böylece üç yıldızlık oyun dükkânda da ödüllendirilir.
 
+### Başarımlar
+
+On üç başarım oyunun farklı yanlarına yönlendirir: bölüm sayısı (1, 10, 25, hepsi), üç yıldız
+(10 bölüm, hepsi), ipucusuz 10 bölüm, kedili mutfak, Günün Pizzası (ilk ve 7 gün seri), sipariş
+teslimi (10, 50) ve usta işi. Koşullar kayıttan okunur; kazanılan başarım tarihiyle kayda yazılır
+ve seri bozulsa da kalır. Bölüm sonunda yeni kazanılanlar ekranın üstünde sarı bir şeritle
+duyurulur; üçten fazlası birden gelirse ikisi ve kalanların sayısı gösterilir. Hepsi bölüm
+kitabındaki istatistik penceresinden açılan listede durur: kazanılanlar altın, öbürleri soluk kupa.
+
 ### Oynanış İstatistikleri
 
 Oyun her bölüm için kaç kez açıldığını, bitirildiğini, geri alındığını, ipucu alındığını ve bölümde

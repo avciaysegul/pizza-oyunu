@@ -5,6 +5,7 @@ extends Node
 const Ilerleme := preload("res://betikler/ilerleme.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
 const Gunluk := preload("res://betikler/gunluk.gd")
+const Basarimlar := preload("res://betikler/basarimlar.gd")
 
 const ANA_MENU := "res://sahneler/menu.tscn"
 const BOLUM_SECME := "res://sahneler/bolum_secme.tscn"
@@ -31,6 +32,14 @@ var ozel_kendi := false
 var gelen_kod := ""
 ## Son biten Günün Pizzası'nda seri için verilen bahşiş (günün ilk bitişi değilse 0).
 var son_seri_bahsisi := 0
+
+
+## Yeni kazanılan başarımları yazar ve kaydeder; id'lerini döndürür.
+func basarimlari_denetle() -> Array:
+	var yeniler := Basarimlar.guncelle(ilerleme, Gunluk.bugun())
+	if not yeniler.is_empty():
+		ilerleme.kaydet()
+	return yeniler
 
 
 func _ready() -> void:
