@@ -11,6 +11,28 @@ fırına götürdüğümüz bir bulmaca oyunu.
 
 **Tasarım belgesi:** [belgeler/TASARIM.md](belgeler/TASARIM.md)
 
+![15. bölüm, Calzone: aşçı malzemeleri iter, kedi yolunda gidip gelir](belgeler/gorseller/oynanis.gif)
+
+| | |
+| --- | --- |
+| ![Dükkânın önü: ana menü](belgeler/gorseller/menu.png) | ![Bölüm kitabı](belgeler/gorseller/kitap.png) |
+| ![Sipariş tahtası](belgeler/gorseller/siparisler.png) | ![Mutfağını kur: bölüm düzenleyici](belgeler/gorseller/duzenleyici.png) |
+
+## Oyunda neler var
+
+- **50 bölüm, 10 mutfak.** Her yeni mutfak bir tanıtım kartıyla açılır: rende, bıçak, soyacak, tava,
+  çöp kutusu, yağlı zemin ve yolunda gidip gelen kedi. Hamle sayısına göre 1-3 yıldız verilir.
+- **İpucu ve çözüm izleme.** İpucu sıradaki hamleyi gösterir, her biri 3 hamle sayılır. Bölüm
+  sonunda kendi çözümün de baştan oynatılabilir.
+- **Günün Pizzası.** Her gün herkese aynı bölüm; seri bahşişi ve sonucu paylaşma.
+- **Sipariş tahtası ve dükkân.** Müşteriler, sabır, bahşiş; yükseltmeler, vitrin süsleri ve
+  yıldızlarla açılan kupalar.
+- **Mutfağını kur.** Bölüm düzenleyici; mutfak bir kodla ya da web'de bağlantıyla paylaşılır.
+- **Başarımlar ve istatistikler.** On üç başarım. Oynanış sayıları yalnızca oyuncunun kendi
+  kaydında durur, CSV olarak kopyalanabilir.
+- **Ayarlar.** Türkçe ve İngilizce, sade zemin, az hareket, ses düzeyleri. Kayıt bir kodla başka
+  bilgisayara taşınabilir.
+
 ## Başlarken
 
 1. [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/)'yi indirin (standart sürüm, .NET değil).
@@ -21,7 +43,7 @@ fırına götürdüğümüz bir bulmaca oyunu.
    ```
 3. Godot'yu açın, **İçe Aktar** ile klasördeki `project.godot`'u seçin ve F5 ile çalıştırın.
 
-Şimdilik ana menü (dükkân önü), bölüm seçme ekranı (menü kartı) ve 1-18. bölümler (dört mutfak) çizimleriyle oynanabiliyor. Oyun sırasında Esc ya da sağ üstteki düğme duraklatma penceresini açar; oradan başka bölüme geçilebilir ya da en kısa çözüm izlenebilir (çözüm izlenen denemede yıldız verilmez).
+Oyun sırasında Esc ya da sağ üstteki düğme duraklatma penceresini açar; oradan başka bölüme geçilebilir ya da en kısa çözüm izlenebilir (çözüm izlenen denemede yıldız verilmez).
 Bölümler sırayla açılır; bölüm sonunda hamle sayısına göre 1-3 yıldız verilir. İlerleme ve her bölümdeki en iyi hamle sayısı kendiliğinden kaydedilir.
 Ana menüdeki (ve bölüm seçme ekranındaki) **Siparişler** düğmesi sipariş tahtasını açar; düğmedeki kırmızı yuvarlak bugün bekleyen müşteri sayısını gösterir. Müşterilerin arkasındaki büyük pencereden cadde görünür; gökyüzü, güneş ya da ay, sokak lambaları ve karşıdaki pencereler oyuncunun bilgisayarındaki saate göre kendiliğinden değişir (sabah, öğle, akşam, gece); karşı kaldırımdan da saate uygun biri geçer: sabah simitçi, akşam köpeğini gezdiren, gece bir sokak kedisi. Kapıya on farklı müşteri gelir: Nermin Teyze, Rıza Amca, öğrenci Defne, küçük Emir, Kaan Bey, ressam Selin, baretli Hasan Usta, Zeynep, kapüşonlu Kerem ve nöbete yetişmeye çalışan Doktor Elif. Dükkân gün gün çalışır: her gün 5 müşteri gelir, tezgâhta en çok üçü bekler, gerisi kapıda sırasını bekler. Her müşteri açılmış bölümlerden birinin pizzasını bir hamle sınırıyla ister (normal müşteri 2 yıldızın sınırını, "Acelesi var!" diyen müşteri en kısa çözüme yakın bir sınırı). Pizza sınırı aşmadan fırına girerse müşteri bahşiş bırakır; sınır dolarsa müşteri kaçar. Müşterilerin sabrı dakikayla ölçülür ve kişiden kişiye değişir (öğle arasındaki Kaan Bey yarım saat, Nermin Teyze bir saatten fazla bekler); balonda kalan dakika yazar. Tezgâhta zaman hamleyle geçer: bir pizza bittiğinde, onun için yapılan her hamle bekleyenlere yarım dakika olarak yazılır. Bekleyen müşteri sabrının üçte ikisinde sıkılır, altıda beşinde kızar (yüzünden belli olur); sabrı biten bahşiş bırakmadan gider. Sipariş yapılırken hamle azaldıkça müşteri huzursuzlanır, sınır dolarsa üzülerek gider. Hangi siparişin önce, ne kadar az hamleyle yapılacağına oyuncu karar verir. Günün bütün müşterileri gidince gün sonu özeti gelir ve yeni gün açılır; günler ilerledikçe aceleci müşteri artar. 
 
@@ -70,6 +92,14 @@ sağ üstteki düğme duraklatır.
 - `varliklar/sesler/`: sesler; hangi dosya adının ne zaman çaldığı için oradaki `BENIOKU.md`
 - `testler/`: testler. `test_` ile başlayan dosyadaki `test_` ile başlayan her yöntem bir testtir.
 - `araclar/cozucu/`: bölüm çözücü (Go). Bir haritanın çözülüp çözülmediğini ve en kısa çözümünü bulur; kullanımı oradaki `BENIOKU.md`'de.
+
+## Başka platformlar
+
+- **itch.io:** sayfa metni, etiketler, yükleme ayarları ve kapak görseli
+  [belgeler/ITCH.md](belgeler/ITCH.md)'de hazır. Sayfayı hesabın sahibi açar.
+- **Android:** Godot'nun Android dışa aktarımı için bilgisayarda Android SDK, JDK 17 ve bir imza
+  anahtarı gerekir. Adımlar [belgeler/ITCH.md](belgeler/ITCH.md)'nin sonunda. Şimdilik telefonda en kolay yol web sürümünü
+  **Ana ekrana ekle** ile kurmak (yukarıda).
 
 ## Testler
 
