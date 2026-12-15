@@ -105,7 +105,7 @@ func _bas(u: Urun) -> void:
 		var yerinde: bool = Dukkan.sus_degistir(Genel.ilerleme, id)
 		Genel.ilerleme.kaydet()
 		Ses.cal("itme" if yerinde else "geri")
-		u.queue_redraw()
+		u.yeri_degisti()
 		queue_redraw()
 		return
 	if Genel.ilerleme.alindi_mi(id):
@@ -313,6 +313,7 @@ class Urun extends Button:
 	var _salla := -1.0
 	var _parilti := -1.0
 	var _zaman := 0.0
+	var _anahtar := -1.0  # Depo'daki aç/kapa anahtarının topuzu: 0 solda (depoda), 1 sağda (dükkânın önünde)
 
 	func _init(u: Dictionary, depodaki: bool) -> void:
 		urun = u
@@ -331,6 +332,10 @@ class Urun extends Button:
 		_salla = 0.0
 		set_process(true)
 
+	## Depo'da süsün yeri değişti: anahtarın topuzu öbür yana kayar.
+	func yeri_degisti() -> void:
+		set_process(true)
+
 	func yeni_alindi() -> void:
 		_parilti = 0.0
 		set_process(true)
@@ -345,8 +350,11 @@ class Urun extends Button:
 			_parilti += delta
 			if _parilti > 0.9:
 				_parilti = -1.0
+		var hedef := _anahtar_hedefi()
+		if _anahtar >= 0.0:
+			_anahtar = move_toward(_anahtar, hedef, delta / 0.15)
 		queue_redraw()
-		if _salla < 0.0 and _parilti < 0.0 and not urun["id"] in HAREKETLI:
+		if _salla < 0.0 and _parilti < 0.0 and _anahtar == hedef and not urun["id"] in HAREKETLI:
 			set_process(false)  # kıpırdayan bir şey kalmadı: bir sonraki değişikliğe kadar çizim dinlenir
 
 	func _draw() -> void:
@@ -360,8 +368,7 @@ class Urun extends Button:
 			draw_colored_polygon(UrunResmi._elips(orta + Vector2(0, -1), Vector2(30, 5), 0, TAU), Color(1.0, 0.85, 0.4, 0.5))
 		var depoda: bool = depo and id in ilerleme.depodakiler
 		UrunResmi.ciz(self, id, orta + Vector2(0, -2.0 if secili else 0.0), _zaman)
-		if depoda:  # depodaki süs soluk durur
-			draw_rect(Rect2(0, 0, size.x, YUKSEKLIK), Color(0.91, 0.82, 0.66, 0.55))
+		self_modulate.a = 0.55 if depoda else 1.0  # depodaki süs soluk durur
 		if _parilti >= 0.0:  # yeni alındı: dağılan yıldızlar
 			for i in 6:
 				var a := TAU * i / 6.0 + _parilti * 3.0
@@ -369,16 +376,41 @@ class Urun extends Button:
 				draw_circle(p, 2.2 * (1.0 - _parilti / 0.9), Color("fff3b0"))
 		_etiket(ilerleme, alindi, depoda)
 
+	func _anahtar_hedefi() -> float:
+		if not depo:
+			return _anahtar
+		return 0.0 if urun["id"] in Genel.ilerleme.depodakiler else 1.0
+
+	## Depo'da etiketin yerine aç/kapa anahtarı: açık (yeşil, topuz sağda) süs dükkânın önünde,
+	## kapalı (gri, topuz solda) depoda. Basınca topuz kayar; ne olduğu alttaki şeritte yazar.
+	func _anahtar_ciz(depoda: bool) -> void:
+		if _anahtar < 0.0:
+			_anahtar = 0.0 if depoda else 1.0
+		var r := Rect2(size.x / 2 - 13, YUKSEKLIK + 11, 26, 13)
+		var yuvarlak := StyleBoxFlat.new()
+		yuvarlak.bg_color = Color("b9ad9a").lerp(Tema.FESLEGEN_YESILI, _anahtar)
+		yuvarlak.border_color = Tema.KONTUR
+		yuvarlak.set_border_width_all(1)
+		yuvarlak.set_corner_radius_all(7)
+		if has_focus():
+			yuvarlak.shadow_color = Color(1.0, 0.85, 0.4, 0.8)
+			yuvarlak.shadow_size = 3
+		yuvarlak.draw(get_canvas_item(), r)
+		var topuz := Vector2(lerpf(r.position.x + 6.5, r.end.x - 6.5, _anahtar), r.get_center().y)
+		draw_circle(topuz + Vector2(0, 1), 5.0, Color(0, 0, 0, 0.2))
+		draw_circle(topuz, 5.0, Color("fff8ec"))
+		draw_arc(topuz, 5.0, 0, TAU, 14, Tema.KONTUR, 1.0)
+
 	## Rafın önünden iple sarkan kraft kâğıt etiket.
 	func _etiket(ilerleme, alindi: bool, depoda: bool) -> void:
+		if depo:
+			_anahtar_ciz(depoda)
+			return
 		var font := Tema.baslik_yazisi()
 		var yazi := ""
 		var renk := Tema.KONTUR
 		var fiyat := not depo and not alindi
-		if depo:  # "Depoda" kutucuğu: depodaysa ✓, dükkânın önündeyse ✗ (alttaki şerit de yazar)
-			yazi = tr("Depoda") + (" ✓" if depoda else " ✗")
-			renk = Tema.FESLEGEN_YESILI if depoda else Tema.KIRMIZI
-		elif alindi:
+		if alindi:
 			yazi = "✓ " + tr("Alındı")
 			renk = Tema.FESLEGEN_YESILI
 		else:
