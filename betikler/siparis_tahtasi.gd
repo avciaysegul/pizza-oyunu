@@ -322,12 +322,14 @@ class MusteriYeri extends Button:
 		if ResourceLoader.exists(yol):
 			_musteri = load(yol)
 		_yuz = YUZLER.get(ad, [])
-		var bolum: Dictionary = Bolumler.LISTE[siparis["bolum"] - 1]
+		var bolum: Dictionary = Bolumler.bilgi(siparis["bolum"])
 		for katman in ["hamur"] + Bolumler.pizza_katmanlari(bolum["tarif"], bolum["tarif"]):
 			var cizim := "res://varliklar/cizimler/%s.png" % katman
 			if ResourceLoader.exists(cizim):
 				_katmanlar.append(load(cizim))
 		tooltip_text = tr("Siparişi al") + "\n" + tr("%d dakika daha bekler") % Siparisler.kalan(siparis)
+		if Siparisler.gunluk_mu(siparis):
+			tooltip_text += "\n" + tr("Günün Pizzası: bugünün seri günü de sayılır")
 		_istek = Tema.yazi(Siparisler.istek(siparis), Tema.KONTUR, 9)
 		_istek.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_istek.add_theme_constant_override("line_spacing", -4)
@@ -459,11 +461,13 @@ class MusteriYeri extends Button:
 			draw_texture_rect(_katmanlar[i], pizza, false, Color("ffd9a8") if i == 0 else Color.WHITE)
 		var kalin := Tema.baslik_yazisi()
 		var metin := Tema.metin_yazisi()
-		draw_string(kalin, balon.position + Vector2(42, 19), Bolumler.bolum_adi(siparis["bolum"]),
+		var gunluk := Siparisler.gunluk_mu(siparis)
+		draw_string(kalin, balon.position + Vector2(42, 19), tr(Bolumler.bilgi(siparis["bolum"])["ad"]),
 				HORIZONTAL_ALIGNMENT_LEFT, balon.size.x - 46, 12, Tema.KIRMIZI)
 		_sabri_ciz(Vector2(balon.end.x - 7, balon.position.y + 31))
-		draw_string(metin, balon.position + Vector2(42, 31), tr("%d. bölüm") % siparis["bolum"],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 8, SOLUK)
+		draw_string(kalin if gunluk else metin, balon.position + Vector2(42, 31),
+				tr("Günün Pizzası") if gunluk else tr("%d. bölüm") % siparis["bolum"],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("c99a1e") if gunluk else SOLUK)
 		# Alt satır: hamle sınırı solda, bahşiş sağda
 		var alt := balon.position.y + balon.size.y - 8
 		draw_line(Vector2(balon.position.x + 6, alt - 12), Vector2(balon.end.x - 6, alt - 12), Color("eadcc4"), 1.0)

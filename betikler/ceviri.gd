@@ -126,6 +126,8 @@ const INGILIZCE := {
 	"%d sn": "%d s",
 	"%d sa %d dk": "%d h %d min",
 	"Kapat": "Close",
+	"Usta işi! En kısa yoldan: +%d": "Master's work! Shortest way: +%d",
+	"Günün Pizzası: bugünün seri günü de sayılır": "Pizza of the Day: also counts for today's streak",
 	# Bölüm düzenleyici
 	"Mutfağını kur": "Build a kitchen",
 	"Pişir ve dene": "Bake and try",

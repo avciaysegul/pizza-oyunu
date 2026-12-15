@@ -61,7 +61,7 @@ func test_ayni_bolum_musteri_ve_yer_tekrarlanmaz() -> void:
 			bolumler[s["bolum"]] = true
 			musteriler[s["musteri"]] = true
 			yerler[s["yer"]] = true
-			dogru(i.acik_mi(s["bolum"]), "açık bölüm")
+			dogru(Siparisler.gunluk_mu(s) or i.acik_mi(s["bolum"]), "açık bölüm ya da Günün Pizzası")
 		esit(bolumler.size(), Siparisler.MASA, "farklı bölümler (tohum %d)" % tohum)
 		esit(musteriler.size(), Siparisler.MASA, "farklı müşteriler (tohum %d)" % tohum)
 		esit(yerler.size(), Siparisler.MASA, "farklı yerler (tohum %d)" % tohum)
@@ -217,8 +217,48 @@ func test_yeni_mutfagin_pizzalari_daha_sik_istenir() -> void:
 	for tohum in 60:
 		var i := _acilmis(20, tohum)
 		for s in i.siparisler:
+			if Siparisler.gunluk_mu(s):
+				continue
 			toplam += 1
 			if Bolumler.LISTE[s["bolum"] - 1]["mutfak"] == 5:
 				yeni += 1
 	# Eşit seçilseydi siparişlerin yedide biri kadarı 5. mutfaktan olurdu; artık çok daha fazlası.
 	dogru(yeni > toplam / 4, "yeni mutfaktan %d / %d sipariş" % [yeni, toplam])
+
+
+func test_her_gun_bir_musteri_gunun_pizzasini_ister() -> void:
+	for tohum in 15:
+		var i := _ilerleme(10)
+		var rng := _rng(tohum)
+		Siparisler.tahtayi_doldur(i, rng)
+		var gunlukler := 0
+		while not Siparisler.gun_bitti_mi(i):
+			var sira := 0
+			for k in i.siparisler.size():
+				if Siparisler.gunluk_mu(i.siparisler[k]):
+					gunlukler += 1
+					sira = k  # sayılan Günün Pizzası siparişi gönderilir, bir daha sayılmaz
+			Siparisler.kacir(i, sira, rng)
+		esit(gunlukler, 1, "tohum %d: günde tam bir Günün Pizzası siparişi" % tohum)
+
+
+func test_az_bolum_acikken_gunun_pizzasi_istenmez() -> void:
+	var i := _ilerleme(1)
+	var rng := _rng(3)
+	Siparisler.tahtayi_doldur(i, rng)
+	while not Siparisler.gun_bitti_mi(i):
+		yanlis(i.siparisler.any(func(s): return Siparisler.gunluk_mu(s)), "iki bölüm açıkken yok")
+		Siparisler.kacir(i, 0, rng)
+
+
+func test_en_kisa_yoldan_teslim_usta_isi() -> void:
+	var i := _acilmis(6)
+	var s: Dictionary = i.siparisler[0]
+	var en_kisa: int = Bolumler.bilgi(s["bolum"])["en_kisa"]
+	var normal := Siparisler.bahsis(s, i)
+	var sonuc := Siparisler.teslim_et(i, 0, en_kisa, _rng())
+	dogru(sonuc["usta_isi"], "en kısa yoldan usta işi")
+	esit(sonuc["bahsis"], normal + Siparisler.USTA_ISI_BAHSISI, "usta işi bahşişi eklenir")
+	var s2: Dictionary = i.siparisler[0]
+	var sonuc2 := Siparisler.teslim_et(i, 0, Bolumler.bilgi(s2["bolum"])["en_kisa"] + 1, _rng())
+	yanlis(sonuc2["usta_isi"], "bir hamle fazlası usta işi değil")

@@ -1007,6 +1007,14 @@ yapanın hamle sayısını taşır (`PZ1.` ile başlar). Web sürümünde kod bi
 arkadaş "Kod yapıştır" ile açar. Bitirince yapanın hamle sayısıyla karşılaştırma görünür; yıldız
 verilmez.
 
+### Siparişlerde Günün Pizzası ve Usta İşi
+
+Kitapta en az dört bölüm açıkken her iş gününde bir müşteri Günün Pizzası'nı ister. Gün içinde
+gelen her müşteri %35 olasılıkla bu isteği getirir; gelmediyse günün son müşterisi ister. Kartında
+bölüm numarası yerine sarı "Günün Pizzası" yazar. Teslim edilirse günün pizzası bitmiş sayılır ve
+seri bahşişi de eklenir. Hangi sipariş olursa olsun pizza en kısa çözüm kadar hamleyle teslim
+edilirse +10 "usta işi" bahşişi gelir. Böylece üç yıldızlık oyun dükkânda da ödüllendirilir.
+
 ### Oynanış İstatistikleri
 
 Oyun her bölüm için kaç kez açıldığını, bitirildiğini, geri alındığını, ipucu alındığını ve bölümde

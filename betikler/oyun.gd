@@ -695,6 +695,11 @@ func _siparisi_teslim_et() -> void:
 	icerik.add_child(_musteri_satiri(tr("Ellerine sağlık, tam istediğim gibi!")))
 	icerik.add_child(Tema.yazi(tr("%d hamle (sınır: %d)") % [_hamle(), sinir], KONTUR))
 	icerik.add_child(Tema.yazi(tr("+%d bahşiş") % kazanc, FESLEGEN_YESILI, 12, true))
+	if sonuc.get("usta_isi", false):
+		icerik.add_child(Tema.yazi(tr("Usta işi! En kısa yoldan: +%d") % Siparisler.USTA_ISI_BAHSISI,
+				FESLEGEN_YESILI))
+	if Genel.son_seri_bahsisi > 0:
+		icerik.add_child(Tema.yazi(tr("Seri bahşişi: +%d") % Genel.son_seri_bahsisi, FESLEGEN_YESILI))
 	var tahta := Tema.dugme(tr("Sipariş tahtası"), func(): Genel.ekrana_git(Genel.SIPARISLER))
 	Tema.birincil_yap(tahta)
 	icerik.add_child(tahta)

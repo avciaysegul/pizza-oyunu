@@ -113,7 +113,8 @@ func _istatistik_metni() -> Dictionary:
 
 
 static func _bos_gun() -> Dictionary:
-	return {"no": 0, "kuyruk": 0, "teslim": 0, "kacan": 0, "bahsis": 0}
+	return {"no": 0, "kuyruk": 0, "teslim": 0, "kacan": 0, "bahsis": 0, "gunluk": 0}  # gunluk: 1 ise bugün
+	# bir müşteri Günün Pizzası'nı istedi
 
 
 ## sozluk()'ün tersi. Bozuk ya da eksik değerler atlanır; başka sürümün kayıtları yok sayılır.

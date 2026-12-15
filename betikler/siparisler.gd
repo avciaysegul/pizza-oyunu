@@ -12,6 +12,8 @@ extends RefCounted
 ## Oyuncu böylece hangi siparişi önce, ne kadar az hamleyle yapacağına karar verir. Gelen ve kalan müşteri bitince gün biter, gün sonu
 ## özetinden sonra yeni gün başlar; günler ilerledikçe aceleci müşteri artar.
 ## Siparişler, gün ve bahşiş ilerlemeyle birlikte kaydedilir (betikler/ilerleme.gd).
+## Her iş gününde bir müşteri Günün Pizzası'nı ister (bölüm Bolumler.GUNLUK_NO; bölüm kitabındaki ilk
+## birkaç bölüm bitince). Pizza en kısa çözüm kadar hamleyle teslim edilirse "usta işi" bahşişi eklenir.
 
 const Bolumler := preload("res://betikler/bolumler.gd")
 
@@ -30,6 +32,12 @@ const ACELECI_BAHSIS := 25
 const ACELECI_ILK := 0.2
 const ACELECI_ARTIS := 0.05
 const ACELECI_EN_COK := 0.5
+## En kısa çözüm kadar hamleyle (üç yıldızlık) teslim edilen siparişe eklenen bahşiş.
+const USTA_ISI_BAHSISI := 10
+## Günün Pizzası siparişi ancak bu kadar bölüm açıkken gelir; gün içinde her yeni müşteride bu
+## olasılıkla, gelmediyse günün son müşterisi ister.
+const GUNLUK_SIPARIS_ACIK := 4
+const GUNLUK_SIPARIS_OLASILIGI := 0.35
 
 ## Yeni siparişin, açık olan en son mutfağın pizzalarından olma olasılığı (geri kalanında bütün açık
 ## bölümler eşit).
@@ -57,7 +65,7 @@ static func sinir(siparis: Dictionary) -> int:
 	var no: int = siparis["bolum"]
 	var ek: int = siparis.get("ek_hamle", 0)
 	if siparis["aceleci"]:
-		var en_kisa: int = Bolumler.LISTE[no - 1]["en_kisa"]
+		var en_kisa: int = Bolumler.bilgi(no)["en_kisa"]
 		return en_kisa + ceili(en_kisa / 10.0) + ek
 	return Bolumler.iki_yildiz_siniri(no) + ek
 
@@ -114,7 +122,12 @@ static func ad(siparis: Dictionary) -> String:
 
 ## Müşterinin isteği, seçili dilde ve pizzanın adıyla.
 static func istek(siparis: Dictionary) -> String:
-	return TranslationServer.translate(musteri(siparis)["soz"]) % Bolumler.bolum_adi(siparis["bolum"])
+	return TranslationServer.translate(musteri(siparis)["soz"]) \
+			% TranslationServer.translate(Bolumler.bilgi(siparis["bolum"])["ad"])
+
+
+static func gunluk_mu(siparis: Dictionary) -> bool:
+	return siparis["bolum"] == Bolumler.GUNLUK_NO
 
 
 ## Işıklı tabela aceleci müşterileri de çeker.
@@ -135,7 +148,7 @@ static func bekleyen(ilerleme) -> int:
 ## Yeni günü açar: kapıda bugünün müşterileri sıraya girer, günün sayaçları sıfırlanır.
 static func yeni_gun(ilerleme, rng: RandomNumberGenerator) -> void:
 	ilerleme.gun = {"no": ilerleme.gun["no"] + 1, "kuyruk": gunluk_musteri(ilerleme), "teslim": 0, "kacan": 0,
-			"bahsis": 0}
+			"bahsis": 0, "gunluk": 0}
 	ilerleme.siparisler.clear()
 	tahtayi_doldur(ilerleme, rng)
 
@@ -157,8 +170,9 @@ static func tahtayi_doldur(ilerleme, rng: RandomNumberGenerator) -> bool:
 		var ayni_bolum := gecerli.any(func(s): return s["bolum"] == no)
 		var ayni_musteri := gecerli.any(func(s): return s["musteri"] == siparis["musteri"])
 		var ayni_yer := gecerli.any(func(s): return s["yer"] == siparis["yer"])
-		if siparis["yer"] >= 0 and siparis["yer"] < masa_sayisi and not ayni_yer and no >= 1 \
-				and no <= Bolumler.sayi() and ilerleme.acik_mi(no) and siparis["musteri"] < MUSTERILER.size() \
+		var bolum_var: bool = no == Bolumler.GUNLUK_NO or (no >= 1 and no <= Bolumler.sayi() and ilerleme.acik_mi(no))
+		if siparis["yer"] >= 0 and siparis["yer"] < masa_sayisi and not ayni_yer and bolum_var \
+				and siparis["musteri"] < MUSTERILER.size() \
 				and not ayni_bolum and not ayni_musteri:
 			gecerli.append(siparis)
 		else:
@@ -193,6 +207,12 @@ static func _yeni_siparis(ilerleme, acik_bolumler: Array, rng: RandomNumberGener
 	if yeniler.size() < bolumler.size() and rng.randf() < YENI_PIZZA_OLASILIGI:
 		bolumler = yeniler
 	var no: int = bolumler[rng.randi_range(0, bolumler.size() - 1)]
+	# Günde bir müşteri Günün Pizzası'nı ister: rastgele bir müşteri, olmadıysa günün sonuncusu.
+	if ilerleme.gun.get("gunluk", 0) == 0 and acik_bolumler.size() >= GUNLUK_SIPARIS_ACIK \
+			and not Bolumler.GUNLUK_NO in dolu_bolumler \
+			and (ilerleme.gun["kuyruk"] <= 1 or rng.randf() < GUNLUK_SIPARIS_OLASILIGI):
+		no = Bolumler.GUNLUK_NO
+		ilerleme.gun["gunluk"] = 1
 	# Hiç bitirilmemiş bölümde en kısa çözüme yakın oynamak beklenmez.
 	var aceleci: bool = ilerleme.bitti_mi(no) \
 			and rng.randf() < aceleci_olasiligi(ilerleme.gun["no"], ilerleme.alindi_mi("tabela"))
@@ -211,13 +231,17 @@ static func _yeni_siparis(ilerleme, acik_bolumler: Array, rng: RandomNumberGener
 ## sabrı bitip gidenler). Sınır aşıldıysa ya da böyle bir sipariş yoksa hiçbir şey değişmez, bahsis 0.
 static func teslim_et(ilerleme, sira: int, hamle: int, rng: RandomNumberGenerator) -> Dictionary:
 	if sira < 0 or sira >= ilerleme.siparisler.size() or hamle > sinir(ilerleme.siparisler[sira]):
-		return {"bahsis": 0, "gidenler": []}
+		return {"bahsis": 0, "usta_isi": false, "gidenler": []}
 	var kazanc := bahsis(ilerleme.siparisler[sira], ilerleme)
+	var usta_isi: bool = hamle <= Bolumler.bilgi(ilerleme.siparisler[sira]["bolum"])["en_kisa"]
+	if usta_isi:
+		kazanc += USTA_ISI_BAHSISI
 	ilerleme.bahsis += kazanc
 	ilerleme.teslim_sayisi += 1
 	ilerleme.gun["teslim"] += 1
 	ilerleme.gun["bahsis"] += kazanc
-	return {"bahsis": kazanc, "gidenler": _siparis_bitti(ilerleme, sira, dakika(hamle, ilerleme), rng)}
+	return {"bahsis": kazanc, "usta_isi": usta_isi,
+			"gidenler": _siparis_bitti(ilerleme, sira, dakika(hamle, ilerleme), rng)}
 
 
 ## sira'daki müşteri hamle sınırı dolduğu için kaçar. Ötekiler sınır kadar hamle bekler, kapıdan yeni müşteri
