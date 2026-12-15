@@ -5,6 +5,7 @@ extends Node2D
 ## yoksa onun yerine renkli bir şekil çizilir (klasördeki BENIOKU.md'ye bakın).
 
 const Bolumler := preload("res://betikler/bolumler.gd")
+const Ipucu := preload("res://betikler/ipucu.gd")
 const Bolum := preload("res://betikler/bolum.gd")
 const Tema := preload("res://betikler/tema.gd")
 const Yildizlar := preload("res://betikler/yildizlar.gd")
@@ -131,6 +132,8 @@ var _cozum_izlendi := false  # bu bölüm yüklendiğinden beri çözüm izlendi
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 var _tanitim: ColorRect  # yeni mutfağın ilk bölümünde çıkan tanıtım kartı
+var _ipucu := {}  # gösterilen ipucu (Ipucu.bul) ve "zaman"; gösterilmiyorsa boş
+var _ipucu_yolu := {}  # bu bölümün çözüm yolu (Ipucu.yol), ilk ipucunda hesaplanır
 var _siparis := {}  # oynanan sipariş (Genel.aktif_siparis); sipariş oynanmıyorsa boş
 var _siparis_bitti := false  # sipariş teslim edildi ya da müşteri gitti: artık hamle yapılmaz
 var _musteri_resmi: Texture2D
@@ -153,6 +156,8 @@ func _ready() -> void:
 	# Alt köşelerde, başparmağın yetiştiği yerde: geri al ve baştan başla (Z ve R tuşlarının işi).
 	_kose_dugmesi(kok, tr("Geri al"), tr("Hamleyi geri al (Z)"), KEY_Z, false)
 	_kose_dugmesi(kok, tr("Baştan"), tr("Bölümü baştan başlat (R)"), KEY_R, true)
+	_kose_dugmesi(kok, tr("İpucu"), tr("Sıradaki hamleyi göster (H). Her ipucu %d hamle sayılır.") % Ipucu.BEDEL,
+			KEY_H, false, 1)
 	_duraklatma = Tema.pencere()
 	_duraklatma.hide()
 	kok.add_child(_duraklatma)
@@ -179,6 +184,8 @@ func _bolumu_yukle(no: int) -> void:
 	_siparisi_bul()
 	get_viewport().gui_release_focus()
 	_tanitim.hide()
+	_ipucu = {}
+	_ipucu_yolu = {}
 	var tanitim := Bolumler.tanitim(no)
 	if not tanitim.is_empty() and _siparis.is_empty() and not Genel.ilerleme.bitti_mi(no):
 		_tanitimi_goster(tanitim)
@@ -297,6 +304,8 @@ func _unhandled_input(olay: InputEvent) -> void:
 func _komut(tus: Key, tekrar := false) -> bool:
 	if _siparis_bitti:
 		return false  # teslim edilen ya da kaçan siparişte geri alınmaz; penceredeki düğmeler seçilir
+	if tus in [KEY_Z, KEY_R]:
+		_ipucu = {}
 	if tus == KEY_Z:
 		_efektleri_sil()
 		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
@@ -311,6 +320,8 @@ func _komut(tus: Key, tekrar := false) -> bool:
 		return false  # bölüm sonu penceresindeki düğmeler fareyle ya da Enter'la seçilir
 	elif YONLER.has(tus):
 		_hamle_yap(YONLER[tus])
+	elif tus == KEY_H:
+		_ipucu_ver()
 	elif tus == KEY_R:
 		_efektleri_sil()
 		if bolum.yeniden_basla():
@@ -327,6 +338,7 @@ func _komut(tus: Key, tekrar := false) -> bool:
 
 ## Hamleyi kurallara iletir, sonucuna göre ses çalar; pizza piştiyse bölüm sonunu gösterir.
 func _hamle_yap(yon: Vector2i) -> void:
+	_ipucu = {}
 	var kedi_onunde := bolum.kedi_mi(bolum.asci + yon)
 	var onceki := bolum.malzemeler.duplicate()
 	var sonuc := bolum.hamle_yap(yon)
@@ -363,6 +375,39 @@ func _hamle_yap(yon: Vector2i) -> void:
 	if not _siparis.is_empty() and not bolum.bitti and bolum.hamle >= Siparisler.sinir(_siparis):
 		_siparis_bitti = true
 		get_tree().create_timer(GITME_BEKLEMESI).timeout.connect(_musteri_gitti)
+
+
+## Kayıtlı çözüme göre sıradaki hamleyi (ya da kaç hamle geri alınacağını) gösterir; bedeli hamle
+## sayısına eklenir.
+func _ipucu_ver() -> void:
+	if _izlenen != "" or Bolumler.cozum(bolum_no) == "":
+		return
+	if _ipucu_yolu.is_empty():
+		_ipucu_yolu = Ipucu.yol(bolum_no)
+	_ipucu = Ipucu.bul(bolum_no, bolum, _ipucu_yolu)
+	_ipucu["zaman"] = 0.0
+	bolum.hamle += Ipucu.BEDEL
+	Ses.cal("tik")
+
+
+## İpucu: aşçıdan sıradaki hamlenin yönüne zıplayan sarı ok, ya da üstte bir yazı.
+func _ipucunu_ciz() -> void:
+	if _ipucu.is_empty():
+		return
+	var t: float = _ipucu["zaman"]
+	if _ipucu.has("yon"):
+		var yon := Vector2(_ipucu["yon"])
+		var bas := _yerler.asci + yon * (12.0 + 3.0 * absf(sin(t * 6.0)))
+		var uc := bas + yon * 12.0
+		var yan := yon.orthogonal() * 6.0
+		var ok := PackedVector2Array([bas + yan * 0.45, uc - yon * 6.0 + yan * 0.45, uc - yon * 6.0 + yan, uc,
+				uc - yon * 6.0 - yan, uc - yon * 6.0 - yan * 0.45, bas - yan * 0.45])
+		draw_colored_polygon(ok, PEYNIR_SARISI)
+		draw_polyline(ok + PackedVector2Array([ok[0]]), KONTUR, 1.5)
+		return
+	var metin := tr("Çözüme dönmek için %d hamle geri al (Z).") % _ipucu["geri"] if _ipucu.has("geri") \
+			else tr("Bu yoldan çözüm yok gibi: baştan başla (R).")
+	_yazi_ciz(Vector2(0, 46), metin, PEYNIR_SARISI, HORIZONTAL_ALIGNMENT_CENTER, EKRAN.x)
 
 
 ## Az önce malzeme işleyen istasyon (rende ya da bıçak): üstündeki malzeme değişen istasyon.
@@ -402,7 +447,7 @@ func _duraklat_dugmesi() -> Button:
 
 
 ## Alt köşedeki küçük düğme (geri al, baştan). Odak almaz: ok tuşları aşçıyı yürütmeye devam etsin.
-func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: bool) -> void:
+func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: bool, kat := 0) -> void:
 	var d := Tema.dugme(metin, func():
 		if _izlenen != "":
 			_izlenen = ""
@@ -414,7 +459,7 @@ func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: 
 	d.custom_minimum_size = Vector2(52, 24)  # parmakla rahat basılsın
 	kok.add_child(d)
 	d.size = d.get_combined_minimum_size()
-	d.position = Vector2(EKRAN.x - 4 - d.size.x if sagda else 4.0, EKRAN.y - 4 - d.size.y)
+	d.position = Vector2(EKRAN.x - 4 - d.size.x if sagda else 4.0, EKRAN.y - 4 - d.size.y - kat * (d.size.y + 4))
 
 
 ## Duraklatma penceresini bölüme göre yeniden kurar ve açar: devam, baştan, bölüm seçimi,
@@ -676,6 +721,8 @@ func _process(delta: float) -> void:
 	_poflar = _poflar.filter(func(pof: Dictionary) -> bool: return pof["zaman"] < POF_SURESI)
 	for isleme in _islemeler:
 		isleme["zaman"] += delta
+	if not _ipucu.is_empty():
+		_ipucu["zaman"] += delta
 	_islemeler = _islemeler.filter(func(i: Dictionary) -> bool: return i["zaman"] < ISLEME_SURESI)
 	_sarsinti = maxf(_sarsinti - delta, 0.0)
 	_yerler.ilerlet(bolum, delta)
@@ -840,6 +887,7 @@ func _draw() -> void:
 	for i in bolum.kediler.size():
 		_kediyi_ciz(_yerler.kediler[i] if i < _yerler.kediler.size() else _merkez(bolum.kedi_konumu(i)))
 	_asciyi_ciz()
+	_ipucunu_ciz()
 	_tarif_kartini_ciz()
 	_sag_ustu_ciz()
 	if _izlenen != "":

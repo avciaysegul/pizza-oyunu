@@ -1008,6 +1008,9 @@ her bölümün en iyi hamlesiyle kazanılan yıldızlar ve toplam yıldız gör�
 - **Çöp kutusu:** Fazla malzemeyi atıp yol açmaya yarıyor. Yanlış şeyi atarsan bölüm çözülemez oluyor.
 - **Yağlı zemin:** Buraya itilen malzeme bir yere çarpana kadar kayıyor.
 - **Kedi:** Her hamlede bir kare yürüyen engel. Kedinin olduğu kareye malzeme itilemiyor.
+- **İpucu:** İpucu düğmesi (ya da H) kayıtlı en kısa çözüme göre sıradaki hamleyi aşçının yanında bir
+  okla gösterir. Oyuncu çözüm yolundan çıkmışsa kaç hamle geri alması gerektiğini söyler. Her ipucu
+  3 hamle sayılır, böylece ipucuyla üç yıldız almak zorlaşır.
 - **Geri al / yeniden başla ve yıldızlar:** Her hamle geri alınabiliyor. Az hamleyle bitirince daha çok yıldız alınıyor.
 
 ### Kuralların Ayrıntıları

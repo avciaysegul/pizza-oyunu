@@ -273,6 +273,30 @@ func _hamur_it(oteki: Vector2i) -> Sonuc:
 	return Sonuc.GECERSIZ
 
 
+## Şimdiki durumun anahtarı: hamle sayısı dışında her şey. Aynı yere gelen iki oyun aynı anahtarı verir.
+func anahtar() -> String:
+	return durum_anahtari(_durum())
+
+
+## Geri al ile dönülebilecek durumların anahtarları, en yeniden en eskiye.
+func gecmis_anahtarlari() -> Array:
+	var liste := []
+	for i in range(_gecmis.size() - 1, -1, -1):
+		liste.append(durum_anahtari(_gecmis[i]))
+	return liste
+
+
+static func durum_anahtari(durum: Dictionary) -> String:
+	var mal: Array = []
+	for kare in durum["malzemeler"]:
+		mal.append("%d,%d=%s" % [kare.x, kare.y, durum["malzemeler"][kare]])
+	mal.sort()
+	var eklenen: Array = durum["hamurdakiler"].duplicate()
+	eklenen.sort()
+	return "%s|%s|%s|%s|%s|%s|%s" % [durum["asci"], durum["hamur"], ";".join(mal), ",".join(eklenen),
+			durum["bozuk"], durum["bitti"], str(durum["kediler"])]
+
+
 func _baslangici_kaydet() -> void:
 	if _baslangic.is_empty():
 		_baslangic = _durum()

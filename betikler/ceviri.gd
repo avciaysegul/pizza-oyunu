@@ -76,6 +76,10 @@ const INGILIZCE := {
 	"Yumurta": "Egg",
 	"Patlıcan": "Eggplant",
 	"Enginar": "Artichoke",
+	"İpucu": "Hint",
+	"Sıradaki hamleyi göster (H). Her ipucu %d hamle sayılır.": "Show the next move (H). Each hint counts as %d moves.",
+	"Çözüme dönmek için %d hamle geri al (Z).": "Undo %d moves (Z) to get back on track.",
+	"Bu yoldan çözüm yok gibi: baştan başla (R).": "No way forward from here: restart (R).",
 	# Mutfak tanıtım kartları
 	"Yeni mutfak: %s": "New kitchen: %s",
 	"Başla": "Start",

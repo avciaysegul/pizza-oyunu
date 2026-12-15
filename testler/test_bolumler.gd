@@ -100,3 +100,39 @@ func test_menu_kitabinda_sayfalar_tasmaz() -> void:
 			esit(Bolumler.LISTE[no - 1]["mutfak"], mutfak, "bir sayfada tek mutfak")
 		hepsi.append_array(sayfa)
 	esit(hepsi, range(1, Bolumler.sayi() + 1), "her bölüm sırayla bir kez")
+
+
+func test_ipucu_cozum_yolunda_siradaki_hamleyi_verir() -> void:
+	var Ipucu = load("res://betikler/ipucu.gd")
+	for no in [1, 8, 19, 35, 50]:
+		var b := Bolumler.yukle(no)
+		var yol: Dictionary = Ipucu.yol(no)
+		var adim := 0
+		while not b.bitti and adim < 200:
+			var ipucu: Dictionary = Ipucu.bul(no, b, yol)
+			dogru(ipucu.has("yon"), "%d. bölüm: yolda ipucu bir yön" % no)
+			if not ipucu.has("yon"):
+				break
+			b.hamle_yap(ipucu["yon"])
+			adim += 1
+		dogru(b.bitti, "%d. bölüm ipuçlarıyla biter" % no)
+		esit(b.hamle, Bolumler.LISTE[no - 1]["en_kisa"], "%d. bölüm en kısa yoldan" % no)
+
+
+func test_ipucu_yoldan_cikinca_geri_aldirir() -> void:
+	var Ipucu = load("res://betikler/ipucu.gd")
+	var b := Bolumler.yukle(1)
+	var cozum := Bolumler.cozum(1)
+	b.hamle_yap(OKLAR[cozum[0]])
+	# Yoldan çıkan iki hamle (geçersiz olmayan): ilk hamlenin tersi yolda olabilir, ona bakılmaz.
+	var sapti := 0
+	for yon in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+		if sapti < 2 and not Ipucu.bul(1, b).has("geri") and b.hamle_yap(yon) != Bolum.Sonuc.GECERSIZ:
+			sapti += 1
+	var ipucu: Dictionary = Ipucu.bul(1, b)
+	if ipucu.has("geri"):
+		for i in ipucu["geri"]:
+			b.geri_al()
+		dogru(Ipucu.bul(1, b).has("yon"), "geri alınca yola dönülür")
+	else:
+		dogru(ipucu.has("yon"), "ya da hâlâ yolda")
