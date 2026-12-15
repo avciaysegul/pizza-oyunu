@@ -29,7 +29,7 @@ Not: itch.io'daki oyun kayıtları kendi alan adında tutulur; GitHub Pages'teki
 **Başlık:** Taş Fırın Pizzacısı
 
 **Kısa açıklama (Short description):**
-Bir aşçıyı kare kare yürüt, malzemeleri hamura it, pizzayı fırına götür. 50 bölümlük bir itme bulmacası.
+Bir aşçıyı kare kare yürüt, malzemeleri hamura it, pizzayı fırına götür. 100 bölümlük bir itme bulmacası.
 
 **Açıklama:**
 
@@ -37,14 +37,32 @@ Bir aşçıyı kare kare yürüt, malzemeleri hamura it, pizzayı fırına göt�
 > düşürür, tarif tamamlanınca hamuru taş fırına götürür. Süre yok, istediğin kadar düşün. Ama
 > en az hamleyle yapan üç yıldız alır.
 >
-> - 10 mutfakta 50 bölüm: rende, bıçak, soyacak, tava, çöp kutusu, yağlı zemin ve yolunu şaşırmayan bir kedi
+> - 14 mutfakta 100 bölüm: rende, bıçak, soyacak, tava, ızgara, havan, çöp kutusu, yağlı zemin ve yolunu şaşırmayan bir kedi
 > - Her gün herkese aynı **Günün Pizzası**, seri bahşişi, sonucu paylaşma
 > - Sipariş tahtası: sabırsız müşteriler, bahşişler, dükkânı süsleme
 > - **Mutfağını kur**: kendi bölümünü yap, bağlantıyla arkadaşına gönder
 > - İpucu, geri alma, kendi çözümünü izleme, 13 başarım
 > - Türkçe ve İngilizce; klavye, fare ve dokunmatik
 >
-> Ayşegül Avcı ve Aylin Öztürk'ün Godot 4 ile yaptığı bir ders projesi.
+> **Amaç ve puan:** Tarifteki malzemeleri hamura koyup pizzayı fırına götürünce bölüm biter. Tarifte
+> olmayan ya da iki kez konan malzeme pizzayı bozar; geri alıp düzeltirsin. En kısa çözüme ne kadar
+> yakınsan o kadar yıldız (1-3) alırsın. Yıldızlar dükkândaki ödülleri açar.
+>
+> **Kontroller:**
+> - Ok tuşları / WASD: yürü ve it
+> - Z: geri al, R: baştan başla, Esc: duraklat
+> - Fare ya da parmak: kaydırdığın yöne yürür; menülerde tıkla ya da dokun
+>
+> **Grup:** Ayşegül Avcı, Aylin Öztürk
+>
+> **Kaynaklar / Credits:**
+> - Kod, bölümler ve bütün çizimler: grubumuz (çizimler Python ve Pillow ile kodla çizildi)
+> - Ses efektleri: Kenney, Impact Sounds, Interface Sounds ve Music Jingles paketleri, www.kenney.nl, CC0
+> - Fırın cızırtısı, tava, soyacak ve yumurta sesleri: grubumuz, kodla sentezlendi
+> - Müzik: "Cozy Puzzle In-Game 1", MintoDog, https://opengameart.org/content/cozy-puzzle-in-game-1, CC0
+> - Kedi sesi: "Meow", IgnasD, https://opengameart.org/content/meow, CC0
+> - Yazı tipleri: Baloo 2 (The Baloo 2 Project Authors) ve Lilita One (Juan Montoreano), Google Fonts, SIL Open Font License 1.1
+> - Oyun motoru: Godot 4.7, MIT lisansı
 
 **English description:**
 
@@ -52,7 +70,7 @@ Bir aşçıyı kare kare yürüt, malzemeleri hamura it, pizzayı fırına göt�
 > pushes toppings onto the dough and, once the recipe is complete, takes the dough to the stone
 > oven. No timer, so take your time. Fewest moves gets three stars.
 >
-> - 50 levels across 10 kitchens: grater, knife, peeler, pan, bin, greasy floor and a cat that walks its path
+> - 100 levels across 14 kitchens: grater, knife, peeler, pan, grill, mortar, bin, greasy floor and a cat that walks its path
 > - A daily **Pizza of the Day** for everyone, with streak tips and a shareable result
 > - An order board with impatient customers, tips and a shop to decorate
 > - **Build your kitchen**: make your own level and send it to a friend as a link
