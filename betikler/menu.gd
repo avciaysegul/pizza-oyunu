@@ -362,11 +362,9 @@ func _pano(taban: Vector2) -> void:
 			taban + Vector2(20, -6)])
 	draw_colored_polygon(tahta, Color("2f3b33"))
 	draw_polyline(tahta + PackedVector2Array([tahta[0]]), AHSAP, 1.5)
-	var acik: Array = range(1, Bolumler.sayi() + 1).filter(func(no): return Genel.ilerleme.acik_mi(no))
-	var gun := int(Time.get_unix_time_from_system() / 86400.0)
-	var no: int = acik[gun % acik.size()] if not acik.is_empty() else 1
+	# Bölüm kitabındaki Günün Pizzası'nın (betikler/gunluk.gd) bugünkü pizzası.
 	var satirlar := [[Tema.metin_yazisi(), tr("Günün pizzası"), 6, -24, Color("f6d86b")],
-			[Tema.baslik_yazisi(), Bolumler.bolum_adi(no), 7, -14, Color("eef0e8")]]
+			[Tema.baslik_yazisi(), tr(Bolumler.Gunluk.bolum()["ad"]), 7, -14, Color("eef0e8")]]
 	for satir in satirlar:  # tahtaya sığmazsa küçülür
 		var boy: int = satir[2]
 		while boy > 3 and satir[0].get_string_size(satir[1], HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > 30:
