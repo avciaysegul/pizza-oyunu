@@ -174,6 +174,9 @@ const INGILIZCE := {
 	"Bir siparişi en kısa yoldan teslim et.": "Deliver an order in the fewest moves.",
 	"%d başarım daha": "%d more achievements",
 	"Hepsi bölüm kitabında, yıldız toplamının altında.": "See them all in the level book, under the star total.",
+	"Çözümünü izle": "Watch your solution",
+	"Pizzayı nasıl yaptığını baştan oynatır (geri aldıkların olmadan).": "Replays how you made the pizza from the start (without the moves you undid).",
+	"Senin çözümün: %d / %d. Durdurmak için bir tuşa bas ya da dokun.": "Your solution: %d / %d. Press any key or tap to stop.",
 	# Bölüm düzenleyici
 	"Mutfağını kur": "Build a kitchen",
 	"Pişir ve dene": "Bake and try",

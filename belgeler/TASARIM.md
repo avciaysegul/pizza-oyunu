@@ -1020,6 +1020,15 @@ bölüm numarası yerine sarı "Günün Pizzası" yazar. Teslim edilirse günün
 seri bahşişi de eklenir. Hangi sipariş olursa olsun pizza en kısa çözüm kadar hamleyle teslim
 edilirse +10 "usta işi" bahşişi gelir. Böylece üç yıldızlık oyun dükkânda da ödüllendirilir.
 
+### Kendi Çözümünü İzleme
+
+Bölüm sonu penceresinde "Tekrar oyna"nın yanında "Çözümünü izle" var. Oyun, başlangıçtan bu yana
+geri alınmamış hamleleri tutar (geri alınca son hamle silinir, baştan başlayınca hepsi). Pizza
+pişince bu yol saklanır; düğmeye basınca bölüm baştan kurulur ve oyuncunun çözümü, yanlış denemeler
+olmadan, hamle hamle oynatılır ("Senin çözümün: 5 / 32"). İzleme bitince aynı pencere yeniden açılır;
+sonuç, rekor ve istatistik ikinci kez yazılmaz. Bir tuşa basmak izlemeyi durdurur, oyuncu kaldığı
+yerden kendisi sürer.
+
 ### Başarımlar
 
 On üç başarım oyunun farklı yanlarına yönlendirir: bölüm sayısı (1, 10, 25, hepsi), üç yıldız

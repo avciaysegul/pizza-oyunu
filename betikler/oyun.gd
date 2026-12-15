@@ -131,6 +131,9 @@ var _yerler := YumusakHareket.new(_merkez)  # her şeyin ekranda göründüğü,
 var _pisme := -1.0  # pizza fırına gireli geçen süre; fırında pizza yoksa eksi
 var _izlenen := ""  # oynatılan çözüm; oynatılmıyorsa boş
 var _izleme_sirasi := 0  # sıradaki hamlenin çözümdeki yeri
+var _yolum := ""  # başlangıçtan bu yana geri alınmamış hamleler (oklarla); "Çözümünü izle" bunu oynatır
+var _bitis_yolu := ""  # pizza piştiğinde _yolum
+var _kendi_izleme := false  # oynatılan, oyuncunun kendi çözümü: bitince yeni sonuç yazılmaz
 var _izleme_sayaci := 0.0
 var _dokunma_basi = null  # Vector2: parmağın (ya da farenin) indiği yer; basılı değilse null
 var _cozum_izlendi := false  # bu bölüm yüklendiğinden beri çözüm izlendiyse yıldız ve rekor verilmez
@@ -197,6 +200,9 @@ func _bolumu_yukle(no: int) -> void:
 	_yerler.esitle(bolum)
 	_izlenen = ""
 	_cozum_izlendi = false
+	_kendi_izleme = false
+	_yolum = ""
+	_bitis_yolu = ""
 	_siparisi_bul()
 	get_viewport().gui_release_focus()
 	_tanitim.hide()
@@ -288,6 +294,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 				or (olay is InputEventScreenTouch and olay.pressed)
 		if basildi:
 			_izlenen = ""
+			_kendi_izleme = false  # oyuncu kaldığı yerden kendisi sürer
 			get_viewport().set_input_as_handled()
 		return
 	if _duraklatma.visible:
@@ -331,6 +338,7 @@ func _komut(tus: Key, tekrar := false) -> bool:
 		_efektleri_sil()
 		if bolum.geri_al():  # bitmiş bölümde de çalışır: pizza fırından çıkar, pencere kapanır
 			_say("geri")
+			_yolum = _yolum.left(-1)
 			_geri_perdesi = maxf(_geri_perdesi - 0.06, 0.7) if _zaman - _son_geri < 0.7 else 1.0
 			_son_geri = _zaman
 			Ses.cal("geri", _geri_perdesi)
@@ -351,6 +359,7 @@ func _komut(tus: Key, tekrar := false) -> bool:
 	elif tus == KEY_R:
 		_efektleri_sil()
 		if bolum.yeniden_basla():
+			_yolum = ""
 			Ses.cal("geri")
 			_yerler.esitle(bolum)
 	else:
@@ -368,6 +377,8 @@ func _hamle_yap(yon: Vector2i) -> void:
 	var kedi_onunde := bolum.kedi_mi(bolum.asci + yon)
 	var onceki := bolum.malzemeler.duplicate()
 	var sonuc := bolum.hamle_yap(yon)
+	if sonuc != Bolum.Sonuc.GECERSIZ:
+		_yolum += YONLER_OKLA.find_key(yon)
 	_yerler.hamleden_sonra(bolum, onceki, yon)
 	match sonuc:
 		Bolum.Sonuc.GECERSIZ:
@@ -547,6 +558,7 @@ func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: 
 	var d := Tema.dugme(metin, func():
 		if _izlenen != "":
 			_izlenen = ""
+			_kendi_izleme = false
 		elif not _duraklatma.visible:
 			_komut(tus))
 	d.focus_mode = Control.FOCUS_NONE
@@ -626,6 +638,20 @@ func _cozumu_izle() -> void:
 	_devam()
 
 
+## Bölümü baştan başlatıp oyuncunun bitirdiği çözümü (geri alınanlar olmadan) hamle hamle oynatır.
+func _kendi_cozumunu_izle() -> void:
+	bolum.yeniden_basla()
+	_efektleri_sil()
+	_yerler.esitle(bolum)
+	_bolum_sonu.hide()
+	_kendi_izleme = true
+	_izlenen = _bitis_yolu
+	_yolum = ""
+	_izleme_sirasi = 0
+	_izleme_sayaci = -0.4
+	_devam()
+
+
 func _devam() -> void:
 	_duraklatma.hide()
 	get_viewport().gui_release_focus()
@@ -633,6 +659,12 @@ func _devam() -> void:
 
 
 func _bolum_sonunu_goster() -> void:
+	if _kendi_izleme:  # kendi çözümünü izledi: sonuç zaten yazıldı, aynı pencere yeniden açılır
+		_kendi_izleme = false
+		_bolum_sonu.show()
+		Ses.cal("bitti")
+		return
+	_bitis_yolu = _yolum
 	_basarimlari_duyur.call_deferred()  # pencere kurulup kayıt yapıldıktan sonra
 	if not _siparis.is_empty():
 		_siparisi_teslim_et()
@@ -696,7 +728,14 @@ func _bolum_sonunu_goster() -> void:
 		Tema.birincil_yap(ilk)
 		icerik.add_child(ilk)
 	var tekrar := Tema.dugme(tr("Tekrar oyna"), func(): _bolumu_yukle(bolum_no))
-	icerik.add_child(tekrar)
+	var sira := HBoxContainer.new()
+	sira.alignment = BoxContainer.ALIGNMENT_CENTER
+	sira.add_theme_constant_override("separation", 6)
+	sira.add_child(tekrar)
+	var izle := Tema.dugme(tr("Çözümünü izle"), _kendi_cozumunu_izle)
+	izle.tooltip_text = tr("Pizzayı nasıl yaptığını baştan oynatır (geri aldıkların olmadan).")
+	sira.add_child(izle)
+	icerik.add_child(sira)
 	icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	_bolum_sonu.show()
 	Ses.cal("bitti")
@@ -1060,7 +1099,9 @@ func _draw() -> void:
 	_sag_ustu_ciz()
 	_geri_sarmayi_ciz()
 	if _izlenen != "":
-		_yazi_ciz(Vector2(0, EKRAN.y - 6), tr("Çözüm oynatılıyor. Durdurmak için bir tuşa bas ya da dokun."),
+		var yazi := tr("Senin çözümün: %d / %d. Durdurmak için bir tuşa bas ya da dokun.") % [_izleme_sirasi,
+				_izlenen.length()] if _kendi_izleme else tr("Çözüm oynatılıyor. Durdurmak için bir tuşa bas ya da dokun.")
+		_yazi_ciz(Vector2(0, EKRAN.y - 6), yazi,
 				PEYNIR_SARISI, HORIZONTAL_ALIGNMENT_CENTER, EKRAN.x)
 
 
