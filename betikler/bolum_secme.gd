@@ -57,10 +57,10 @@ func _ready() -> void:
 	_yaprak_sayisi = ceili(_sayfalar.size() / 2.0)
 
 	var geri := Tema.dugme(tr("Ana menü"), _geri)
-	geri.position = Vector2(KART.position.x - 6, 2)
+	geri.position = Vector2(KART.position.x - 6, 0 if Tema.dokunmatik() else 2)
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
-	Tema.parmaga_gore(geri, 10, 28)  # kitabın (y 30) üstünde kalsın
+	Tema.parmaga_gore(geri, 11, 31)  # kitabın (y 30) üstüne ancak bir piksel biner
 	add_child(geri)
 	# Sipariş tahtası: üstte ortada, kırmızı (müşteriler bekliyor).
 	var siparisler := Tema.dugme(tr("Siparişler"), func(): Genel.tahtaya_git(Genel.BOLUM_SECME))
@@ -94,12 +94,12 @@ func _ready() -> void:
 	var x := 0.0
 	var dugmeler: Array[Button] = [siparisler, gunluk, atolye]
 	for d in dugmeler:
-		Tema.parmaga_gore(d, 10, 28)  # yazı az büyür: üçü yan yana sığsın
+		Tema.parmaga_gore(d, 11, 31)  # yazı az büyür: üçü yan yana sığsın
 	for d in dugmeler:
 		x += d.get_combined_minimum_size().x + 6
 	x = (get_viewport_rect().size.x - x + 6) / 2
 	for d in dugmeler:
-		d.position = Vector2(x, 2)
+		d.position = Vector2(x, 0 if Tema.dokunmatik() else 2)
 		x += d.get_combined_minimum_size().x + 6
 
 	var toplam := 0

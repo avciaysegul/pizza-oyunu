@@ -82,8 +82,8 @@ func _ready() -> void:
 		Genel.duzenlenen = bos_harita()
 	var dokunmatik := Tema.dokunmatik()
 	if dokunmatik:  # 7 sütun x 4 satır büyük kutu; altında sayfa düğmeleri
-		_palet_yeri = Vector2(284, 30)
-		_palet_kare = 27
+		_palet_yeri = Vector2(284, 28)
+		_palet_kare = 26
 		_palet_sutun = 7
 		_sayfa_boyu = _palet_sutun * 4
 
@@ -96,8 +96,8 @@ func _ready() -> void:
 	_durum.position = Vector2(PALET_YERI.x, 194)
 	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 44)
 	if dokunmatik:  # sağ taraf palete ve düğmelere gitti: durum ızgaranın altında
-		_durum.position = Vector2(10, 213)
-		_durum.size = Vector2(GENISLIK * KARE, 26)
+		_durum.position = Vector2(10, 214)
+		_durum.size = Vector2(GENISLIK * KARE, 20)
 	add_child(_durum)
 	if _sayfa_boyu > 0:
 		_sayfa = _palet.find(_secili) / _sayfa_boyu
@@ -125,7 +125,7 @@ func _ready() -> void:
 		kutu.add_theme_constant_override("separation", 6)
 		kutu.position = Vector2(PALET_YERI.x, 142 + yon.y * 25)  # satırlar üst üste binmesin
 		if dokunmatik:  # sayfa düğmelerinin altında, parmak boyunda
-			kutu.position = Vector2(_palet_yeri.x, 175 + yon.y * 33)
+			kutu.position = Vector2(_palet_yeri.x, 168 + yon.y * 34)
 		add_child(kutu)
 		var ad := Tema.yazi(tr(satir[0]), Tema.UN_BEYAZI, 9, true)
 		ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -138,7 +138,7 @@ func _ready() -> void:
 			d.add_theme_font_size_override("font_size", 9)
 			d.custom_minimum_size.x = 26  # parmakla rahat basılsın
 			if dokunmatik:
-				d.custom_minimum_size = Vector2(40, 30)
+				d.custom_minimum_size = Vector2(44, 32)
 				d.add_theme_font_size_override("font_size", 14)
 			d.focus_mode = Control.FOCUS_NONE
 			kutu.add_child(d)
@@ -148,7 +148,7 @@ func _ready() -> void:
 
 	var alt := HBoxContainer.new()
 	alt.add_theme_constant_override("separation", 5)
-	alt.position = Vector2(10, 240 if not dokunmatik else 241)
+	alt.position = Vector2(10, 240 if not dokunmatik else 235)
 	add_child(alt)
 	var pisir := Tema.dugme(tr("Pişir ve dene"), _pisir)
 	Tema.birincil_yap(pisir)
@@ -156,18 +156,18 @@ func _ready() -> void:
 			Tema.dugme(tr("Temizle"), _temizle)]:
 		d.add_theme_font_size_override("font_size", 9)
 		d.focus_mode = Control.FOCUS_NONE
-		Tema.parmaga_gore(d, 11, 28)
+		Tema.parmaga_gore(d, 11, 34)
 		alt.add_child(d)
 	_geri_al = Tema.dugme(tr("Geri al"), geri_al)
 	_geri_al.tooltip_text = "Ctrl+Z"
 	_geri_al.add_theme_font_size_override("font_size", 9)
 	_geri_al.focus_mode = Control.FOCUS_NONE
-	Tema.parmaga_gore(_geri_al, 11, 28)
+	Tema.parmaga_gore(_geri_al, 11, 34)
 	alt.add_child(_geri_al)
 	_paylas = Tema.dugme(tr("Paylaş"), _paylas_bas)
 	_paylas.add_theme_font_size_override("font_size", 9)
 	_paylas.focus_mode = Control.FOCUS_NONE
-	Tema.parmaga_gore(_paylas, 11, 28)
+	Tema.parmaga_gore(_paylas, 11, 34)
 	alt.add_child(_paylas)
 	_guncelle()
 

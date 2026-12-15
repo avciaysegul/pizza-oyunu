@@ -88,10 +88,11 @@ func _ready() -> void:
 	dil_sirasi.add_child(dil_yazisi)
 	var dil := Tema.dugme(Ceviri.DILLER[ayarlar.dil], _dili_degistir)
 	dil.custom_minimum_size.x = 120
+	Tema.parmaga_gore(dil, 12, 30)
 	dil_sirasi.add_child(dil)
 	kutu.add_child(dil_sirasi)
 	# Web sürümünde tam ekranı tarayıcı yönetir.
-	if not OS.has_feature("web"):
+	if not OS.has_feature("web") and not OS.has_feature("android"):  # Android uygulaması hep tam ekran
 		var tam_sirasi := HBoxContainer.new()
 		tam_sirasi.add_theme_constant_override("separation", 8)
 		tam_sirasi.add_child(Simge.new("ekran"))
@@ -120,7 +121,7 @@ func _ready() -> void:
 	alt.alignment = BoxContainer.ALIGNMENT_CENTER
 	var geri := Tema.dugme(tr("Geri"), _geri)
 	geri.add_theme_font_size_override("font_size", 9)
-	Tema.parmaga_gore(geri, 11, 28)
+	Tema.parmaga_gore(geri, 12, 32)
 	alt.add_child(geri)
 	kutu.add_child(alt)
 	if _dil_secili:

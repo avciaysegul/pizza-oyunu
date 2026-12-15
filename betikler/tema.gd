@@ -90,7 +90,9 @@ static func _kutu(ic: Color, kenar: Color, bosluk := 4) -> StyleBoxFlat:
 
 ## Dokunmatik ekranda (telefon, tablet) küçük düğmelerin en az yüksekliği, ekran pikseliyle (480x270).
 ## Telefon yatayken bu yaklaşık 45 nokta eder: parmak rahat sığar.
-const PARMAK_BOYU := 35.0
+const PARMAK_BOYU := 38.0
+## Telefonda bir pencere (duraklatma, bölüm sonu) ekrana sığmazsa düğmeleri en fazla bu kadar kısalır.
+const PARMAK_EN_AZ := 26.0
 
 
 ## Oyun dokunmatik bir ekranda mı (telefon, tablet)?
@@ -153,4 +155,38 @@ static func pencere(karartma := 0.55) -> ColorRect:
 	icerik.add_theme_constant_override("separation", 6)
 	panel.add_child(icerik)
 	perde.set_meta("icerik", icerik)
+	# Telefonda içindeki düğmeler parmak boyunda: pencere açılınca (ya da içi doldurulup ağaca girince)
+	# büyütülür.
+	if dokunmatik():
+		perde.visibility_changed.connect(func():
+			if perde.visible:
+				pencereyi_parmaga_gore(panel))
+		perde.tree_entered.connect(func(): (func(): pencereyi_parmaga_gore(panel)).call_deferred())
 	return perde
+
+
+## Penceredeki bütün düğmeleri parmak boyuna büyütür; pencere ekrana (270) sığmazsa düğmeleri eşit
+## kısaltır (en az PARMAK_EN_AZ).
+static func pencereyi_parmaga_gore(panel: Control, en_fazla := 262.0) -> void:
+	if not is_instance_valid(panel) or not panel.is_inside_tree():
+		return
+	var dugmeler: Array[Button] = []
+	var satirlar := {}
+	for d in panel.find_children("*", "Button", true, false):
+		var b := d as Button
+		if b.custom_minimum_size.y > PARMAK_BOYU or not b.visible:
+			continue
+		dugmeler.append(b)
+		satirlar[b.get_parent() if b.get_parent() is HBoxContainer else b] = true
+		if b.get_theme_font_size("font_size") < 12:
+			b.add_theme_font_size_override("font_size", 12)
+	if dugmeler.is_empty():
+		return
+	var boy := PARMAK_BOYU
+	for d in dugmeler:
+		d.custom_minimum_size.y = boy
+	var fazla := panel.get_combined_minimum_size().y - en_fazla
+	if fazla > 0:
+		boy = maxf(PARMAK_EN_AZ, PARMAK_BOYU - ceilf(fazla / satirlar.size()))
+		for d in dugmeler:
+			d.custom_minimum_size.y = boy

@@ -133,8 +133,10 @@ func _ready() -> void:
 	var ikincil_boy := 18 if _dugmeler.get_child_count() > 3 else 23
 	# Telefonda (üç düğme) hepsi daha da yüksek: kapıya yine sığar (124'ten 218'e).
 	if Tema.dokunmatik() and _dugmeler.get_child_count() <= 3:
-		ikincil_boy = 28
-		basla.custom_minimum_size.y = 28
+		ikincil_boy = 38
+		basla.custom_minimum_size.y = 38
+		basla.add_theme_font_size_override("font_size", 11)
+		_dugmeler.position.y = KAPI_YERI.position.y + 8  # üç düğme (3 x 38) kapıya ancak böyle sığar
 	for d: Button in _dugmeler.get_children().slice(1):
 		d.add_theme_font_size_override("font_size", 10 if Tema.dokunmatik() else 9)  # 11 rozetle çakışıyor
 		d.custom_minimum_size.y = ikincil_boy

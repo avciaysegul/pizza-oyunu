@@ -585,7 +585,7 @@ func _duraklat_dugmesi() -> Button:
 	var d := Button.new()
 	d.focus_mode = Control.FOCUS_NONE
 	d.tooltip_text = tr("Duraklat (Esc)")
-	var boy := 34.0 if Tema.dokunmatik() else 26.0  # parmakla rahat basılsın; telefonda daha da büyük
+	var boy := 38.0 if Tema.dokunmatik() else 26.0  # parmakla rahat basılsın; telefonda daha da büyük
 	d.position = Vector2(EKRAN.x - boy - 4, 3 if boy < 30 else 2)
 	d.size = Vector2(boy, boy)
 	d.pressed.connect(func():
@@ -1419,7 +1419,7 @@ func _geri_sarmayi_ciz() -> void:
 
 
 func _sag_ustu_ciz() -> void:
-	var sag := EKRAN.x - (40 if Tema.dokunmatik() else 32)  # duraklat düğmesinin solunda
+	var sag := EKRAN.x - (44 if Tema.dokunmatik() else 32)  # duraklat düğmesinin solunda
 	draw_string(Tema.baslik_yazisi(), Vector2(sag - 160, 16),
 			_bolum_basligi(), HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
 	_yazi_ciz(Vector2(sag - 100, 29), tr("Hamle: %d") % _hamle(), PEYNIR_SARISI,
