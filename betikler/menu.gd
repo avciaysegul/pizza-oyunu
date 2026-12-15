@@ -841,18 +841,32 @@ func _kapi_ciz() -> void:
 	draw_colored_polygon(PackedVector2Array([sol_ust, sag_ust, sag_alt, sol_alt]), renk)
 	if genislik < 6.0:
 		return
+	# Kanadın üstündeki her şey kanatla birlikte döner: u kanadın eninde (0 menteşe, 1 dış kenar),
+	# v boyunda (0 üst, 1 alt) bir nokta.
+	var nokta := func(u: float, v: float) -> Vector2:
+		var x := yer.position.x + genislik * u
+		return Vector2(x, lerpf(yer.position.y + daralma * u, yer.end.y - daralma * u, v))
+	var dortgen := func(u0: float, v0: float, u1: float, v1: float) -> PackedVector2Array:
+		return PackedVector2Array([nokta.call(u0, v0), nokta.call(u1, v0), nokta.call(u1, v1), nokta.call(u0, v1)])
+	if k > 0.05:  # açılınca kanadın kalınlığı dış kenarında görünür
+		var kalinlik := 4.0 * minf(k, 1.0)
+		draw_colored_polygon(PackedVector2Array([sag_ust, sag_ust + Vector2(kalinlik, 1), sag_alt + Vector2(kalinlik, -1),
+				sag_alt]), KAPI.darkened(0.55))
 	draw_polyline(PackedVector2Array([sol_ust, sag_ust, sag_alt, sol_alt, sol_ust]), KONTUR, 1.5)
-	var oran := genislik / yer.size.x
 	# Üstte cam, altta tahta pano, sağda kol
-	var cam := Rect2(yer.position.x + 12 * oran, yer.position.y + 14, (yer.size.x - 24) * oran, 52)
-	draw_rect(cam, VITRIN_ISIGI.lerp(renk, 0.25 + 0.5 * minf(k, 1.0)))
-	draw_rect(cam, KONTUR, false, 1.0)
-	var pano := Rect2(yer.position.x + 12 * oran, yer.position.y + 80, (yer.size.x - 24) * oran, 48)
-	draw_rect(pano, renk.darkened(0.2), false, 2.0)
-	draw_circle(Vector2(yer.position.x + genislik - 10 * oran, yer.position.y + 76), 3.0, ALTIN)
+	var ust_bosluk := 14.0 / yer.size.y
+	var cam: PackedVector2Array = dortgen.call(0.115, ust_bosluk, 0.885, ust_bosluk + 52.0 / yer.size.y)
+	draw_colored_polygon(cam, VITRIN_ISIGI.lerp(renk, 0.25 + 0.5 * minf(k, 1.0)))
+	draw_polyline(cam + PackedVector2Array([cam[0]]), KONTUR, 1.0)
+	var pano: PackedVector2Array = dortgen.call(0.115, 80.0 / yer.size.y, 0.885, 128.0 / yer.size.y)
+	draw_polyline(pano + PackedVector2Array([pano[0]]), renk.darkened(0.2), 2.0)
+	var kol: Vector2 = nokta.call(0.9, 76.0 / yer.size.y)
+	draw_circle(kol, 3.0 * lerpf(1.0, 0.75, minf(k, 1.0)), ALTIN)
+	draw_arc(kol, 3.0 * lerpf(1.0, 0.75, minf(k, 1.0)), 0, TAU, 10, KONTUR, 0.8)
 	# Camdaki "Açık" levhası; kapı döndükçe yan döner ve kaybolur
 	if k < 0.5:
-		var levha := Rect2(yer.position.x + 26 * oran, yer.position.y + 30, 52 * oran, 22)
+		var oran := genislik / yer.size.x
+		var levha := Rect2(yer.position.x + 26 * oran, yer.position.y + 30 + daralma * 0.5, 52 * oran, 22)
 		var ip := levha.position + Vector2(levha.size.x / 2, -10)
 		draw_line(ip, levha.position + Vector2(6 * oran, 0), KONTUR, 1.0)
 		draw_line(ip, levha.position + Vector2(levha.size.x - 6 * oran, 0), KONTUR, 1.0)
