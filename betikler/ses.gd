@@ -10,8 +10,8 @@ const Ceviri := preload("res://betikler/ceviri.gd")
 
 const SESLER := "res://varliklar/sesler/%s"
 ## Oyunun çaldığı bütün sesler (dosya adları, uzantısız).
-const ADLAR := ["adim", "itme", "carpma", "miyav", "hamur", "bozuldu", "rende", "bicak", "cop",
-		"kayma", "firin", "bitti", "geri", "tik", "muzik"]
+const ADLAR := ["adim", "itme", "carpma", "miyav", "hamur", "bozuldu", "rende", "bicak", "soyacak", "tava",
+		"yumurta", "cop", "kayma", "firin", "bitti", "geri", "tik", "muzik"]
 const MUZIK := "muzik"
 const MUZIK_KANALI := "Muzik"
 const EFEKT_KANALI := "Efekt"

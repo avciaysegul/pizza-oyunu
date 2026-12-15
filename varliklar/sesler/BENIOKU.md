@@ -12,6 +12,8 @@ Dosyası olmayan ses çalmaz, hata da vermez; sesler birer birer eklenebilir.
 | `hamur` | Malzeme hamura düşünce |
 | `bozuldu` | Pizza bozulunca |
 | `rende`, `bicak` | Malzeme rendelenince, dilimlenince |
+| `soyacak`, `tava` | Malzeme soyulunca; tavada pişince (cızırtı) |
+| `yumurta` | Yumurta tavada kırılınca (tavanın cızırtısıyla birlikte) |
 | `cop` | Malzeme çöpe atılınca |
 | `kayma` | Malzeme yağlı zeminde kayınca |
 | `firin` | Pizza fırına girince |
@@ -45,6 +47,9 @@ Efektler Kenney'nin paketlerinden (www.kenney.nl):
 | `bitti.ogg` | Music Jingles (Pizzicato) | `jingles_PIZZI07.ogg` |
 | `geri.ogg` | Interface Sounds | `back_002.ogg` |
 | `tik.ogg` | Interface Sounds | `click_001.ogg` |
+
+`soyacak.wav`, `tava.wav` ve `yumurta.wav` bu projede `araclar/ses/sesler.py` ile gürültü ve
+sinüslerden sentezlendi; kayıt kullanılmadı.
 
 Müzik ve kedi sesi OpenGameArt'tan:
 

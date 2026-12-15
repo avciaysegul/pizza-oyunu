@@ -16,8 +16,6 @@ const Siparisler := preload("res://betikler/siparisler.gd")
 const KARE := 32
 const POF_SURESI := 0.4  # saniye: malzeme hamura düşünce çıkan un bulutu
 const ISLEME_SURESI := 0.7  # saniye: istasyon malzemeyi işlerken (kabuk dökülür, yumurta kırılır, tava cızırdar)
-## İstasyonların sesi (dosyası olmayan istasyon başka bir istasyonun sesini kullanır).
-const ISTASYON_SESLERI := {"soyacak": "rende", "tava": "firin"}
 ## Soyacakta dökülen kabukların rengi (işlenmemiş malzemenin dışı).
 const KABUK_RENKLERI := {"sogan": Color("b0703c"), "ananas": Color("8a6a2a"), "karides": Color("ff7a52")}
 const SARSINTI_SURESI := 0.18  # saniye: aşçı duvara yürüyünce yerinde sarsılır
@@ -290,7 +288,9 @@ func _hamle_yap(yon: Vector2i) -> void:
 		Bolum.Sonuc.ISLENDI:
 			var isleyen := _isleyen_istasyon(onceki)
 			_islemeler.append({"kare": _islenen_kare(onceki), "tur": isleyen, "zaman": 0.0})
-			Ses.cal(ISTASYON_SESLERI.get(isleyen, isleyen))
+			Ses.cal(isleyen)
+			if isleyen == Bolum.TAVA and bolum.malzemeler.get(_islemeler[-1]["kare"]) == "yumurta":
+				Ses.cal("yumurta")  # önce kabuk çatlar, sonra tava cızırdar
 		Bolum.Sonuc.COPE_ATILDI:
 			Ses.cal("cop")
 		Bolum.Sonuc.KAYDI:
