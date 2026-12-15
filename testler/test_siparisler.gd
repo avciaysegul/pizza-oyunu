@@ -198,3 +198,13 @@ func test_kayit_ve_bozuk_veri() -> void:
 	esit(j.siparisler[0]["bekledi"], 0, "beklemesi yazılmamış")
 	j.sozlukten({"surum": Ilerleme.SURUM, "en_iyi": {}})
 	esit(j.siparisler.size(), 0, "siparişsiz eski kayıt")
+
+
+func test_on_farkli_musteri_cizimleriyle() -> void:
+	dogru(Siparisler.MUSTERILER.size() >= 10, "en az on müşteri")
+	var cizimler := {}
+	for m in Siparisler.MUSTERILER:
+		cizimler[m["cizim"]] = true
+		for hal in ["", "_sikkin", "_kizgin", "_uzgun"]:
+			dogru(ResourceLoader.exists("res://varliklar/cizimler/%s%s.png" % [m["cizim"], hal]), m["cizim"] + hal + " çizimi")
+	esit(cizimler.size(), Siparisler.MUSTERILER.size(), "her müşteri başka görünür")

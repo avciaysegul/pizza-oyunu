@@ -39,6 +39,11 @@ const MUSTERILER := [
 	{"ad": "Defne", "cizim": "musteri_ogrenci", "sabir": 45, "soz": "Bir %s alabilir miyim? Sınavım var."},
 	{"ad": "Emir", "cizim": "musteri_cocuk", "sabir": 40, "soz": "Bana %s! Karnım zil çalıyor."},
 	{"ad": "Kaan Bey", "cizim": "musteri_memur", "sabir": 30, "soz": "Bir %s lütfen, öğle arasındayım."},
+	{"ad": "Selin", "cizim": "musteri_ressam", "sabir": 55, "soz": "Bir %s lütfen, boyalarım kurusun o arada."},
+	{"ad": "Hasan Usta", "cizim": "musteri_isci", "sabir": 35, "soz": "Ustam, bir %s! İskeleye dönmem lazım."},
+	{"ad": "Zeynep", "cizim": "musteri_zeynep", "sabir": 50, "soz": "Bir %s rica edeyim, arkadaşlarım bekliyor."},
+	{"ad": "Kerem", "cizim": "musteri_kerem", "sabir": 40, "soz": "Abi bir %s! Maç başlamak üzere."},
+	{"ad": "Doktor Elif", "cizim": "musteri_doktor", "sabir": 25, "soz": "Bir %s lütfen, nöbetim birazdan başlıyor."},
 ]
 
 

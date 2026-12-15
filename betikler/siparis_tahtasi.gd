@@ -281,6 +281,11 @@ class MusteriYeri extends Button:
 		"musteri_ogrenci": [Color("f6c7a1"), 58.0, 12.0, Color("f2b632")],
 		"musteri_cocuk": [Color("c98b5e"), 62.0, 12.0, Color("3d7fd1")],
 		"musteri_memur": [Color("dfa77c"), 57.0, 13.0, Color("2c3e66")],
+		"musteri_ressam": [Color("f6c7a1"), 59.0, 12.0, Color("f5f0e6")],
+		"musteri_isci": [Color("dfa77c"), 61.0, 13.0, Color("8f989e")],
+		"musteri_zeynep": [Color("f6c7a1"), 59.0, 12.0, Color("e9b949")],
+		"musteri_kerem": [Color("8d5a3b"), 61.0, 12.0, Color("3a9d5d")],
+		"musteri_doktor": [Color("dfa77c"), 58.0, 12.0, Color("f7f7f2")],
 	}
 	# Geliş zamanlaması (saniye, bekleme bittikten sonra)
 	const YUKSELME := 0.45
