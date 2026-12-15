@@ -2,7 +2,7 @@ extends Control
 ## Ayarlar ekranı: müzik ve efekt sesi, dil, tam ekran. Değişiklik hemen duyulur ya da görülür;
 ## ekrandan çıkarken (Geri ya da Esc) dosyaya kaydedilir. Dil değişince ekran yeni dilde yeniden kurulur.
 ## Görünüş: mutfağın fayanslı duvarına raptiyeyle tutturulmuş krem bir kart; her satırın başında küçük
-## bir simge, kaydırıcıların tutamağı minik bir pizza. Soldaki rafta müzik açıldıkça nota saçan bir radyo,
+## bir simge, kaydırıcıların tutamağı dönen bir pizza. Soldaki rafta müzik açıldıkça nota saçan bir radyo,
 ## sağdaki rafta dükkânın kedisi.
 
 const Tema := preload("res://betikler/tema.gd")
@@ -13,18 +13,25 @@ const DERZ := Color("d8cdbb")
 const RAF := Color("8a5a32")
 const KART := Color("fff8ec")
 const RAF_Y := 206.0
+const PIZZA_BOYU := 20
+const PIZZA := ["hamur", "ustu_sos", "ustu_peynir", "ustu_sucuk", "ustu_feslegen"]
 
 static var _dil_secili := false  # dil değişip ekran yeniden kurulunca odak dil düğmesinde kalsın
 
 var _zaman := 0.0
 var _kedi: Texture2D
 var _arka: Control  # duvar, raflar, radyo ve kedi; kartın arkasında
+var _pizza_katmanlari: Array[Texture2D] = []
 
 
 func _ready() -> void:
 	theme = Tema.olustur()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
+	for katman in PIZZA:
+		var yol := "res://varliklar/cizimler/%s.png" % katman
+		if ResourceLoader.exists(yol):
+			_pizza_katmanlari.append(load(yol))
 	if ResourceLoader.exists("res://varliklar/cizimler/kedi.png"):
 		_kedi = load("res://varliklar/cizimler/kedi.png")
 	_arka = Control.new()
@@ -149,7 +156,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 		_geri()
 
 
-## Kaydırıcı: ahşap bir oluk, dolan kısmı domates kırmızısı, tutamağı minik bir pizza.
+## Kaydırıcı: ahşap bir oluk, dolan kısmı domates kırmızısı, tutamağı bir pizza.
 func _kaydirac_gorunusu(k: HSlider) -> void:
 	var oluk := StyleBoxFlat.new()
 	oluk.bg_color = Color("e6d3b3")
@@ -166,33 +173,28 @@ func _kaydirac_gorunusu(k: HSlider) -> void:
 		dolu.content_margin_top = 3
 		dolu.content_margin_bottom = 3
 		k.add_theme_stylebox_override(ad, dolu)
-	var pizza := _pizza_dokusu()
-	k.add_theme_icon_override("grabber", pizza)
-	k.add_theme_icon_override("grabber_highlight", pizza)
+	# Tutamak yeri boş bir doku kadar ayrılır; pizza kaydırıcının üstüne büyük çizimlerden keskin çizilir.
+	var bos := ImageTexture.create_from_image(Image.create(PIZZA_BOYU, PIZZA_BOYU, false, Image.FORMAT_RGBA8))
+	k.add_theme_icon_override("grabber", bos)
+	k.add_theme_icon_override("grabber_highlight", bos)
+	k.draw.connect(_pizzayi_ciz.bind(k))
+	k.mouse_entered.connect(func(): k.set_meta("ustunde", true); k.queue_redraw())
+	k.mouse_exited.connect(func(): k.set_meta("ustunde", false); k.queue_redraw())
+	k.focus_entered.connect(k.queue_redraw)
+	k.focus_exited.connect(k.queue_redraw)
 
 
-## 16 piksellik minik pizza: kenarı kızarmış hamur, peynir ve üç sucuk.
-static func _pizza_dokusu() -> Texture2D:
-	const BOY := 16
-	var img := Image.create(BOY, BOY, false, Image.FORMAT_RGBA8)
-	var m := Vector2(BOY / 2.0 - 0.5, BOY / 2.0 - 0.5)
-	var sucuklar := [Vector2(5, 6), Vector2(10, 7), Vector2(7, 10.5)]
-	for y in BOY:
-		for x in BOY:
-			var p := Vector2(x, y)
-			var d := p.distance_to(m)
-			var renk := Color(0, 0, 0, 0)
-			if d <= 7.6:
-				renk = Tema.KONTUR
-			if d <= 6.6:
-				renk = Color("e0a04a")
-			if d <= 5.2:
-				renk = Color("ffd23f")
-			for s in sucuklar:
-				if d <= 5.2 and p.distance_to(s) <= 1.6:
-					renk = Tema.KIRMIZI
-			img.set_pixel(x, y, renk)
-	return ImageTexture.create_from_image(img)
+## Kaydırıcının tutamağı: oyundaki pizzanın kendisi (hamur, sos, peynir, sucuk, fesleğen). Değer
+## değiştikçe döner; üstüne gelince ya da seçiliyken biraz büyür.
+func _pizzayi_ciz(k: HSlider) -> void:
+	var oran := (k.value - k.min_value) / (k.max_value - k.min_value)
+	var m := Vector2(PIZZA_BOYU / 2.0 + oran * (k.size.x - PIZZA_BOYU), k.size.y / 2)
+	var boy := PIZZA_BOYU * (1.15 if k.get_meta("ustunde", false) or k.has_focus() else 1.0)
+	k.draw_circle(m + Vector2(1, 1.5), boy / 2, Color(0.17, 0.11, 0.09, 0.3))  # gölge
+	k.draw_set_transform(m, oran * TAU, Vector2.ONE * boy / 128.0)
+	for katman in _pizza_katmanlari:
+		k.draw_texture_rect(katman, Rect2(-64, -64, 128, 128), false)
+	k.draw_set_transform(Vector2.ZERO)
 
 
 func _process(delta: float) -> void:
