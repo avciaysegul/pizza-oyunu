@@ -36,7 +36,7 @@ func _ready() -> void:
 	add_child(Cadde.new())  # pencereden görünen cadde, oyuncunun saatine göre; müşterilerin arkasında
 
 	var geri := Tema.dugme(tr("Geri"), _geri)
-	geri.position = Vector2(8, 6)
+	geri.position = Vector2(8, 3)
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
 	add_child(geri)
@@ -45,7 +45,7 @@ func _ready() -> void:
 	dukkan.add_theme_font_size_override("font_size", 9)
 	dukkan.tooltip_text = tr("Bahşişlerle dükkânı büyüt")
 	add_child(dukkan)
-	dukkan.position = Vector2(480 - 8 - dukkan.get_combined_minimum_size().x, 6)
+	dukkan.position = Vector2(480 - 8 - dukkan.get_combined_minimum_size().x, 3)
 	_dukkan_x = dukkan.position.x
 
 	# Yeni gelenler soldan sağa, birbiri ardına; önceden bekleyenler yerinde.

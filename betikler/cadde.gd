@@ -7,7 +7,7 @@ extends Control
 
 const Tema := preload("res://betikler/tema.gd")
 
-const PENCERE := Rect2(10, 30, 460, 174)  # alt kenarı tezgâhın arkasında kalır
+const PENCERE := Rect2(10, 36, 460, 168)  # alt kenarı tezgâhın arkasında kalır
 ## Günün anları: saat, göğün tepesi, ufku ve karanlık (0 gündüz, 1 gece). Aradaki saatler karışır.
 const ANLAR := [
 	[0.0, Color("0e1630"), Color("1d2a4f"), 1.0],

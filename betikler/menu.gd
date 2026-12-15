@@ -7,7 +7,8 @@ extends Control
 ## bulunabilen bir hareketin arkasında kalmaz: dokunmatik ekranda ve klavyede de kapı kendiliğinden açılır.
 ## Dükkândan alınan süsler (betikler/dukkan.gd) dükkânın önünde görünür: ışıklı tabela, İtalyan
 ## tentesi, fener dizisi, kapının iki yanında saksılar, paspas, kaldırım panosu, teslimat bisikleti,
-## kedinin tasması ve aşçının altın şapkası. Depoya kaldırılan süsler görünmez.
+## çiçeklik, neon dilim, kaldırım masası, Vespa, sokak lambası,
+## kedinin tasması, sepeti, mama kabı, yumağı; aşçının fuları, bıyığı, önlüğü ve altın şapkası. Depoya kaldırılan süsler görünmez.
 
 const Tema := preload("res://betikler/tema.gd")
 const Alev := preload("res://betikler/alev.gd")
@@ -237,6 +238,8 @@ func _draw() -> void:
 		draw_rect(paspas, KIRMIZI.darkened(0.1))
 		draw_rect(paspas.grow(-1.5), KIRMIZI.lightened(0.15), false, 1.0)
 		draw_rect(paspas, KONTUR, false, 1.0)
+	if Dukkan.yerinde_mi(ilerleme, "lamba"):
+		_sokak_lambasi(Vector2(14, ZEMIN_Y + 24))
 	if Dukkan.yerinde_mi(ilerleme, "bisiklet"):
 		_bisiklet(Vector2(30, ZEMIN_Y + 26))
 	if Dukkan.yerinde_mi(ilerleme, "masa"):
@@ -251,7 +254,16 @@ func _draw() -> void:
 		_saksi(Vector2(436, ZEMIN_Y))
 	if _cizimler.has("kedi"):
 		var kedi := Rect2(446 if saksi else 430, ZEMIN_Y - 22, 30, 30)
+		var sepet := Dukkan.yerinde_mi(ilerleme, "yatak")
+		if sepet:
+			_kedi_sepeti(Vector2(kedi.get_center().x, ZEMIN_Y + 5), true)
+		if Dukkan.yerinde_mi(ilerleme, "mama"):
+			_mama_kabi(Vector2(kedi.position.x - 2, ZEMIN_Y + 21))
+		if Dukkan.yerinde_mi(ilerleme, "yumak"):
+			_yumak(Vector2(kedi.end.x - 4, ZEMIN_Y + 23))
 		draw_texture_rect(_cizimler["kedi"], kedi, false)
+		if sepet:
+			_kedi_sepeti(Vector2(kedi.get_center().x, ZEMIN_Y + 5), false)
 		if Dukkan.yerinde_mi(ilerleme, "tasma"):
 			draw_set_transform(kedi.position, 0.0, kedi.size / 128.0)  # kedi çiziminin birimleriyle
 			draw_arc(Vector2(64, 30), 52.0, PI * 0.36, PI * 0.64, 14, KONTUR, 9.0)
@@ -510,6 +522,66 @@ func _asci_kiyafeti() -> void:
 			var uc := Vector2(64 + 21 * yon, 69)
 			draw_arc(uc + Vector2(4 * yon, -4), 5.0, PI * 0.5 if yon > 0 else 0.0,
 					PI * 2.0 if yon > 0 else PI * 1.5, 12, Color("5a3320"), 4.0)
+
+
+## Dükkânın köşesinde eski bir sokak lambası; ışığı hafifçe titrer. taban: direğin dibi.
+func _sokak_lambasi(taban: Vector2) -> void:
+	var tepe := taban + Vector2(0, -140)
+	var isik := 0.85 + sin(_zaman * 7.0) * 0.04 + sin(_zaman * 2.3) * 0.05
+	draw_circle(tepe + Vector2(8, 6), 26.0, Color(1.0, 0.85, 0.45, 0.10 * isik))
+	draw_circle(tepe + Vector2(8, 6), 14.0, Color(1.0, 0.85, 0.45, 0.16 * isik))
+	draw_rect(Rect2(taban.x - 2, tepe.y, 4, taban.y - tepe.y), KONTUR)
+	draw_rect(Rect2(taban.x - 5, taban.y - 6, 10, 6), KONTUR)
+	draw_arc(tepe + Vector2(5, 0), 5.0, PI, TAU, 8, KONTUR, 2.0)  # kıvrık kol
+	var fener := PackedVector2Array([tepe + Vector2(3, 3), tepe + Vector2(13, 3), tepe + Vector2(11, 13), tepe + Vector2(5, 13)])
+	draw_colored_polygon(fener, Color("ffe08a").lerp(Color("fff6d0"), isik - 0.8))
+	draw_polyline(fener + PackedVector2Array([fener[0]]), KONTUR, 1.5)
+	draw_rect(Rect2(tepe + Vector2(2, 1), Vector2(12, 3)), KONTUR)
+	draw_line(tepe + Vector2(8, 3), tepe + Vector2(8, 13), KONTUR, 1.0)
+
+
+## Kedinin hasır sepeti: önce arkası ve minderi (arka: true), kediden sonra önü.
+func _kedi_sepeti(m: Vector2, arka: bool) -> void:
+	var elips := func(r: Vector2, a0: float, a1: float) -> PackedVector2Array:
+		var p := PackedVector2Array()
+		for i in 17:
+			p.append(m + Vector2.from_angle(lerpf(a0, a1, i / 16.0)) * r)
+		return p
+	if arka:
+		var dis: PackedVector2Array = elips.call(Vector2(19, 7), 0.0, TAU)
+		var minder: PackedVector2Array = elips.call(Vector2(16, 5), 0.0, TAU)
+		draw_colored_polygon(dis, Color("a8743f"))
+		draw_colored_polygon(minder, KIRMIZI)
+		return
+	var on: PackedVector2Array = elips.call(Vector2(19, 7), 0.0, PI)
+	var alt := PackedVector2Array(on)
+	for i in alt.size():
+		alt[i].y += 3.0
+	var govde := PackedVector2Array([m + Vector2(19, 0)]) + alt + PackedVector2Array([m + Vector2(-19, 0)])
+	draw_colored_polygon(govde, Color("c99556"))
+	for x in range(-15, 18, 5):  # hasır örgüsü
+		draw_line(m + Vector2(x, 1), m + Vector2(x - 1, 9.5 - absf(x) * 0.18), Color("8a5a2b"), 1.0)
+	draw_polyline(govde, KONTUR, 1.2)
+	draw_polyline(on, Color("e2b77a"), 1.5)  # kenar
+
+
+func _mama_kabi(m: Vector2) -> void:
+	var kap := PackedVector2Array([m + Vector2(-7, -3), m + Vector2(7, -3), m + Vector2(5, 3), m + Vector2(-5, 3)])
+	for c in [Vector2(-4, -4), Vector2(-1, -5), Vector2(2, -4.5), Vector2(4.5, -3.5), Vector2(0.5, -3.5)]:
+		draw_circle(m + c, 1.6, Color("b5713a"))
+	draw_colored_polygon(kap, Color("4a8fd6"))
+	draw_polyline(kap + PackedVector2Array([kap[0]]), KONTUR, 1.2)
+	draw_line(m + Vector2(-6, -1.5), m + Vector2(6, -1.5), Color("8fc8ff"), 1.0)
+
+
+func _yumak(m: Vector2) -> void:
+	var pembe := Color("ff8ac0")
+	draw_polyline(PackedVector2Array([m + Vector2(-4, 3), m + Vector2(-9, 5), m + Vector2(-13, 2),
+			m + Vector2(-17, 5)]), pembe.darkened(0.15), 1.0)
+	draw_circle(m, 4.5, pembe)
+	draw_arc(m + Vector2(-1.5, 0.5), 3.0, -0.6, 1.8, 6, pembe.darkened(0.25), 1.0)
+	draw_arc(m + Vector2(2, -1), 3.0, 2.2, 4.6, 6, pembe.darkened(0.25), 1.0)
+	draw_arc(m, 4.5, 0, TAU, 14, KONTUR, 1.0)
 
 
 ## Cephede, tabelanın solunda yanıp sönen neon pizza dilimi.

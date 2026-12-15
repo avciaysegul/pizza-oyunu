@@ -2,7 +2,7 @@ extends RefCounted
 ## Dükkân: bahşişle alınan yükseltmeler ve süsler. Her şey bir kez alınır; alınanlar ilerlemeyle
 ## kaydedilir (betikler/ilerleme.gd, "alinanlar"). Yükseltmeler sipariş kurallarını değiştirir
 ## (betikler/siparisler.gd); süsler alınınca hemen ana menüdeki dükkânın önüne konur (betikler/menu.gd).
-## Süsler üç sayfada: vitrin süsleri, kaldırım ve aşçı. Oyuncu Depo bölümünde bir süsü kaldırıp depoya
+## Süsler dört sayfada: vitrin süsleri, kaldırım, aşçı ve kedi. Oyuncu Depo bölümünde bir süsü kaldırıp depoya
 ## koyabilir, sonra yine yerine koyabilir ("depodakiler").
 ## Bahşiş bölüm açmaz: bölümler yalnızca bulmaca çözerek açılır.
 
@@ -14,8 +14,9 @@ const CAYLI_DAKIKA := 0.4  # çay ocağı: bekleyenler için bir hamlede geçen 
 const KUREK_BAHSISI := 10  # altın kürek: aceleci müşterilerin bahşişine eklenir
 
 ## Dükkânın sayfaları (sırasıyla); "yukseltme" dışındakiler süstür.
-const SAYFALAR := ["yukseltme", "sus", "kaldirim", "asci"]
-const SAYFA_ADLARI := {"yukseltme": "Dükkân için", "sus": "Vitrin süsleri", "kaldirim": "Kaldırım", "asci": "Aşçı"}
+const SAYFALAR := ["yukseltme", "sus", "kaldirim", "asci", "kedi"]
+const SAYFA_ADLARI := {"yukseltme": "Dükkân için", "sus": "Vitrin süsleri", "kaldirim": "Kaldırım", "asci": "Aşçı",
+		"kedi": "Kedi"}
 
 ## Adlar ve açıklamalar çevrilir (betikler/ceviri.gd).
 const URUNLER := [
@@ -39,7 +40,7 @@ const URUNLER := [
 			"aciklama": "Kapının önüne kırmızı bir paspas."},
 	{"id": "saksi", "tur": "sus", "fiyat": 50, "ad": "Sardunya saksıları",
 			"aciklama": "Kapının iki yanına çiçek."},
-	{"id": "tasma", "tur": "sus", "fiyat": 60, "ad": "Kedi tasması",
+	{"id": "tasma", "tur": "kedi", "fiyat": 60, "ad": "Kedi tasması",
 			"aciklama": "Dükkânın kedisine çıngıraklı tasma."},
 	{"id": "tente", "tur": "sus", "fiyat": 90, "ad": "İtalyan tentesi",
 			"aciklama": "Yeşil, beyaz, kırmızı çizgili tente."},
@@ -57,6 +58,8 @@ const URUNLER := [
 			"aciklama": "Şemsiyeli bir masa, iki sandalye."},
 	{"id": "vespa", "tur": "kaldirim", "fiyat": 500, "ad": "Vespa",
 			"aciklama": "Kapının önünde kırmızı bir motor."},
+	{"id": "lamba", "tur": "kaldirim", "fiyat": 300, "ad": "Sokak lambası",
+			"aciklama": "Dükkânın köşesinde yanan eski bir fener."},
 	{"id": "fular", "tur": "asci", "fiyat": 150, "ad": "Yeşil fular",
 			"aciklama": "Aşçının boynuna İtalyan fuları."},
 	{"id": "biyik", "tur": "asci", "fiyat": 200, "ad": "Kıvrık bıyık",
@@ -65,6 +68,12 @@ const URUNLER := [
 			"aciklama": "Göğsünde pizza olan kırmızı önlük."},
 	{"id": "sapka", "tur": "asci", "fiyat": 320, "ad": "Altın aşçı şapkası",
 			"aciklama": "Ustaya yakışır bir şapka."},
+	{"id": "yumak", "tur": "kedi", "fiyat": 100, "ad": "Yün yumağı",
+			"aciklama": "Kedinin önünde oynayacağı pembe yumak."},
+	{"id": "mama", "tur": "kedi", "fiyat": 130, "ad": "Mama kabı",
+			"aciklama": "Her zaman dolu, mavi bir mama kabı."},
+	{"id": "yatak", "tur": "kedi", "fiyat": 220, "ad": "Kedi sepeti",
+			"aciklama": "Kırmızı minderli hasır bir sepet."},
 ]
 
 

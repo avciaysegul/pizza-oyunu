@@ -1,9 +1,11 @@
 extends Control
-## Bölüm seçme ekranı: masada açık duran bir pizzacı menüsü. Her sayfa bir mutfak, her satır bir
+## Bölüm seçme ekranı: masada açık duran, deri kapaklı bir pizzacı menüsü. Her sayfa bir mutfak, her satır bir
 ## bölüm: pizzanın adı, tarifteki malzemelerin resimleri, bölümdeki araçların ve engellerin
 ## resimleri (rende, kedi...). Sağda biten bölümlerin yıldızları ve en iyi hamlesi; sıradaki bölümde "Şefin
-## önerisi" etiketi; kilitli bölümlerde "Bugün yok" damgası. Kart iki sayfa birden gösterir;
-## sayfalar alttaki oklarla ya da sol/sağ ok tuşlarıyla çevrilir. Esc ya da Ana menü: geri.
+## önerisi" etiketi; kilitli bölümlerde "Bugün yok" damgası. Menü iki sayfa birden gösterir; altında
+## öbür sayfaların kalınlığı, ortada sırta doğru gölge, kapağın köşesinde pizzacının mum mührü.
+## Sayfalar alttaki oklarla ya da sol/sağ ok tuşlarıyla çevrilir; çevrilen yaprak sırtın üstünden
+## öbür yana kıvrılarak geçer. Esc ya da Ana menü: geri.
 
 const Tema := preload("res://betikler/tema.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
@@ -16,8 +18,12 @@ const YESIL := Color("1f5a33")
 const SOLUK := Color("9a8c7c")
 const KIRMIZI := Tema.KIRMIZI
 
-const KART := Rect2(16, 24, 448, 236)
-const SATIR_BOYU := 34.0
+const KAPAK := Color("24402e")  # yeşil deri kapak
+const MUHUR := Color("a3141f")  # kırmızı mum
+
+const KART := Rect2(22, 30, 436, 232)
+const SATIR_BOYU := 33.0
+const CEVIRME_SURESI := 0.38
 
 var _yaprak := 0  # gösterilen sayfa çifti: 0 -> 1. ve 2. mutfak
 var _yaprak_sayisi := 1
@@ -26,6 +32,9 @@ var _satirlar := {}  # bölüm no -> MenuSatiri
 var _toplam_metni := ""
 var _onceki: Button
 var _sonraki: Button
+var _ust: Control  # çevrilen yaprak ve mühür, satırların önünde çizilir
+var _cevirme := -1.0  # 0..1 çevrilirken; -1: durgun
+var _cevirme_yonu := 1
 
 
 func _ready() -> void:
@@ -40,7 +49,7 @@ func _ready() -> void:
 		_sayfalar.append(_sayfa_olustur(m))
 
 	var geri := Tema.dugme(tr("Ana menü"), _geri)
-	geri.position = Vector2(KART.position.x, 2)
+	geri.position = Vector2(KART.position.x - 6, 2)
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
 	add_child(geri)
@@ -66,10 +75,16 @@ func _ready() -> void:
 
 	_odak_sirasini_kur()
 
+	_ust = Control.new()
+	_ust.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ust.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ust.draw.connect(_ustu_ciz)
+	add_child(_ust)
+
 	_onceki = _ok_dugmesi(tr("◀ önceki sayfa"), -1)
-	_onceki.position = Vector2(KART.position.x + 10, KART.end.y - 21)
+	_onceki.position = Vector2(KART.position.x + 16, KART.end.y - 21)
 	_sonraki = _ok_dugmesi(tr("sonraki sayfa ▶"), 1)
-	_sonraki.position = Vector2(KART.end.x - 84, KART.end.y - 21)
+	_sonraki.position = Vector2(KART.end.x - 90, KART.end.y - 21)
 
 	# Açılışta son oynanan bölüm (açıksa) ya da açık olan son bölüm seçili gelir.
 	var odak: int = Genel.secili_bolum
@@ -108,8 +123,12 @@ func _sayfa_olustur(mutfak: int) -> Control:
 	var not_yazisi := Tema.yazi(Bolumler.mutfak_notu(mutfak), SOLUK.darkened(0.2), 8)
 	not_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	not_yazisi.position = Vector2(16, 27)
+	var boy := 8
+	while boy > 6 and Tema.metin_yazisi().get_string_size(not_yazisi.text, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > yari - 34:
+		boy -= 1  # uzun not sayfaya sığsın
+	not_yazisi.add_theme_font_size_override("font_size", boy)
 	sayfa.add_child(not_yazisi)
-	var y := 44.0
+	var y := 42.0
 	for no in range(1, Bolumler.sayi() + 1):
 		if Bolumler.LISTE[no - 1]["mutfak"] != mutfak:
 			continue
@@ -164,6 +183,8 @@ func _cevir(yon: int, sag_sayfa := false) -> void:
 		return
 	_yapragi_goster(yeni)
 	Ses.cal("kayma")
+	_cevirme = 0.0
+	_cevirme_yonu = yon
 	var mutfak := yeni * 2 + (2 if sag_sayfa else 1)
 	if mutfak > _sayfalar.size():
 		mutfak = yeni * 2 + 1
@@ -217,17 +238,64 @@ func _unhandled_input(olay: InputEvent) -> void:
 		_geri()
 
 
+func _process(delta: float) -> void:
+	if _cevirme >= 0.0:
+		_cevirme += delta / CEVIRME_SURESI
+		if _cevirme >= 1.0:
+			_cevirme = -1.0
+		_ust.queue_redraw()
+
+
+## Sayfanın kâğıdı: sırta doğru hafifçe çöker (sol: -1, sağ: 1).
+func _sayfa_kagidi(yan: int) -> PackedVector2Array:
+	var orta := KART.get_center().x
+	var dis := KART.position.x if yan < 0 else KART.end.x
+	return PackedVector2Array([Vector2(dis, KART.position.y), Vector2(orta, KART.position.y + 4),
+			Vector2(orta, KART.end.y + 3), Vector2(dis, KART.end.y)])
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), MASA)
 	for x in range(0, int(size.x), 12):  # masa örtüsünün dokusu
 		draw_line(Vector2(x, 0), Vector2(x, size.y), MASA.darkened(0.08), 1.0)
-	# Kartın gölgesi, kâğıdı, yaldızlı çerçevesi ve ortadaki kırım
-	draw_rect(Rect2(KART.position + Vector2(0, 5), KART.size), MASA.darkened(0.45))
-	draw_rect(KART, KAGIT)
-	draw_rect(KART.grow(-5), YALDIZ, false, 1.5)
-	draw_rect(KART.grow(-8), YALDIZ, false, 0.5)
-	var orta := KART.position.x + KART.size.x / 2
-	draw_dashed_line(Vector2(orta, KART.position.y + 12), Vector2(orta, KART.end.y - 12), YALDIZ, 1.0, 3.0)
+	var orta := KART.get_center().x
+	# Masadaki gölge ve deri kapak (dikişli kenarıyla)
+	var kapak := KART.grow_individual(9, 5, 9, 7)
+	draw_rect(Rect2(kapak.position + Vector2(3, 6), kapak.size), MASA.darkened(0.5))
+	draw_rect(kapak, KAPAK)
+	draw_rect(kapak.grow(-3), KAPAK.lightened(0.25), false, 0.6)
+	draw_rect(kapak, Tema.KONTUR, false, 1.5)
+	draw_rect(Rect2(orta - 5, kapak.position.y, 10, kapak.size.y), KAPAK.darkened(0.3))  # sırt
+	# Alttaki sayfaların kalınlığı: her yaprak biraz daha aşağıda ve dışarıda
+	for i in range(5, 0, -1):
+		for yan in [-1, 1]:
+			var kagit := _sayfa_kagidi(yan)
+			for k in kagit.size():
+				var kay := Vector2(yan * i * 1.1 if k in [0, 3] else 0.0, i * 1.0)
+				kagit[k] += kay
+			draw_colored_polygon(kagit, KAGIT.darkened(0.05 + i * 0.03))
+			draw_polyline(PackedVector2Array([kagit[0], kagit[3], kagit[2]]), Color(0.55, 0.47, 0.38, 0.6), 0.5)
+	# Açık iki sayfa
+	for yan in [-1, 1]:
+		var kagit := _sayfa_kagidi(yan)
+		draw_colored_polygon(kagit, KAGIT)
+		draw_polyline(kagit + PackedVector2Array([kagit[0]]), Color(0.55, 0.47, 0.38, 0.8), 0.8)
+		var ic := Rect2(KART.position.x + 6 if yan < 0 else orta + 8, KART.position.y + 8, KART.size.x / 2 - 14, KART.size.y - 14)
+		draw_rect(ic, YALDIZ, false, 1.2)
+		draw_rect(ic.grow(-3), YALDIZ, false, 0.5)
+	# Sırta doğru koyulaşan gölge ve sayfaların kabarıklığı
+	for i in 12:
+		var a := 0.16 * pow(1.0 - i / 12.0, 2.0)
+		draw_rect(Rect2(orta - i - 1, KART.position.y + 4, 1, KART.size.y - 1), Color(0.25, 0.15, 0.08, a))
+		draw_rect(Rect2(orta + i, KART.position.y + 4, 1, KART.size.y - 1), Color(0.25, 0.15, 0.08, a))
+	for yan in [-1, 1]:  # dış kenarlardaki ışık
+		var x := KART.position.x + 1 if yan < 0 else KART.end.x - 4
+		draw_rect(Rect2(x, KART.position.y + 1, 3, KART.size.y - 1), Color(1, 1, 1, 0.35))
+	# Kıvrılmış alt köşeler: çevrilecek sayfa varsa
+	if _yaprak < _yaprak_sayisi - 1:
+		_kivrik_kose(Vector2(KART.end.x, KART.end.y), -1)
+	if _yaprak > 0:
+		_kivrik_kose(Vector2(KART.position.x, KART.end.y), 1)
 	# Toplam yıldız sayısının yanındaki yıldız
 	var yildiz := PackedVector2Array()
 	var yazi_eni := Tema.baslik_yazisi().get_string_size(_toplam_metni, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
@@ -239,6 +307,64 @@ func _draw() -> void:
 	if _yaprak_sayisi > 1:
 		draw_string(Tema.metin_yazisi(), Vector2(KART.position.x, KART.end.y - 10),
 				tr("sayfa %d / %d") % [_yaprak + 1, _yaprak_sayisi], HORIZONTAL_ALIGNMENT_CENTER, KART.size.x, 8, SOLUK)
+
+
+## Sayfanın alt köşesi hafifçe kalkmış: altında gölge, arkası biraz koyu (yon: köşeden içeri).
+func _kivrik_kose(kose: Vector2, yon: int) -> void:
+	var b := 13.0
+	draw_colored_polygon(PackedVector2Array([kose, kose + Vector2(yon * b, 0), kose + Vector2(0, -b)]), MASA.darkened(0.2))
+	var kivrim := PackedVector2Array([kose + Vector2(yon * b, 0), kose + Vector2(0, -b), kose + Vector2(yon * b * 0.85, -b * 0.85)])
+	draw_colored_polygon(kivrim, KAGIT.darkened(0.12))
+	draw_polyline(kivrim + PackedVector2Array([kivrim[0]]), Color(0.55, 0.47, 0.38, 0.9), 0.8)
+
+
+## Satırların önünde: sayfa çevrilirken sırtın üstünden geçen yaprak ve kapağın köşesindeki mühür.
+func _ustu_ciz() -> void:
+	if _cevirme >= 0.0:
+		var t := ease(_cevirme, -1.8)  # yavaş başlar, ortada hızlanır, yavaş iner
+		var aci := PI * t
+		var orta := KART.get_center().x
+		var yari := KART.size.x / 2
+		# Sağdan sola çevrilirken yaprağın dış kenarı sırtın üstünden geçer; okuyucuya yaklaştıkça büyür
+		var x := orta + _cevirme_yonu * yari * cos(aci)
+		var kalk := sin(aci)
+		var ust := KART.position.y - kalk * 12.0
+		var alt := KART.end.y + kalk * 6.0
+		var yaprak := PackedVector2Array([Vector2(orta, KART.position.y + 4), Vector2(x, ust),
+				Vector2(x, alt), Vector2(orta, KART.end.y + 3)])
+		_ust.draw_colored_polygon(PackedVector2Array([yaprak[0] + Vector2(0, 4), yaprak[1] + Vector2(6 * _cevirme_yonu, 10),
+				yaprak[2] + Vector2(6 * _cevirme_yonu, 4), yaprak[3]]), Color(0.2, 0.1, 0.05, 0.18 * kalk))
+		var golge := absf(cos(aci))  # yaprak dikleştikçe koyulaşır
+		_ust.draw_colored_polygon(yaprak, KAGIT.darkened(0.18 * (1.0 - golge)))
+		for i in 7:  # yapraktaki yazıların silik izleri
+			var f := 0.18 + i * 0.1
+			var y1 := lerpf(ust, alt, f)
+			_ust.draw_line(Vector2(lerpf(orta, x, 0.15), lerpf(KART.position.y, KART.end.y, f)),
+					Vector2(lerpf(orta, x, 0.8), y1), Color(0.6, 0.53, 0.44, 0.35 * golge), 2.0)
+		_ust.draw_polyline(yaprak + PackedVector2Array([yaprak[0]]), Color(0.55, 0.47, 0.38, 0.9), 1.0)
+	_mum_muhur(Vector2(KART.end.x - 3, KART.position.y + 3))
+
+
+## Pizzacının mührü: kırmızı mum, içinde taş fırının kemeri ve "TF".
+func _mum_muhur(m: Vector2) -> void:
+	var u := _ust
+	var kenar := PackedVector2Array()
+	for i in 22:  # mumun eğri büğrü kenarı
+		var a := TAU * i / 22.0
+		kenar.append(m + Vector2.from_angle(a) * (13.0 + sin(a * 5.0 + 1.3) * 0.9 + sin(a * 3.0) * 0.6))
+	u.draw_colored_polygon(PackedVector2Array(Array(kenar).map(func(n): return n + Vector2(1.2, 2))), Color(0.2, 0.05, 0.03, 0.35))
+	u.draw_colored_polygon(kenar, MUHUR)
+	u.draw_polyline(kenar + PackedVector2Array([kenar[0]]), MUHUR.darkened(0.45), 1.0)
+	u.draw_colored_polygon(PackedVector2Array([m + Vector2(-3, 12), m + Vector2(2, 12.5), m + Vector2(0, 17)]), MUHUR)  # damla
+	u.draw_arc(m, 9.5, 0, TAU, 24, MUHUR.darkened(0.3), 1.4)
+	u.draw_arc(m, 8.3, 0, TAU, 24, MUHUR.lightened(0.18), 0.7)
+	var acik := MUHUR.lightened(0.35)
+	u.draw_arc(m + Vector2(0, 4), 6.0, PI, TAU, 12, acik, 1.4)  # fırının kemeri
+	u.draw_line(m + Vector2(-6, 4), m + Vector2(-6, 5.5), acik, 1.4)
+	u.draw_line(m + Vector2(6, 4), m + Vector2(6, 5.5), acik, 1.4)
+	u.draw_line(m + Vector2(-8, 5.5), m + Vector2(8, 5.5), acik, 1.4)
+	u.draw_string(Tema.baslik_yazisi(), m + Vector2(-8, 3.6), "TF", HORIZONTAL_ALIGNMENT_CENTER, 16, 7, acik)
+	u.draw_arc(m + Vector2(-1, -1), 11.0, PI * 1.05, PI * 1.45, 6, Color(1, 1, 1, 0.35), 1.2)  # parıltı
 
 
 ## Menüdeki bir pizza satırı (bir bölüm). İçini kendisi çizer; fareyle ya da odakla sarı yanar.
