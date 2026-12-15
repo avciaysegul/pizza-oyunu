@@ -217,7 +217,7 @@ func _seridi_ciz(baslik: Font, metin: Font) -> void:
 			durum = tr("Dükkânın önünde") if yerinde else tr("Depoda")
 			renk = Tema.FESLEGEN_YESILI if yerinde else Tema.KIRMIZI
 		elif ilerleme.alindi_mi(id):
-			durum = "✓ " + tr("Alındı")
+			durum = tr("Alındı")
 			renk = Tema.FESLEGEN_YESILI
 		elif ilerleme.bahsis >= u.urun["fiyat"]:
 			durum = tr("Satın al: %d") % u.urun["fiyat"]
@@ -227,6 +227,8 @@ func _seridi_ciz(baslik: Font, metin: Font) -> void:
 			renk = Tema.KONTUR.lightened(0.35)
 		var w := baslik.get_string_size(durum, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		draw_string(baslik, Vector2(SERIT.end.x - 12 - w, SERIT.position.y + 18), durum, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, renk)
+		if not u.depo and ilerleme.alindi_mi(id):
+			tik(self, Vector2(SERIT.end.x - 20 - w, SERIT.position.y + 14), 4.0, renk)
 	if _sekme == "depo":
 		var sayfa := ceili(Dukkan.alinan_susler(ilerleme).size() / float(RAFTA * RAFLAR.size()))
 		if sayfa > 1:  # sayfalar: yan yana noktalar, bulunulan dolu
@@ -235,6 +237,11 @@ func _seridi_ciz(baslik: Font, metin: Font) -> void:
 				if i == _depo_sayfasi:
 					draw_circle(m, 3.0, Tema.KIRMIZI)
 				draw_arc(m, 3.0, 0, TAU, 12, Tema.KONTUR, 1.0)
+
+
+## Elle çizilmiş tik işareti (yazı tipinde ✓ olmayabilir; olmayınca yerinde "27 13" gibi bir kutu çıkar).
+static func tik(c: CanvasItem, m: Vector2, r: float, renk: Color) -> void:
+	c.draw_polyline(PackedVector2Array([m + Vector2(-r, 0), m + Vector2(-r * 0.3, r * 0.7), m + Vector2(r, -r * 0.8)]), renk, 1.6)
 
 
 static func bozuk_para(c: CanvasItem, m: Vector2, r: float) -> void:
@@ -323,7 +330,8 @@ class Urun extends Button:
 		var bos := StyleBoxEmpty.new()
 		for durum in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
 			add_theme_stylebox_override(durum, bos)
-		mouse_entered.connect(grab_focus)  # seçim fareyi ve parmağı izler
+		mouse_entered.connect(grab_focus)  # seçim fareyi ve parmağı izler; fare çıkınca seçim de kalkar
+		mouse_exited.connect(func(): if has_focus(): release_focus())
 		focus_entered.connect(queue_redraw)
 		focus_exited.connect(queue_redraw)
 		set_process(u["id"] in HAREKETLI)
@@ -411,13 +419,13 @@ class Urun extends Button:
 		var renk := Tema.KONTUR
 		var fiyat := not depo and not alindi
 		if alindi:
-			yazi = "✓ " + tr("Alındı")
+			yazi = tr("Alındı")
 			renk = Tema.FESLEGEN_YESILI
 		else:
 			yazi = str(urun["fiyat"])
 			renk = Tema.KONTUR if ilerleme.bahsis >= urun["fiyat"] else Tema.KIRMIZI.darkened(0.1)
 		var boy := 10 if fiyat else 9
-		var en := font.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x + (20.0 if fiyat else 12.0)
+		var en := font.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x + 20.0
 		var r := Rect2(size.x / 2 - en / 2, YUKSEKLIK + 10, en, 13)
 		draw_line(Vector2(size.x / 2, YUKSEKLIK + 6), r.position + Vector2(r.size.x / 2, 0), Tema.KONTUR, 0.8)
 		var kagit := Color("f6e2b6") if has_focus() else Color("e8cf9f")
@@ -431,5 +439,9 @@ class Urun extends Button:
 			var para := Vector2(x + 3, r.get_center().y)
 			draw_circle(para, 3.5, Color("b8902e"))
 			draw_circle(para, 2.6, Tema.PEYNIR_SARISI)
+			x += 8
+		else:  # alındı: elle çizilmiş tik
+			var t := Vector2(x + 3, r.get_center().y)
+			draw_polyline(PackedVector2Array([t + Vector2(-3, 0), t + Vector2(-0.9, 2.1), t + Vector2(3, -2.4)]), renk, 1.6)
 			x += 8
 		draw_string(font, Vector2(x, r.position.y + 10), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, renk)
