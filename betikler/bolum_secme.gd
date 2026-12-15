@@ -1,5 +1,6 @@
 extends Control
-## Bölüm seçme ekranı: masada açık duran, deri kapaklı bir pizzacı menüsü. Her sayfa bir mutfak, her satır bir
+## Bölüm seçme ekranı: masada açık duran, deri kapaklı bir pizzacı menüsü. Her sayfa bir mutfak (8 bölümlük mutfaklar
+## karşılıklı iki sayfa), her satır bir
 ## bölüm: pizzanın adı, tarifteki malzemelerin resimleri, bölümdeki araçların ve engellerin
 ## resimleri (rende, kedi...). Sağda biten bölümlerin yıldızları ve en iyi hamlesi; sıradaki bölümde "Şefin
 ## önerisi" etiketi; kilitli bölümlerde "Bugün yok" damgası. Menü iki sayfa birden gösterir; altında
@@ -24,11 +25,15 @@ const MUHUR := Color("a3141f")  # kırmızı mum
 const KART := Rect2(22, 30, 436, 222)
 const ALT_SERIT := 16.0  # kapağın sayfaların altında kalan kısmı: sayfa numarası ve oklar burada
 const SATIR_BOYU := 33.0
+## Bir sayfaya en çok bu kadar bölüm sığar; daha çok bölümü olan mutfak karşı sayfaya (ya da sonraki
+## yaprağa) devam eder: 8 bölümlük mutfaklar kitabın iki sayfasını birlikte kaplar.
+const SAYFA_BASINA := 5
 const CEVIRME_SURESI := 0.38
 
-var _yaprak := 0  # gösterilen sayfa çifti: 0 -> 1. ve 2. mutfak
+var _yaprak := 0  # gösterilen sayfa çifti: 0 -> 1. ve 2. sayfa (1. ve 2. mutfak)
 var _yaprak_sayisi := 1
-var _sayfalar: Array[Control] = []  # her biri bir mutfak
+var _sayfalar: Array[Control] = []  # soldan sağa: çift sıradakiler sol, tekler sağ sayfa
+var _sayfa_no := {}  # bölüm no -> içinde bulunduğu sayfanın sırası (0'dan)
 var _satirlar := {}  # bölüm no -> MenuSatiri
 var _toplam_metni := ""
 var _onceki: Button
@@ -42,12 +47,9 @@ func _ready() -> void:
 	theme = Tema.olustur()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	var mutfak_sayisi := 0
-	for bolum in Bolumler.LISTE:
-		mutfak_sayisi = maxi(mutfak_sayisi, bolum["mutfak"])
-	_yaprak_sayisi = ceili(mutfak_sayisi / 2.0)
-	for m in range(1, mutfak_sayisi + 1):
-		_sayfalar.append(_sayfa_olustur(m))
+	for sayfa in sayfalara_bol():
+		_sayfalar.append(_sayfa_olustur(sayfa, _sayfalar.size()))
+	_yaprak_sayisi = ceili(_sayfalar.size() / 2.0)
 
 	var geri := Tema.dugme(tr("Ana menü"), _geri)
 	geri.position = Vector2(KART.position.x - 6, 2)
@@ -92,7 +94,7 @@ func _ready() -> void:
 	var odak: int = Genel.secili_bolum
 	if odak < 1 or odak > Bolumler.sayi() or not Genel.ilerleme.acik_mi(odak):
 		odak = Genel.ilerleme.son_acik(Bolumler.sayi())
-	_yapragi_goster((Bolumler.LISTE[odak - 1]["mutfak"] - 1) / 2)
+	_yapragi_goster(_sayfa_no[odak] / 2)
 	_satirlar[odak].grab_focus()
 
 
@@ -114,10 +116,30 @@ func _ok_dugmesi(metin: String, yon: int) -> Button:
 	return d
 
 
-func _sayfa_olustur(mutfak: int) -> Control:
+## Bölümleri sayfalara böler: her mutfak yeni bir sayfada başlar; SAYFA_BASINA'dan çok bölümü olan
+## mutfak eşit iki (ya da daha çok) sayfaya yayılır. Her sayfa bölüm numaralarının bir dizisi.
+static func sayfalara_bol() -> Array:
+	var mutfaklar := {}  # mutfak -> bölüm numaraları
+	for no in range(1, Bolumler.sayi() + 1):
+		var m: int = Bolumler.LISTE[no - 1]["mutfak"]
+		if not mutfaklar.has(m):
+			mutfaklar[m] = []
+		mutfaklar[m].append(no)
+	var sayfalar := []
+	for m in mutfaklar:
+		var nolar: Array = mutfaklar[m]
+		var parca := ceili(nolar.size() / float(SAYFA_BASINA))
+		var boy := ceili(nolar.size() / float(parca))
+		for i in parca:
+			sayfalar.append(nolar.slice(i * boy, (i + 1) * boy))
+	return sayfalar
+
+
+func _sayfa_olustur(nolar: Array, sira: int) -> Control:
+	var mutfak: int = Bolumler.LISTE[nolar[0] - 1]["mutfak"]
 	var sayfa := Control.new()
 	var yari := KART.size.x / 2
-	sayfa.position = KART.position + Vector2(0.0 if mutfak % 2 == 1 else yari, 0.0)
+	sayfa.position = KART.position + Vector2(0.0 if sira % 2 == 0 else yari, 0.0)
 	sayfa.size = Vector2(yari, KART.size.y)
 	sayfa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sayfa)
@@ -134,9 +156,8 @@ func _sayfa_olustur(mutfak: int) -> Control:
 	not_yazisi.add_theme_font_size_override("font_size", boy)
 	sayfa.add_child(not_yazisi)
 	var y := 42.0
-	for no in range(1, Bolumler.sayi() + 1):
-		if Bolumler.LISTE[no - 1]["mutfak"] != mutfak:
-			continue
+	for no in nolar:
+		_sayfa_no[no] = sira
 		var satir := MenuSatiri.new(no)
 		satir.position = Vector2(8, y)
 		satir.size = Vector2(yari - 16, SATIR_BOYU - 2)
@@ -150,23 +171,23 @@ func _sayfa_olustur(mutfak: int) -> Control:
 ## Ok tuşlarıyla gezinme: yukarı/aşağı aynı sayfada (uçlarda başa döner), sol/sağ karşı sayfanın
 ## aynı sıradaki (yoksa en yakın) açık satırına. Sayfanın dışına çıkan sol/sağ _input'ta sayfa çevirir.
 func _odak_sirasini_kur() -> void:
-	var sayfa_satirlari := {}  # mutfak -> açık satırlar, sırayla
+	var sayfa_satirlari := {}  # sayfa sırası -> açık satırlar, sırayla
 	for no in _satirlar:
 		var satir: MenuSatiri = _satirlar[no]
 		if not satir.disabled:
-			var mutfak: int = Bolumler.LISTE[no - 1]["mutfak"]
-			if not sayfa_satirlari.has(mutfak):
-				sayfa_satirlari[mutfak] = []
-			sayfa_satirlari[mutfak].append(satir)
-	for mutfak in sayfa_satirlari:
-		var satirlar: Array = sayfa_satirlari[mutfak]
-		var karsi: Array = sayfa_satirlari.get(mutfak + 1 if mutfak % 2 == 1 else mutfak - 1, [])
+			var sira: int = _sayfa_no[no]
+			if not sayfa_satirlari.has(sira):
+				sayfa_satirlari[sira] = []
+			sayfa_satirlari[sira].append(satir)
+	for sira in sayfa_satirlari:
+		var satirlar: Array = sayfa_satirlari[sira]
+		var karsi: Array = sayfa_satirlari.get(sira + 1 if sira % 2 == 0 else sira - 1, [])
 		for i in satirlar.size():
 			var satir: MenuSatiri = satirlar[i]
 			satir.focus_neighbor_top = satir.get_path_to(satirlar[i - 1])
 			satir.focus_neighbor_bottom = satir.get_path_to(satirlar[(i + 1) % satirlar.size()])
 			var yan: NodePath = satir.get_path_to(karsi[mini(i, karsi.size() - 1)]) if karsi else satir.get_path_to(satir)
-			if mutfak % 2 == 1:
+			if sira % 2 == 0:
 				satir.focus_neighbor_right = yan
 			else:
 				satir.focus_neighbor_left = yan
@@ -190,14 +211,14 @@ func _cevir(yon: int, sag_sayfa := false) -> void:
 	Ses.cal("kayma")
 	_cevirme = 0.0
 	_cevirme_yonu = yon
-	var mutfak := yeni * 2 + (2 if sag_sayfa else 1)
-	if mutfak > _sayfalar.size():
-		mutfak = yeni * 2 + 1
+	var hedef := yeni * 2 + (1 if sag_sayfa else 0)
+	if hedef >= _sayfalar.size():
+		hedef = yeni * 2
 	var ilk_acik: MenuSatiri = null
 	for no in _satirlar:
 		var satir: MenuSatiri = _satirlar[no]
 		if satir.is_visible_in_tree() and not satir.disabled:
-			if Bolumler.LISTE[no - 1]["mutfak"] == mutfak:
+			if _sayfa_no[no] == hedef:
 				satir.grab_focus()
 				return
 			if ilk_acik == null:
@@ -228,9 +249,9 @@ func _input(olay: InputEvent) -> void:
 			_cevir(-1, true)
 			get_viewport().set_input_as_handled()
 		return
-	var mutfak: int = Bolumler.LISTE[odak.no - 1]["mutfak"]
-	var sag_sayfada := mutfak % 2 == 0
-	if olay.is_action_pressed("ui_right") and (sag_sayfada or mutfak == _sayfalar.size()):
+	var sira: int = _sayfa_no[odak.no]
+	var sag_sayfada := sira % 2 == 1
+	if olay.is_action_pressed("ui_right") and (sag_sayfada or sira == _sayfalar.size() - 1):
 		_cevir(1)
 		get_viewport().set_input_as_handled()
 	elif olay.is_action_pressed("ui_left") and not sag_sayfada:
