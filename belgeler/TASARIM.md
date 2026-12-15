@@ -1044,7 +1044,9 @@ her bölümün en iyi hamlesiyle kazanılan yıldızlar ve toplam yıldız gör�
 - **Kedi:** Her hamlede bir kare yürüyen engel. Kedinin olduğu kareye malzeme itilemiyor.
 - **İpucu:** İpucu düğmesi (ya da H) kayıtlı en kısa çözüme göre sıradaki hamleyi aşçının yanında bir
   okla gösterir. Oyuncu çözüm yolundan çıkmışsa kaç hamle geri alması gerektiğini söyler. Her ipucu
-  3 hamle sayılır, böylece ipucuyla üç yıldız almak zorlaşır.
+  3 hamle sayılır, böylece ipucuyla üç yıldız almak zorlaşır. Bedel hamle sayacının yanında uçan
+  bir "+3" ile görünür, bölüm sonunda kaç ipucu alındığı yazar. Geri almak ya da baştan başlamak
+  bedeli silmez; yalnızca bölüm yeniden yüklenince sıfırlanır.
 - **Geri al / yeniden başla ve yıldızlar:** Her hamle geri alınabiliyor. Az hamleyle bitirince daha çok yıldız alınıyor.
 
 ### Kuralların Ayrıntıları

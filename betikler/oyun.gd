@@ -136,6 +136,8 @@ var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki dü�
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
 var _tanitim: ColorRect  # yeni mutfağın ilk bölümünde çıkan tanıtım kartı
 var _ipucu := {}  # gösterilen ipucu (Ipucu.bul) ve "zaman"; gösterilmiyorsa boş
+var _ipucu_sayisi := 0  # bu denemede alınan ipucu: her biri Ipucu.BEDEL hamle sayılır
+var _bedel_zamani := -1.0  # sayacın yanında uçan "+3" yazısının yaşı; görünmüyorsa eksi
 var _ipucu_yolu := {}  # bu bölümün çözüm yolu (Ipucu.yol), ilk ipucunda hesaplanır
 var _siparis := {}  # oynanan sipariş (Genel.aktif_siparis); sipariş oynanmıyorsa boş
 var _siparis_bitti := false  # sipariş teslim edildi ya da müşteri gitti: artık hamle yapılmaz
@@ -189,6 +191,8 @@ func _bolumu_yukle(no: int) -> void:
 	_tanitim.hide()
 	_ipucu = {}
 	_ipucu_yolu = {}
+	_ipucu_sayisi = 0
+	_bedel_zamani = -1.0
 	var tanitim := Bolumler.tanitim(no)
 	if not tanitim.is_empty() and _siparis.is_empty() and not Genel.ilerleme.bitti_mi(no):
 		_tanitimi_goster(tanitim)
@@ -381,9 +385,15 @@ func _hamle_yap(yon: Vector2i) -> void:
 			Ses.cal("firin")
 			_pisme = 0.0  # pencere, ateş parlayıp söndükten sonra _process'te açılır
 	# Siparişin hamle sınırı doldu ama pizza fırına girmedi: müşteri gider.
-	if not _siparis.is_empty() and not bolum.bitti and bolum.hamle >= Siparisler.sinir(_siparis):
+	if not _siparis.is_empty() and not bolum.bitti and _hamle() >= Siparisler.sinir(_siparis):
 		_siparis_bitti = true
 		get_tree().create_timer(GITME_BEKLEMESI).timeout.connect(_musteri_gitti)
+
+
+## Sayılan hamle: yapılan hamleler ve alınan ipuçlarının bedeli. İpucunun bedeli geri alınınca ya da
+## baştan başlanınca silinmez (bölüm yeniden yüklenince sıfırlanır).
+func _hamle() -> int:
+	return bolum.hamle + _ipucu_sayisi * Ipucu.BEDEL
 
 
 ## Kayıtlı çözüme göre sıradaki hamleyi (ya da kaç hamle geri alınacağını) gösterir; bedeli hamle
@@ -395,7 +405,8 @@ func _ipucu_ver() -> void:
 		_ipucu_yolu = Ipucu.yol(bolum_no)
 	_ipucu = Ipucu.bul(bolum_no, bolum, _ipucu_yolu)
 	_ipucu["zaman"] = 0.0
-	bolum.hamle += Ipucu.BEDEL
+	_ipucu_sayisi += 1
+	_bedel_zamani = 0.0
 	Ses.cal("tik")
 
 
@@ -557,7 +568,7 @@ func _bolum_sonunu_goster() -> void:
 		_ozel_bolum_sonu()
 		return
 	var onceki := Genel.en_iyi(bolum_no)
-	var rekor := Genel.bolum_bitti(bolum_no, bolum.hamle)
+	var rekor := Genel.bolum_bitti(bolum_no, _hamle())
 	var en_kisa: int = Bolumler.bilgi(bolum_no)["en_kisa"]
 	var son_bolum := bolum_no >= Bolumler.sayi()  # Günün Pizzası'ndan sonra da sonraki bölüm yok
 
@@ -571,11 +582,14 @@ func _bolum_sonunu_goster() -> void:
 	baslik.add_child(_pismis_pizza())
 	baslik.add_child(Tema.yazi(tr("Pizza pişti!"), KIRMIZI, 16, true))
 	icerik.add_child(baslik)
-	var yildiz := Bolumler.yildiz(bolum_no, bolum.hamle)
+	var yildiz := Bolumler.yildiz(bolum_no, _hamle())
 	var yildizlar := Yildizlar.new(yildiz, 9.0)
 	icerik.add_child(yildizlar)
 	yildizlar.tek_tek_goster()
-	icerik.add_child(Tema.yazi(tr("%d hamle (en kısa: %d)") % [bolum.hamle, en_kisa], KONTUR))
+	icerik.add_child(Tema.yazi(tr("%d hamle (en kısa: %d)") % [_hamle(), en_kisa], KONTUR))
+	if _ipucu_sayisi > 0:
+		icerik.add_child(Tema.yazi(tr("%d ipucu: +%d hamle") % [_ipucu_sayisi, _ipucu_sayisi * Ipucu.BEDEL],
+				KIRMIZI))
 	if yildiz < 3:
 		var hedef := en_kisa if yildiz == 2 else Bolumler.iki_yildiz_siniri(bolum_no)
 		icerik.add_child(Tema.yazi(tr("%d yıldız için en fazla %d hamle") % [yildiz + 1, hedef], KONTUR))
@@ -590,7 +604,7 @@ func _bolum_sonunu_goster() -> void:
 		if Genel.son_seri_bahsisi > 0:
 			satir += "  " + tr("Seri bahşişi: +%d") % Genel.son_seri_bahsisi
 		icerik.add_child(Tema.yazi(satir, FESLEGEN_YESILI))
-		var metin := Gunluk.paylasim_metni(bugun, tr(Bolumler.bilgi(bolum_no)["ad"]), bolum.hamle, en_kisa,
+		var metin := Gunluk.paylasim_metni(bugun, tr(Bolumler.bilgi(bolum_no)["ad"]), _hamle(), en_kisa,
 				yildiz, seri)
 		paylas = Tema.dugme(tr("Sonucu paylaş"), func():
 			DisplayServer.clipboard_set(metin)
@@ -625,7 +639,7 @@ func _izlenmis_bolum_sonu() -> void:
 	baslik.add_child(Tema.yazi(tr("Pizza pişti!"), KIRMIZI, 16, true))
 	icerik.add_child(baslik)
 	icerik.add_child(Tema.yazi(tr("Çözümü izlediğin için bu sefer yıldız yok."), KONTUR))
-	icerik.add_child(Tema.yazi(tr("Şimdi sıra sende: %d hamlede yapabilir misin?") % bolum.hamle, KONTUR))
+	icerik.add_child(Tema.yazi(tr("Şimdi sıra sende: %d hamlede yapabilir misin?") % _hamle(), KONTUR))
 	var dene := Tema.dugme(tr("Kendim deneyeyim"), func(): _bolumu_yukle(bolum_no))
 	Tema.birincil_yap(dene)
 	icerik.add_child(dene)
@@ -641,8 +655,8 @@ func _izlenmis_bolum_sonu() -> void:
 func _siparisi_teslim_et() -> void:
 	_siparis_bitti = true
 	var sinir := Siparisler.sinir(_siparis)
-	Genel.bolum_bitti(bolum_no, bolum.hamle)  # bölüm de bitmiş sayılır (rekor ve sonraki bölüm)
-	var sonuc := Siparisler.teslim_et(Genel.ilerleme, Genel.aktif_siparis, bolum.hamle,
+	Genel.bolum_bitti(bolum_no, _hamle())  # bölüm de bitmiş sayılır (rekor ve sonraki bölüm)
+	var sonuc := Siparisler.teslim_et(Genel.ilerleme, Genel.aktif_siparis, _hamle(),
 			RandomNumberGenerator.new())
 	var kazanc: int = sonuc["bahsis"]
 	Genel.sabri_bitenler = sonuc["gidenler"]
@@ -656,7 +670,7 @@ func _siparisi_teslim_et() -> void:
 	baslik.add_child(Tema.yazi(tr("Sipariş teslim edildi!"), KIRMIZI, 16, true))
 	icerik.add_child(baslik)
 	icerik.add_child(_musteri_satiri(tr("Ellerine sağlık, tam istediğim gibi!")))
-	icerik.add_child(Tema.yazi(tr("%d hamle (sınır: %d)") % [bolum.hamle, sinir], KONTUR))
+	icerik.add_child(Tema.yazi(tr("%d hamle (sınır: %d)") % [_hamle(), sinir], KONTUR))
 	icerik.add_child(Tema.yazi(tr("+%d bahşiş") % kazanc, FESLEGEN_YESILI, 12, true))
 	var tahta := Tema.dugme(tr("Sipariş tahtası"), func(): Genel.ekrana_git(Genel.SIPARISLER))
 	Tema.birincil_yap(tahta)
@@ -692,7 +706,7 @@ func _musteri_gitti() -> void:
 ## Düzenleyicide yapılan ya da paylaşılan bölüm bitti: yıldız yok; hamle sayısı, varsa yapanın rekoru.
 func _ozel_bolum_sonu() -> void:
 	var yapanin: int = Bolumler.ozel.get("en_kisa", 0)
-	Genel.bolum_bitti(bolum_no, bolum.hamle)
+	Genel.bolum_bitti(bolum_no, _hamle())
 	var icerik := _pencereyi_bosalt()
 	var baslik := HBoxContainer.new()
 	baslik.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -700,12 +714,12 @@ func _ozel_bolum_sonu() -> void:
 	baslik.add_child(_pismis_pizza())
 	baslik.add_child(Tema.yazi(tr("Pizza pişti!"), KIRMIZI, 16, true))
 	icerik.add_child(baslik)
-	icerik.add_child(Tema.yazi(tr("%d hamle") % bolum.hamle, KONTUR))
+	icerik.add_child(Tema.yazi(tr("%d hamle") % _hamle(), KONTUR))
 	if Genel.ozel_kendi:
 		icerik.add_child(Tema.yazi(tr("Artık bu mutfağı paylaşabilirsin."), FESLEGEN_YESILI))
 	elif yapanin > 0:
-		var metin := tr("Yapanı geçtin! (onun: %d)") if bolum.hamle < yapanin \
-				else (tr("Yapanla berabere: %d") if bolum.hamle == yapanin else tr("Yapan %d hamlede yaptı."))
+		var metin := tr("Yapanı geçtin! (onun: %d)") if _hamle() < yapanin \
+				else (tr("Yapanla berabere: %d") if _hamle() == yapanin else tr("Yapan %d hamlede yaptı."))
 		icerik.add_child(Tema.yazi(metin % yapanin, FESLEGEN_YESILI))
 	var don := Tema.dugme(tr("Düzenleyiciye dön"), func(): Genel.ekrana_git(Genel.DUZENLEYICI))
 	Tema.birincil_yap(don)
@@ -784,6 +798,11 @@ func _process(delta: float) -> void:
 		isleme["zaman"] += delta
 	if not _ipucu.is_empty():
 		_ipucu["zaman"] += delta
+	if _bedel_zamani >= 0.0:
+		_bedel_zamani += delta
+		if _bedel_zamani > 1.0:
+			_bedel_zamani = -1.0
+		queue_redraw()
 	_islemeler = _islemeler.filter(func(i: Dictionary) -> bool: return i["zaman"] < ISLEME_SURESI)
 	_sarsinti = maxf(_sarsinti - delta, 0.0)
 	_yerler.ilerlet(bolum, delta)
@@ -1195,11 +1214,16 @@ func _sag_ustu_ciz() -> void:
 	var sag := EKRAN.x - 32
 	draw_string(Tema.baslik_yazisi(), Vector2(sag - 160, 16),
 			_bolum_basligi(), HORIZONTAL_ALIGNMENT_RIGHT, 160, 11, UN_BEYAZI)
-	_yazi_ciz(Vector2(sag - 100, 29), tr("Hamle: %d") % bolum.hamle, PEYNIR_SARISI,
+	_yazi_ciz(Vector2(sag - 100, 29), tr("Hamle: %d") % _hamle(), PEYNIR_SARISI,
 			HORIZONTAL_ALIGNMENT_RIGHT, 100)
+	if _bedel_zamani >= 0.0:  # ipucunun bedeli: sayacın solundan yukarı uçup söner
+		var renk := KIRMIZI.lightened(0.45)
+		renk.a = 1.0 - _bedel_zamani * _bedel_zamani
+		_yazi_ciz(Vector2(sag - 150, 29 - 10 * _bedel_zamani), "+%d" % Ipucu.BEDEL, renk,
+				HORIZONTAL_ALIGNMENT_RIGHT, 40)
 	if not _siparis.is_empty():
 		# Siparişte: duraklat düğmesinin altında müşteri ve kalan hamle (haritaların hiç girmediği şeritte).
-		var kalan := maxi(Siparisler.sinir(_siparis) - bolum.hamle, 0)
+		var kalan := maxi(Siparisler.sinir(_siparis) - _hamle(), 0)
 		var renk := KIRMIZI.lightened(0.25) if kalan <= AZ_KALDI else UN_BEYAZI
 		var serit := Rect2(EKRAN.x - 30, 30, 26, 60)
 		var yuz: Texture2D = _musteri_resmi

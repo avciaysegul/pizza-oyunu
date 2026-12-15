@@ -114,6 +114,7 @@ const INGILIZCE := {
 	"Mutfak kodunu buraya yapıştır:": "Paste the kitchen code here:",
 	"Yüklendi!": "Loaded!",
 	"Geçerli bir kayıt kodu yok": "No valid save code",
+	"%d ipucu: +%d hamle": "%d hints: +%d moves",
 	# Bölüm düzenleyici
 	"Mutfağını kur": "Build a kitchen",
 	"Pişir ve dene": "Bake and try",
