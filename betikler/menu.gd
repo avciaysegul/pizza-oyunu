@@ -16,8 +16,8 @@ const Siparisler := preload("res://betikler/siparisler.gd")
 const Dukkan := preload("res://betikler/dukkan.gd")
 const Bolumler := preload("res://betikler/bolumler.gd")
 
-const KAPI_BEKLEME := 0.5  # saniye: ekran açıldıktan sonra kapı açılmadan önce
-const KAPI_SURESI := 0.7
+const KAPI_BEKLEME := 1.0  # saniye: ekran açıldıktan sonra kapı açılmadan önce (kapalı kapı görünsün)
+const KAPI_SURESI := 0.9
 const BALON_BEKLEME := 0.25  # saniye: aşçının konuşma balonu belirmeden önce
 const GULME_SURESI := 1.5  # saniye: aşçı bu sürede üç kez "ha" diye zıplar
 const ASCI_YERI := Rect2(74, 148, 60, 60)  # vitrindeki aşçı çizimi
