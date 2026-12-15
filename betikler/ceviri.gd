@@ -124,7 +124,6 @@ const INGILIZCE := {
 	"Satın al: %d": "Buy: %d",
 	"BAHŞİŞ": "TIPS",
 	"Önde": "Out front",
-	"Miyav!": "Meow!",
 	"Sarımsak örgüsü": "Garlic braid",
 	"Vitrinin köşesinde asılı sarımsaklar.": "Garlic hanging in the corner of the window.",
 	"Kapı çanı": "Door bell",

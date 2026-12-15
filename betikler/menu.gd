@@ -18,7 +18,6 @@ const Bolumler := preload("res://betikler/bolumler.gd")
 
 const KAPI_BEKLEME := 0.5  # saniye: ekran açıldıktan sonra kapı açılmadan önce
 const KAPI_SURESI := 0.7
-const MIYAV_SURESI := 1.3  # saniye: kedinin "Miyav!" balonu
 const BALON_BEKLEME := 0.25  # saniye: aşçının konuşma balonu belirmeden önce
 const GULME_SURESI := 1.5  # saniye: aşçı bu sürede üç kez "ha" diye zıplar
 const ASCI_YERI := Rect2(74, 148, 60, 60)  # vitrindeki aşçı çizimi
@@ -61,7 +60,6 @@ var _kapi := 0.0:  # 0 kapalı, 1 açık
 		_kapi = deger
 		queue_redraw()
 var _balon := 0.0  # aşçının konuşma balonu: 0 görünmez, 1 tam
-var _miyav := -1.0  # kedinin "Miyav!" balonunun yaşı (saniye); -1: balon yok
 var _fare_kedide := false
 var _selam := ""  # _ready'de, dil ayarı uygulandıktan sonra seçilir
 var _dugmeler: VBoxContainer  # kapının ardında: Oyuna başla, Ayarlar, Çıkış
@@ -212,14 +210,9 @@ func _process(delta: float) -> void:
 	if ustunde and not _fare_ascida:
 		_gul()
 	_fare_ascida = ustunde
-	# Fare ya da parmak kediye gelince kedi miyavlar.
-	if _miyav >= 0.0:
-		_miyav += delta
-		if _miyav > MIYAV_SURESI:
-			_miyav = -1.0
+	# Fare ya da parmak kediye her gelişinde kedi miyavlar (kaydettiğimiz kedi sesi).
 	var kedide := _cizimler.has("kedi") and _kedi_yeri().grow(2).has_point(get_local_mouse_position())
 	if kedide and not _fare_kedide:
-		_miyav = 0.0
 		Ses.cal("miyav")
 	_fare_kedide = kedide
 	queue_redraw()
@@ -228,35 +221,6 @@ func _process(delta: float) -> void:
 ## Kedinin menüdeki yeri: saksı varsa onun yanına kayar.
 func _kedi_yeri() -> Rect2:
 	return Rect2(446 if Dukkan.yerinde_mi(Genel.ilerleme, "saksi") else 430, ZEMIN_Y - 22, 30, 30)
-
-
-## Kedinin başının üstünde "Miyav!" balonu: pıt diye büyür, biraz durur, söner.
-func _miyav_balonu(kedi: Rect2) -> void:
-	if _miyav < 0.0:
-		return
-	var buyu := clampf(_miyav / 0.18, 0.0, 1.0)
-	var olcek := buyu + sin(buyu * PI) * 0.18
-	var a := clampf((MIYAV_SURESI - _miyav) / 0.3, 0.0, 1.0)
-	var font := Tema.baslik_yazisi()
-	var yazi := tr("Miyav!")
-	var en := font.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 12
-	var uc := kedi.position + Vector2(kedi.size.x * 0.45, 2)  # kuyruğun ucu: kedinin başı
-	var orta := Vector2(minf(uc.x - 6, size.x - en / 2 - 3), uc.y - 18)
-	draw_set_transform(uc, 0.0, Vector2.ONE * olcek)
-	var o := orta - uc
-	var kutu := Rect2(o - Vector2(en / 2, 9), Vector2(en, 16))
-	var kuyruk := PackedVector2Array([Vector2(o.x + 2, kutu.end.y - 1), Vector2(o.x + 9, kutu.end.y - 1), Vector2(0, 0)])
-	var stil := StyleBoxFlat.new()
-	stil.bg_color = Color(KREM, a)
-	stil.border_color = Color(KONTUR, a)
-	stil.set_border_width_all(1)
-	stil.set_corner_radius_all(7)
-	stil.draw(get_canvas_item(), kutu)
-	draw_colored_polygon(kuyruk, Color(KREM, a))
-	draw_polyline(PackedVector2Array([kuyruk[0], kuyruk[2], kuyruk[1]]), Color(KONTUR, a), 1.0)
-	draw_string(font, Vector2(kutu.position.x, kutu.position.y + 12), yazi, HORIZONTAL_ALIGNMENT_CENTER, kutu.size.x, 10,
-			Color(KIRMIZI, a))
-	draw_set_transform(Vector2.ZERO)
 
 
 func _gul() -> void:
@@ -340,7 +304,6 @@ func _draw() -> void:
 			draw_circle(Vector2(64, 90), 5.5, ALTIN)
 			draw_line(Vector2(59, 91), Vector2(69, 91), KONTUR, 1.5)
 			draw_set_transform(Vector2.ZERO)
-		_miyav_balonu(kedi)
 
 
 ## Tentenin altında sarkan renkli ampuller; yavaşça sırayla parlar.
