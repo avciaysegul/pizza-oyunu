@@ -145,6 +145,7 @@ var _sure := 0.0  # istatistiğe henüz yazılmamış oynama süresi (saniye)
 var _geri_sarma := -1.0  # geri alma çizgilerinin yaşı (saniye); -1 ise yok
 var _son_geri := -10.0  # son geri almanın _zaman'ı
 var _geri_perdesi := 1.0  # art arda geri aldıkça iner: bant geri sarılıyormuş gibi
+var _ipucu_dugmesi: Button  # kendi mutfağında (düzenleyiciden) gizli: oradaki haritaların çözümü bilinmez
 var _kok: Control  # menülerin katmanı; başarım şeritleri de buraya
 var _ipucu_sayisi := 0  # bu denemede alınan ipucu: her biri Ipucu.BEDEL hamle sayılır
 var _bedel_zamani := -1.0  # sayacın yanında uçan "+3" yazısının yaşı; görünmüyorsa eksi
@@ -169,9 +170,9 @@ func _ready() -> void:
 	katman.add_child(kok)
 	kok.add_child(_duraklat_dugmesi())
 	# Alt köşelerde, başparmağın yetiştiği yerde: geri al ve baştan başla (Z ve R tuşlarının işi).
-	_kose_dugmesi(kok, tr("Geri al"), tr("Hamleyi geri al (Z)"), KEY_Z, false)
-	_kose_dugmesi(kok, tr("Baştan"), tr("Bölümü baştan başlat (R)"), KEY_R, true)
-	_kose_dugmesi(kok, tr("İpucu"), tr("Sıradaki hamleyi göster (H). Her ipucu %d hamle sayılır.") % Ipucu.BEDEL,
+	var _g := _kose_dugmesi(kok, tr("Geri al"), tr("Hamleyi geri al (Z)"), KEY_Z, false)
+	var _b := _kose_dugmesi(kok, tr("Baştan"), tr("Bölümü baştan başlat (R)"), KEY_R, true)
+	_ipucu_dugmesi = _kose_dugmesi(kok, tr("İpucu"), tr("Sıradaki hamleyi göster (H). Her ipucu %d hamle sayılır.") % Ipucu.BEDEL,
 			KEY_H, false, 1)
 	_duraklatma = Tema.pencere()
 	_duraklatma.hide()
@@ -189,6 +190,7 @@ func _ready() -> void:
 func _bolumu_yukle(no: int) -> void:
 	_sureyi_yaz()
 	bolum_no = no
+	_ipucu_dugmesi.visible = Bolumler.cozum(no) != ""
 	_say("deneme")
 	Genel.secili_bolum = no
 	bolum = Bolumler.yukle(no)
@@ -554,7 +556,7 @@ func _duraklat_dugmesi() -> Button:
 
 
 ## Alt köşedeki küçük düğme (geri al, baştan). Odak almaz: ok tuşları aşçıyı yürütmeye devam etsin.
-func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: bool, kat := 0) -> void:
+func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: bool, kat := 0) -> Button:
 	var d := Tema.dugme(metin, func():
 		if _izlenen != "":
 			_izlenen = ""
@@ -568,6 +570,7 @@ func _kose_dugmesi(kok: Control, metin: String, ipucu: String, tus: Key, sagda: 
 	kok.add_child(d)
 	d.size = d.get_combined_minimum_size()
 	d.position = Vector2(EKRAN.x - 4 - d.size.x if sagda else 4.0, EKRAN.y - 4 - d.size.y - kat * (d.size.y + 4))
+	return d
 
 
 ## Duraklatma penceresini bölüme göre yeniden kurar ve açar: devam, baştan, bölüm seçimi,
