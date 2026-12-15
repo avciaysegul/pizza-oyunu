@@ -47,14 +47,15 @@ func _ready() -> void:
 		_calarlar.append(calar)
 	_muzik_calar = AudioStreamPlayer.new()
 	_muzik_calar.bus = MUZIK_KANALI
-	# Web'de varsayılan "örnek" (sample) çalma döngüyü tutmuyor: müzik bir kez çalıp susuyordu. Godot'nun
-	# kendi karıştırıcısıyla (stream) çalınca döngü ve kanal düzeyi her yerde aynı çalışır.
-	_muzik_calar.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	# Web'de müzik tarayıcının kendi ses motoruyla (sample) çalar: oyunun karesi ağırlaşsa da takılmaz.
+	# Godot'nun karıştırıcısıyla (stream) çalınca, tek iş parçacıklı web sürümünde her ağır karede
+	# ses de kesilip cızırdıyordu. Tarayıcı OGG'nin döngüsünü tutmadığı için biten müzik baştan başlar.
+	_muzik_calar.finished.connect(_muzik_calar.play)
 	add_child(_muzik_calar)
 	_ortam_calar = AudioStreamPlayer.new()
 	_ortam_calar.bus = EFEKT_KANALI
 	_ortam_calar.volume_db = ORTAM_DB
-	_ortam_calar.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	_ortam_calar.finished.connect(_ortam_calar.play)
 	add_child(_ortam_calar)
 
 	Ceviri.yukle()
@@ -67,8 +68,14 @@ func _ready() -> void:
 		muzigi_baslat()
 
 
+## Telefonda bu sesler çalınca kısa bir titreşim de olur (milisaniye): düğmeye basmak, duvara çarpmak.
+const TITRESIMLER := {"tik": 8, "carpma": 35}
+
+
 ## perde 0 değilse sesin perdesi odur (1 asıl perde); değilse PERDESI_DEGISEN sesler rastgele oynar.
 func cal(ad: String, perde := 0.0) -> void:
+	if TITRESIMLER.has(ad) and DisplayServer.is_touchscreen_available():
+		Input.vibrate_handheld(TITRESIMLER[ad])  # telefonda dokunuşu parmakta da hissettirir
 	var akis := _akis(ad)
 	if akis == null:
 		return
