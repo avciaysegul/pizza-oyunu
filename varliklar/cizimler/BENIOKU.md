@@ -27,7 +27,12 @@ bir şekil çizer, yani çizimler birer birer değiştirilebilir.
 | `pesto.png`, `bbq.png`, `parmesan.png`, `gorgonzola.png`, `beyaz_peynir.png`, `salam.png`, `jambon.png`, `tavuk.png`, `ton.png`, `karides.png`, `kavurma.png`, `pastirma.png`, `sogan.png`, `ananas.png`, `roka.png`, `jalapeno.png`, `ispanak.png`, `yumurta.png`, `patlican.png`, `enginar.png` | 19-50. bölümlerin işlenmiş malzemeleri; pesto ve barbekü sosu kırmızı sosun yerine tabana sürülür |
 | `blok_parmesan.png`, `blok_beyaz_peynir.png` (rendeye), `butun_salam.png`, `butun_jalapeno.png`, `butun_patlican.png`, `butun_enginar.png` (bıçağa), `butun_sogan.png`, `butun_ananas.png`, `butun_karides.png` (soyacağa), `butun_yumurta.png`, `butun_tavuk.png` (tavaya) | 19-50. bölümlerin işlenmemiş malzemeleri |
 | `ustu_pesto.png` ... `ustu_enginar.png` | Yeni malzemelerin pizzadaki görünüşü |
+| `izgara.png`, `havan.png` | 51-100. bölümlerin istasyonları: ızgarada köfte ve sosis pişer, havanda sarımsak ezilir |
+| `kiyma.png`, `kofte.png`, `sosis.png`, `hindi.png`, `pepperoni.png`, `kasar.png`, `cheddar.png`, `bufala.png`, `ricotta.png`, `kabak.png`, `brokoli.png`, `kurudomates.png`, `kozbiber.png`, `sarimsak.png`, `kirmizisogan.png`, `somon.png`, `kalamar.png`, `midye.png`, `ancuez.png` | 51-100. bölümlerin işlenmiş malzemeleri |
+| `blok_kasar.png`, `blok_cheddar.png` (rendeye), `butun_midye.png` (soyacağa), `cig_kiyma.png` (tavaya), `cig_kofte.png`, `cig_sosis.png` (ızgaraya), `butun_sarimsak.png` (havana) | 51-100. bölümlerin işlenmemiş malzemeleri |
+| `ustu_kiyma.png` ... `ustu_ancuez.png` | Bu malzemelerin pizzadaki görünüşü |
 
+51-100. bölümlerinkiler `araclar/cizim/yuz_pizza_malzemeleri.py` ile (Pillow gerekir).
 Yeni malzemelerin çizimleri `araclar/cizim/yeni_malzemeler.py` ile üretildi
 (`python yeni_malzemeler.py <klasör> onizleme.png`; çizim yardımcıları `araclar/cizim/ciz.py`'de).
 

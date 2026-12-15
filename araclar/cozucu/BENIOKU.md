@@ -45,7 +45,7 @@ GitHub'da "Bölümleri doğrula" işi bölümler ya da kurallar her değiştiği
 Haritayı elle denemek yerine üreticiye de kurdurabilirsiniz. Üretici, birbirine değen küçük
 dikdörtgenleri oyarak rastgele mutfaklar kurar; her birinin önce çözülüp çözülemediğine bakar (yalnızca
 itişleri sayan hızlı bir aramayla), çözülenlerin en kısa çözümünü bulur ve istenen aralıktakileri yazar.
-19-50. bölümlerin haritaları böyle bulundu.
+19-100. bölümlerin haritaları böyle bulundu.
 
 ```
 go run . -uret -tas spNS -tarif sos,peynir,sogan -bos 18 -lo 20 -hi 35

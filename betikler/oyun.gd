@@ -95,7 +95,29 @@ const MALZEME_RENKLERI := {
 	"feslegen": Color("2e8b3a"),
 	"roka": Color("3c7d26"),
 	"parmesan": Color("f3dc8c"),
+	"kiyma": Color("7a4a32"),
+	"kofte": Color("6b3b26"),
+	"sosis": Color("c9714a"),
+	"hindi": Color("e8b0a0"),
+	"pepperoni": Color("b8321f"),
+	"kasar": Color("f7d774"),
+	"cheddar": Color("f29b2a"),
+	"bufala": Color("fdfdf6"),
+	"ricotta": Color("f6f1e3"),
+	"kabak": Color("6a9a3a"),
+	"brokoli": Color("3d7a2a"),
+	"kurudomates": Color("9b2a1e"),
+	"kozbiber": Color("d0402a"),
+	"sarimsak": Color("f3ecd8"),
+	"kirmizisogan": Color("8e3b6e"),
+	"somon": Color("f49a6c"),
+	"kalamar": Color("f1e6d2"),
+	"midye": Color("3a3550"),
+	"ancuez": Color("7d6a5c"),
 }
+
+## Kendi sesi olmayan istasyonlar: ızgara tava gibi cızırdar, havan bıçak gibi vurur.
+const ISTASYON_SESLERI := {Bolum.IZGARA: "tava", Bolum.HAVAN: "bicak"}
 
 ## İşlenmemiş malzemelerin işlenmiş hâli: rengini ve harfini ondan alır, kare çizilir.
 const HAMLAR := {
@@ -116,6 +138,13 @@ const HAMLAR := {
 	"butun_karides": "karides",
 	"butun_yumurta": "yumurta",
 	"butun_tavuk": "tavuk",
+	"blok_kasar": "kasar",
+	"blok_cheddar": "cheddar",
+	"butun_midye": "midye",
+	"cig_kiyma": "kiyma",
+	"cig_kofte": "kofte",
+	"cig_sosis": "sosis",
+	"butun_sarimsak": "sarimsak",
 }
 
 var bolum_no := 1
@@ -445,7 +474,7 @@ func _hamle_yap(yon: Vector2i) -> void:
 		Bolum.Sonuc.ISLENDI:
 			var isleyen := _isleyen_istasyon(onceki)
 			_islemeler.append({"kare": _islenen_kare(onceki), "tur": isleyen, "zaman": 0.0})
-			Ses.cal(isleyen)
+			Ses.cal(ISTASYON_SESLERI.get(isleyen, isleyen))
 			if isleyen == Bolum.TAVA and bolum.malzemeler.get(_islemeler[-1]["kare"]) == "yumurta":
 				Ses.cal("yumurta")  # önce kabuk çatlar, sonra tava cızırdar
 		Bolum.Sonuc.COPE_ATILDI:
@@ -564,7 +593,8 @@ func _ipucunu_ciz() -> void:
 func _isleyen_istasyon(onceki: Dictionary) -> String:
 	for kare in bolum.malzemeler:
 		var tur := bolum.istasyon(kare)
-		if tur in [Bolum.RENDE, Bolum.BICAK, Bolum.SOYACAK, Bolum.TAVA] and onceki.get(kare) != bolum.malzemeler[kare]:
+		if tur in [Bolum.RENDE, Bolum.BICAK, Bolum.SOYACAK, Bolum.TAVA, Bolum.IZGARA, Bolum.HAVAN] \
+				and onceki.get(kare) != bolum.malzemeler[kare]:
 			return tur
 	return Bolum.RENDE
 
@@ -1053,7 +1083,7 @@ func _islemeleri_ciz() -> void:
 					var dus := m + Vector2(yan * (4.0 + 12.0 * bas), -2.0 + 14.0 * bas * bas)
 					var a := Color(kabuk, 1.0 - clampf((t - 0.6) / 0.4, 0.0, 1.0))
 					draw_arc(dus, 3.0, bas * 5.0 * yan, bas * 5.0 * yan + PI * 1.3, 8, a, 2.0)
-			Bolum.TAVA:
+			Bolum.TAVA, Bolum.IZGARA:
 				var gorunur := 1.0 - clampf((t - 0.7) / 0.3, 0.0, 1.0)
 				if ad == "yumurta" and t < 0.75:
 					# Kabuğun iki yarısı ayrılıp yanlara düşer.
@@ -1082,7 +1112,7 @@ func _islemeleri_ciz() -> void:
 					var d := clampf(t * 1.5 - i * 0.08, 0.0, 1.0)
 					var yer := m + Vector2(-6 + i * 2.4, 4 + 12.0 * d * d)
 					draw_line(yer, yer + Vector2(1.5, 2.5), Color(renk, 1.0 - t), 1.5)
-			Bolum.BICAK:
+			Bolum.BICAK, Bolum.HAVAN:
 				var in_ := absf(sin(t * TAU * 1.5)) * (1.0 - t)
 				draw_line(m + Vector2(-7, -10 + 6 * in_), m + Vector2(7, -10 + 6 * in_), Color(METAL, 1.0 - t), 2.5)
 				for i in 4:
@@ -1102,7 +1132,7 @@ func _sarsinti_kaymasi() -> Vector2:
 
 func _cizimleri_yukle() -> void:
 	var adlar := ["zemin_kirmizi", "zemin_beyaz", "duvar", "yagli", "firin", "asci", "hamur", "kedi",
-			Bolum.RENDE, Bolum.BICAK, Bolum.SOYACAK, Bolum.TAVA, Bolum.COP]
+			Bolum.RENDE, Bolum.BICAK, Bolum.SOYACAK, Bolum.TAVA, Bolum.IZGARA, Bolum.HAVAN, Bolum.COP]
 	adlar.append_array(MALZEME_RENKLERI.keys())
 	adlar.append_array(HAMLAR.keys())
 	for ad in MALZEME_RENKLERI:

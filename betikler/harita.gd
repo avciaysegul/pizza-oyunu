@@ -12,7 +12,13 @@ extends RefCounted
 ##   W blok parmesan   Y blok beyaz peynir (rendeye)   E bütün salam   Q bütün jalapeño
 ##   L bütün patlıcan   O bütün enginar (bıçağa)   N bütün soğan   H bütün ananas
 ##   J kabuklu karides (soyacağa)   X çiğ yumurta   A çiğ tavuk (tavaya)
-##   R rende   B bıçak   S soyacak   V tava   C çöp kutusu   ~ yağlı zemin
+##   5 kıyma   6 köfte   7 sosis   8 hindi füme   9 pepperoni   ! kaşar   $ cheddar   % bufala
+##   & ricotta   * kabak   + brokoli   - kurutulmuş domates   / közlenmiş biber   ; ezilmiş sarımsak
+##   < kırmızı soğan   > somon   ? kalamar   ^ midye   _ ançüez
+##   { blok kaşar   } blok cheddar (rendeye)   | kabuklu midye (soyacağa)   ( çiğ kıyma (tavaya)
+##   ) çiğ köfte   ` çiğ sosis (ızgaraya)   = sarımsak başı (havana)
+##   R rende   B bıçak   S soyacak   V tava   I ızgara   0 havan   C çöp kutusu   ~ yağlı zemin
+##   (Harflerin hepsi ASCII: araclar/cozucu haritayı bayt bayt okur. [ ] ve " kullanılmaz.)
 ##   K kedi   : kedinin yolu (boş zemin). Kedinin karesi ve ona bağlı : kareleri dallanmayan bir yol
 ##   olmalı; kedi önce yolun okuma sırasında (yukarıdan aşağı, soldan sağa) ilk gelen ucundan
 ##   uzaklaşan yöne yürür: düz bir yolda sağa ya da aşağıya.
@@ -71,6 +77,32 @@ const MALZEMELER := {
 	"J": "butun_karides",
 	"X": "butun_yumurta",
 	"A": "butun_tavuk",
+	"5": "kiyma",
+	"6": "kofte",
+	"7": "sosis",
+	"8": "hindi",
+	"9": "pepperoni",
+	"!": "kasar",
+	"$": "cheddar",
+	"%": "bufala",
+	"&": "ricotta",
+	"*": "kabak",
+	"+": "brokoli",
+	"-": "kurudomates",
+	"/": "kozbiber",
+	";": "sarimsak",
+	"<": "kirmizisogan",
+	">": "somon",
+	"?": "kalamar",
+	"^": "midye",
+	"_": "ancuez",
+	"{": "blok_kasar",
+	"}": "blok_cheddar",
+	"|": "butun_midye",
+	"(": "cig_kiyma",
+	")": "cig_kofte",
+	"`": "cig_sosis",
+	"=": "butun_sarimsak",
 }
 
 const ISTASYONLAR := {
@@ -78,6 +110,8 @@ const ISTASYONLAR := {
 	"B": Bolum.BICAK,
 	"S": Bolum.SOYACAK,
 	"V": Bolum.TAVA,
+	"I": Bolum.IZGARA,
+	"0": Bolum.HAVAN,
 	"C": Bolum.COP,
 }
 

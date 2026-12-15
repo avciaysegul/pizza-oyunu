@@ -29,19 +29,21 @@ const GECMIS_SINIRI := 50
 const KARE := 22
 const IZGARA_YERI := Vector2(10, 34)
 const PALET_YERI := Vector2(290, 34)
-const PALET_KARE := 18
-const PALET_SUTUN := 10
+const PALET_KARE := 16
+const PALET_SUTUN := 11  # 88 kutu: 8 satır
 const KOD_ONEKI := "PZ1."
 const KONTUR := Color("2b1d16")
 const SECILI := Color("ffd23f")
 
 ## Paletin ilk satırları: zemin ve araçlar. Arkasından Harita.MALZEMELER'in hepsi gelir.
-const ARACLAR := ["#", ".", "@", "D", "F", "~", "R", "B", "S", "V", "C", "K", ":"]
+const ARACLAR := ["#", ".", "@", "D", "F", "~", "R", "B", "S", "V", "I", "0", "C", "K", ":"]
 const ARAC_CIZIMLERI := {"#": "duvar", ".": "zemin_beyaz", "@": "asci", "D": "hamur", "F": "firin",
-		"~": "yagli", "R": Bolum.RENDE, "B": Bolum.BICAK, "S": Bolum.SOYACAK, "V": Bolum.TAVA, "C": Bolum.COP,
+		"~": "yagli", "R": Bolum.RENDE, "B": Bolum.BICAK, "S": Bolum.SOYACAK, "V": Bolum.TAVA, "I": Bolum.IZGARA,
+		"0": Bolum.HAVAN, "C": Bolum.COP,
 		"K": "kedi"}
 const ARAC_ADLARI := {"#": "Duvar", ".": "Zemin", "@": "Aşçı", "D": "Hamur", "F": "Fırın", "~": "Yağlı zemin",
-		"R": "Rende", "B": "Bıçak", "S": "Soyacak", "V": "Tava", "C": "Çöp", "K": "Kedi", ":": "Kedi yolu"}
+		"R": "Rende", "B": "Bıçak", "S": "Soyacak", "V": "Tava", "I": "Izgara", "0": "Havan", "C": "Çöp", "K": "Kedi",
+		":": "Kedi yolu"}
 ## Zorluk tahmini: yapanın hamle sayısı kitaptaki bölümlerin en kısa çözümleri arasında nereye düşüyor.
 const ZORLUKLAR := [[0.25, "Kolay"], [0.5, "Orta"], [0.8, "Zor"], [1.01, "Çok zor"]]
 
@@ -93,8 +95,8 @@ func _ready() -> void:
 	_durum = Tema.yazi("", Tema.UN_BEYAZI, 9)
 	_durum.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_durum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_durum.position = Vector2(PALET_YERI.x, 194)
-	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 44)
+	_durum.position = Vector2(PALET_YERI.x, 214)
+	_durum.size = Vector2(PALET_SUTUN * PALET_KARE, 24)
 	if dokunmatik:  # sağ taraf palete ve düğmelere gitti: durum ızgaranın altında
 		_durum.position = Vector2(10, 214)
 		_durum.size = Vector2(GENISLIK * KARE, 20)
@@ -123,7 +125,7 @@ func _ready() -> void:
 		var yon: Vector2i = satir[1]
 		var kutu := HBoxContainer.new()
 		kutu.add_theme_constant_override("separation", 6)
-		kutu.position = Vector2(PALET_YERI.x, 142 + yon.y * 25)  # satırlar üst üste binmesin
+		kutu.position = Vector2(PALET_YERI.x, 166 + yon.y * 25)  # paletin altında; satırlar üst üste binmesin
 		if dokunmatik:  # sayfa düğmelerinin altında, parmak boyunda
 			kutu.position = Vector2(_palet_yeri.x, 168 + yon.y * 34)
 		add_child(kutu)

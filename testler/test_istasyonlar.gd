@@ -70,6 +70,26 @@ func test_yeni_bloklar_rendelenir_yeni_butunler_dilimlenir() -> void:
 		esit(b.malzemeler, {Vector2i(3, 1): cift[2]}, cift[2])
 
 
+func test_izgara_havan_ve_51_100_bolumlerin_hamlari() -> void:
+	for uclu in [[")", "I", "kofte", Bolum.IZGARA], ["`", "I", "sosis", Bolum.IZGARA], ["=", "0", "sarimsak", Bolum.HAVAN],
+			["(", "V", "kiyma", Bolum.TAVA], ["{", "R", "kasar", Bolum.RENDE], ["}", "R", "cheddar", Bolum.RENDE],
+			["|", "S", "midye", Bolum.SOYACAK]]:
+		var b := _bolum("@%s%s." % [uclu[0], uclu[1]])
+		esit(b.hamle_yap(SAG), Bolum.Sonuc.ISLENDI, uclu[2])
+		esit(b.malzemeler, {Vector2i(3, 1): uclu[2]}, "%s istasyonun üstünde" % uclu[2])
+		esit(b.istasyon(Vector2i(3, 1)), uclu[3], "%s yerinde" % uclu[3])
+		esit(b.asci, Vector2i(2, 1), "%s: aşçı malzemenin eski yerine geçer" % uclu[2])
+
+
+func test_izgaraya_ve_havana_uygun_olmayan_itilemez() -> void:
+	for satir in ["@MI.", "@(I.", "@)0.", "@=I.", "@6I.", "@;0.", "@PI.", "@X0.", "@)V.", "@=B."]:
+		var b := _bolum(satir)
+		esit(b.hamle_yap(SAG), Bolum.Sonuc.GECERSIZ, satir)
+	for harf in ["I", "0"]:
+		var b := _bolum("@%s." % harf)
+		esit(b.hamle_yap(SAG), Bolum.Sonuc.GECERSIZ, "%s: aşçı istasyona yürüyemez" % harf)
+
+
 func test_uygun_olmayan_malzeme_istasyona_itilemez() -> void:
 	for satir in ["@MR.", "@UR.", "@pR.", "@sR.", "@PB.", "@mB.", "@uB.", "@sB.", "@NB.", "@XS.", "@AS.",
 			"@NV.", "@MV.", "@PS.", "@nS.", "@4V.", "@aV."]:

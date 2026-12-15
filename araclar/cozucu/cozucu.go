@@ -20,30 +20,37 @@ var ADLAR = map[byte]string{
 	'E': "butun_salam", 'Q': "butun_jalapeno", 'L': "butun_patlican", 'O': "butun_enginar",
 	'N': "butun_sogan", 'H': "butun_ananas", 'J': "butun_karides",
 	'X': "butun_yumurta", 'A': "butun_tavuk",
+	'5': "kiyma", '6': "kofte", '7': "sosis", '8': "hindi", '9': "pepperoni", '!': "kasar", '$': "cheddar", '%': "bufala", '&': "ricotta", '*': "kabak", '+': "brokoli", '-': "kurudomates", '/': "kozbiber", ';': "sarimsak", '<': "kirmizisogan", '>': "somon", '?': "kalamar", '^': "midye", '_': "ancuez",
+	'{': "blok_kasar", '}': "blok_cheddar", '|': "butun_midye", '(': "cig_kiyma", ')': "cig_kofte", '`': "cig_sosis", '=': "butun_sarimsak",
 }
 
 // İstasyonlar (betikler/bolum.gd ISLEMLER ile aynı): harf -> ham -> işlenmiş.
 var ISLEMLER = map[byte]map[string]string{
-	'R': {"blok_peynir": "peynir", "blok_parmesan": "parmesan", "blok_beyaz_peynir": "beyaz_peynir"},
+	'R': {"blok_peynir": "peynir", "blok_parmesan": "parmesan", "blok_beyaz_peynir": "beyaz_peynir",
+		"blok_kasar": "kasar", "blok_cheddar": "cheddar"},
 	'B': {"butun_mantar": "mantar", "butun_sucuk": "sucuk", "butun_zeytin": "zeytin", "butun_biber": "biber",
 		"butun_domates": "domates", "butun_salam": "salam", "butun_jalapeno": "jalapeno",
 		"butun_patlican": "patlican", "butun_enginar": "enginar"},
-	'S': {"butun_sogan": "sogan", "butun_ananas": "ananas", "butun_karides": "karides"},
-	'V': {"butun_yumurta": "yumurta", "butun_tavuk": "tavuk"},
+	'S': {"butun_sogan": "sogan", "butun_ananas": "ananas", "butun_karides": "karides", "butun_midye": "midye"},
+	'V': {"butun_yumurta": "yumurta", "butun_tavuk": "tavuk", "cig_kiyma": "kiyma"},
+	'I': {"cig_kofte": "kofte", "cig_sosis": "sosis"},
+	'0': {"butun_sarimsak": "sarimsak"},
 }
 
 var TURLER = []string{""}
 var ham = map[string]string{}
 var turNo = map[string]byte{}
 
-const TUR = 64 // en çok bu kadar malzeme türü (tarif bit maskesi uint64)
+// En çok bu kadar malzeme türü. Tarif ve hamurdakiler uint64 bit maskesi: tarife girebilen (işlenmiş)
+// türler ilk 64 numarayı alır (init); işlenmemiş bir tür hamura girerse biti 0'dır, pizza bozulur.
+const TUR = 128
 
 const BOS = 0
 
 type Harita struct {
 	w, h              int
 	duvar, firin, yag [128]bool
-	ist               [128]byte // 0, 'R', 'B', 'S', 'V', 'C'
+	ist               [128]byte // 0, 'R', 'B', 'S', 'V', 'I', '0', 'C'
 	islem             [128][TUR]byte
 	kose              [128]bool
 	tarif             uint64
@@ -283,19 +290,28 @@ type Sonuc struct {
 }
 
 func init() {
-	adlar := []string{}
-	for _, a := range ADLAR {
-		adlar = append(adlar, a)
-	}
-	sort.Strings(adlar)
-	TURLER = append(TURLER, adlar...)
-	if len(TURLER) > TUR {
-		panic("çok fazla malzeme türü")
-	}
 	for _, is := range ISLEMLER {
 		for k, v := range is {
 			ham[k] = v
 		}
+	}
+	var islenmis, hamlar []string
+	for _, a := range ADLAR {
+		if _, ok := ham[a]; ok {
+			hamlar = append(hamlar, a)
+		} else {
+			islenmis = append(islenmis, a)
+		}
+	}
+	sort.Strings(islenmis)
+	sort.Strings(hamlar)
+	TURLER = append(TURLER, islenmis...)
+	if len(TURLER) > 64 {
+		panic("tarife girebilen malzeme türü 63'ten fazla: bit maskesi yetmez")
+	}
+	TURLER = append(TURLER, hamlar...)
+	if len(TURLER) > TUR {
+		panic("çok fazla malzeme türü")
 	}
 	for i, t := range TURLER {
 		turNo[t] = byte(i)
@@ -340,7 +356,7 @@ func kurHarita(g Girdi) (*Harita, *Durum) {
 				s.hamur = p
 			case c == 'F':
 				h.firin[p] = true
-			case c == 'R' || c == 'B' || c == 'S' || c == 'V' || c == 'C':
+			case c == 'R' || c == 'B' || c == 'S' || c == 'V' || c == 'I' || c == '0' || c == 'C':
 				h.ist[p] = c
 			case c == '~':
 				h.yag[p] = true

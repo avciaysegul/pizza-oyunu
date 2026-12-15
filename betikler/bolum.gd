@@ -6,7 +6,8 @@ extends RefCounted
 ## - Aşçı duvardan ve fırından geçemez. Malzemeye ya da hamura yürüyünce onu bir kare iter; çekemez.
 ## - Malzeme yalnızca boş kareye ya da hamura itilebilir. Hamura itilen malzeme hamura eklenir;
 ##   tarifte yoksa ya da tarifteki bir malzemenin ikincisiyse pizza bozulur.
-## - Rende, bıçak, soyacak ve tava uygun malzemeyi işler (RENDE / BICAK / SOYACAK / TAVA); işlenen
+## - Rende, bıçak, soyacak, tava, ızgara ve havan uygun malzemeyi işler (RENDE / BICAK / SOYACAK / TAVA /
+##   IZGARA / HAVAN); işlenen
 ##   malzeme istasyonun üstünde kalır.
 ##   Uygun olmayan malzeme ya da istasyonda zaten bir malzeme varsa itilemez.
 ## - Çöp kutusuna itilen malzeme yok olur.
@@ -38,19 +39,28 @@ const RENDE := "rende"
 const BICAK := "bicak"
 const SOYACAK := "soyacak"
 const TAVA := "tava"
+const IZGARA := "izgara"
+const HAVAN := "havan"
 const COP := "cop"
 
 ## Her istasyonun hangi malzemeyi neye çevirdiği. Tariflerde yalnızca işlenmiş hâller bulunur.
 ## (araclar/cozucu/cozucu.go'daki ISLEMLER de aynısı olmalı.)
 const ISLEMLER := {
-	RENDE: {"blok_peynir": "peynir", "blok_parmesan": "parmesan", "blok_beyaz_peynir": "beyaz_peynir"},
+	RENDE: {
+		"blok_peynir": "peynir", "blok_parmesan": "parmesan", "blok_beyaz_peynir": "beyaz_peynir",
+		"blok_kasar": "kasar", "blok_cheddar": "cheddar",
+	},
 	BICAK: {
 		"butun_mantar": "mantar", "butun_sucuk": "sucuk", "butun_zeytin": "zeytin",
 		"butun_biber": "biber", "butun_domates": "domates", "butun_salam": "salam",
 		"butun_jalapeno": "jalapeno", "butun_patlican": "patlican", "butun_enginar": "enginar",
 	},
-	SOYACAK: {"butun_sogan": "sogan", "butun_ananas": "ananas", "butun_karides": "karides"},
-	TAVA: {"butun_yumurta": "yumurta", "butun_tavuk": "tavuk"},
+	SOYACAK: {
+		"butun_sogan": "sogan", "butun_ananas": "ananas", "butun_karides": "karides", "butun_midye": "midye",
+	},
+	TAVA: {"butun_yumurta": "yumurta", "butun_tavuk": "tavuk", "cig_kiyma": "kiyma"},
+	IZGARA: {"cig_kofte": "kofte", "cig_sosis": "sosis"},
+	HAVAN: {"butun_sarimsak": "sarimsak"},
 }
 
 const YOK := Vector2i(-1, -1)

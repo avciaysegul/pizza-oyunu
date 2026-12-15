@@ -211,7 +211,7 @@ func kur2(r *rand.Rand, tas string, w, h, bos, yag int) string {
 	for i := 0; i < len(tas); i++ {
 		c := tas[i]
 		kosul := icte
-		if c == 'R' || c == 'B' || c == 'S' || c == 'V' || c == 'C' {
+		if c == 'R' || c == 'B' || c == 'S' || c == 'V' || c == 'I' || c == '0' || c == 'C' {
 			kosul = func(x, y int) bool { return true }
 		}
 		if !koy(c, kosul) {

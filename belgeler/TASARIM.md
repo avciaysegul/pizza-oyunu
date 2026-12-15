@@ -48,13 +48,19 @@ Oyuncu menüden oyuna giriyor ve bölüm seçiyor. Bölümde tarif kartına bak�
 | 6. Deniz Kenarı | 27–34 | Ton balığı ve karides, yağlı zeminde |
 | 7. Bahçe Mutfağı | 35–42 | Pesto tabanı, ıspanak, roka, enginar, patlıcan; tavada yumurta |
 | 8. Peynir Mahzeni | 43–50 | Parmesan ve beyaz peynir rendede; dört peynirli pizzalar |
+| 9. Izgara Ocağı | 51–59 | Izgara (köfte, sosis); tavada kıyma; pepperoni ve hindi füme |
+| 10. Peynirci Dükkânı | 60–67 | Blok kaşar ve blok cheddar rendede; bufala ve ricotta |
+| 11. Bostan Mutfağı | 68–75 | Kabak, brokoli, kurutulmuş domates, közlenmiş biber, kırmızı soğan; yağlı zemin |
+| 12. Havan Başı | 76–83 | Havan: sarımsak başı ezilir |
+| 13. Balıkçı Barınağı | 84–91 | Somon, kalamar, ançüez; kabuklu midye soyacakta |
+| 14. Büyük Usta Mutfağı | 92–100 | Bütün araçlar ve malzemeler; zorluk 100. bölüme kadar artar |
 
 5-8. mutfakların pizzaları gerçek pizzacı menülerindeki pizzalardır ve tarifleri o pizzaların gerçek
 malzemeleridir (Pepperoni, Hawaii, Tonno, Fiorentina, Quattro Formaggi...). Pesto ve barbekü sosu kırmızı
 sosun yerine tabana sürülür. Bu mutfakların her birinde sekiz bölüm var; menü kitabında karşılıklı iki
 sayfayı birlikte kaplarlar.
 
-18. bölümde ilk dört mutfağın bütün mekanikleri bir arada kullanılıyor. 50. bölüm (Ustanın Pizzası) çözülünce oyun bitiyor.
+18. bölümde ilk dört mutfağın bütün mekanikleri bir arada kullanılıyor. 100. bölüm (Yüzüncü Pizza) çözülünce oyun bitiyor. 51-100. bölümlerde en kısa çözüm bölümden bölüme yavaş yavaş uzar.
 
 Her bölümün menü kartında görünen, gerçek pizzacı menülerinden alınmış bir pizza adı var (ör.
 "Margarita", "Diavola"); ad bölümün tarifine uyar. Adlar `betikler/bolumler.gd`'de.
@@ -97,7 +103,14 @@ en kısa çözümü bir çözücüyle denendi. Her pizzada en az dört malzeme v
 `h` ananas, `r` roka, `q` jalapeño, `d` ıspanak, `4` yumurta, `1` patlıcan, `2` enginar; işlenmemişler:
 `W` blok parmesan, `Y` blok beyaz peynir (rendeye), `E` bütün salam, `Q` bütün jalapeño, `L` bütün patlıcan,
 `O` bütün enginar (bıçağa), `N` bütün soğan, `H` bütün ananas, `J` kabuklu karides (soyacağa),
-`X` çiğ yumurta, `A` çiğ tavuk (tavaya). Bu haritalar `araclar/cozucu`'nun kurallarıyla rastgele kurulup
+`X` çiğ yumurta, `A` çiğ tavuk (tavaya).
+
+51-100. bölümlerin harfleri: `5` kıyma, `6` köfte, `7` sosis, `8` hindi füme, `9` pepperoni, `!` kaşar,
+`$` cheddar, `%` bufala mozzarella, `&` ricotta, `*` kabak, `+` brokoli, `-` kurutulmuş domates,
+`/` közlenmiş biber, `;` sarımsak, `<` kırmızı soğan, `>` somon, `?` kalamar, `^` midye, `_` ançüez;
+işlenmemişler: `{` blok kaşar, `}` blok cheddar (rendeye), `|` kabuklu midye (soyacağa), `(` çiğ kıyma
+(tavaya), `)` çiğ köfte, `` ` `` çiğ sosis (ızgaraya), `=` sarımsak başı (havana); istasyonlar: `I` ızgara,
+`0` havan. Bu haritalar `araclar/cozucu`'nun kurallarıyla rastgele kurulup
 çözülen yüzlerce harita arasından, en kısa çözümü mutfağın zorluğuna uyanlar seçilerek yapıldı
 (`go run . -uret`, bkz. `araclar/cozucu/BENIOKU.md`). Her mutfağın ilk bölümü yeni şeyi tek başına
 gösteren kısa bir tanıtım; kalanlar en kısa çözümün uzunluğuna ve çözücünün taradığı durum sayısına göre
