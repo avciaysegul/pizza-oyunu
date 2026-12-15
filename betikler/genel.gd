@@ -29,6 +29,8 @@ var duzenlenen_rekor := 0
 var ozel_kendi := false
 ## Web'de bağlantıyla gelen mutfak kodu; ana menü açılınca oynatılır ve silinir.
 var gelen_kod := ""
+## Son biten Günün Pizzası'nda seri için verilen bahşiş (günün ilk bitişi değilse 0).
+var son_seri_bahsisi := 0
 
 
 func _ready() -> void:
@@ -51,8 +53,17 @@ func bolum_bitti(no: int, hamle: int) -> bool:
 				duzenlenen_rekor = hamle
 			return true
 		return false
-	var rekor := ilerleme.gunluk_bitti(Gunluk.bugun(), hamle) if no == Bolumler.GUNLUK_NO \
-			else ilerleme.bolum_bitti(no, hamle)
+	son_seri_bahsisi = 0
+	if no == Bolumler.GUNLUK_NO:
+		var bugun := Gunluk.bugun()
+		var ilk_kez := ilerleme.gunluk_en_iyi(bugun) == -1
+		var gunluk_rekor := ilerleme.gunluk_bitti(bugun, hamle)
+		if ilk_kez:
+			son_seri_bahsisi = Gunluk.seri_bahsisi(Gunluk.seri(ilerleme.gunluk, bugun))
+			ilerleme.bahsis += son_seri_bahsisi
+		ilerleme.kaydet()
+		return gunluk_rekor
+	var rekor := ilerleme.bolum_bitti(no, hamle)
 	if rekor:
 		ilerleme.kaydet()
 	return rekor

@@ -121,3 +121,24 @@ func test_gunun_pizzasi_rekoru_tarihe_gore_kaydedilir() -> void:
 	esit(j.gunluk_en_iyi("2026-12-15"), 25, "kayıttan geri gelir")
 	esit(j.gunluk_en_iyi("2026-12-16"), -1, "başka gün ayrı")
 	yanlis(j.bitti_mi(1000), "günlük rekor bölüm listesine karışmaz")
+
+
+func test_gunun_pizzasinda_seri_bahsisi_gunde_bir_kez() -> void:
+	var Genel_ := load("res://betikler/genel.gd")
+	var g = Genel_.new()
+	g.ilerleme = KaydetmeyenIlerleme.new()  # testler gerçek kayıt dosyasına yazmaz
+	var Gunluk = load("res://betikler/gunluk.gd")
+	var dun: String = Gunluk.kaydir(Gunluk.bugun(), -1)
+	g.ilerleme.gunluk[dun] = 30
+	g.bolum_bitti(1000, 35)
+	esit(g.son_seri_bahsisi, 10, "iki günlük seri: 10 bahşiş")
+	esit(g.ilerleme.bahsis, 10, "bahşişe eklendi")
+	g.bolum_bitti(1000, 33)
+	esit(g.son_seri_bahsisi, 0, "aynı gün ikinci bitiş bahşiş vermez")
+	esit(g.ilerleme.bahsis, 10, "bahşiş değişmedi")
+	g.free()
+
+
+class KaydetmeyenIlerleme extends "res://betikler/ilerleme.gd":
+	func kaydet(_yol := DOSYA) -> bool:
+		return true

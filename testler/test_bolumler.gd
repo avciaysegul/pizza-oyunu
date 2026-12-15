@@ -167,3 +167,20 @@ func test_gunun_pizzasi_tarihe_gore_sirayla_gelir() -> void:
 	var bugun := Bolumler.yukle(Bolumler.GUNLUK_NO)
 	dogru(bugun != null, "bugünün bölümü yüklenir")
 	dogru(Bolumler.bolum_adi(Bolumler.GUNLUK_NO).contains(Gunluk.bolum()["ad"]), "adında pizzanın adı")
+
+
+func test_gunun_pizzasi_serisi_ve_paylasim() -> void:
+	var Gunluk = load("res://betikler/gunluk.gd")
+	esit(Gunluk.kaydir("2026-12-31", 1), "2027-01-01", "yıl dönümü")
+	esit(Gunluk.numara(Gunluk.BASLANGIC), 1, "ilk gün #1")
+	var r := {"2027-01-01": 30, "2027-01-02": 31, "2027-01-03": 29, "2026-12-30": 40}
+	esit(Gunluk.seri(r, "2027-01-03"), 3, "üç gün üst üste")
+	esit(Gunluk.seri(r, "2027-01-04"), 3, "bugün oynamadı: seri dünden sayılır")
+	esit(Gunluk.seri(r, "2027-01-05"), 0, "bir gün atlandı: seri bitti")
+	esit(Gunluk.seri_bahsisi(1), 5, "ilk gün 5")
+	esit(Gunluk.seri_bahsisi(30), Gunluk.SERI_BAHSISI * Gunluk.SERI_TAVANI, "tavan")
+	var metin: String = Gunluk.paylasim_metni("2026-12-26", "Hawaii", 31, 29, 2, 3)
+	dogru(metin.contains("#12"), "gün numarası")
+	dogru(metin.contains("Hawaii") and metin.contains("31"), "pizza ve hamle")
+	dogru(metin.contains("★★☆"), "yıldızlar")
+	dogru(metin.contains("3") and metin.ends_with(Gunluk.ADRES), "seri ve adres")

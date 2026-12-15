@@ -100,6 +100,11 @@ const INGILIZCE := {
 	"Ödüller bahşişle alınmaz: bölümlerde yıldız topladıkça açılır.": "Rewards aren't bought with tips: they unlock as you collect stars.",
 	"Al: ödülün hazır": "Take it: your reward is ready",
 	"%d yıldız daha gerek": "%d more stars needed",
+	"%d gün üst üste": "%d days in a row",
+	"Seri: %d gün üst üste!": "Streak: %d days in a row!",
+	"Seri bahşişi: +%d": "Streak tip: +%d",
+	"Sonucu paylaş": "Share result",
+	"Kopyalandı!": "Copied!",
 	# Bölüm düzenleyici
 	"Mutfağını kur": "Build a kitchen",
 	"Pişir ve dene": "Bake and try",

@@ -3,6 +3,12 @@ extends RefCounted
 ## (araclar/cozucu'nun üreticisiyle, bolumler.gd'deki tariflerden üretildi; hepsi çözücüyle çözüldü).
 ## Oyunda bölüm numarası Bolumler.GUNLUK_NO'dur; rekorlar ilerleme.gunluk'ta tarihe göre durur.
 
+## Oyunun web adresi: paylaşılan sonucun altına yazılır.
+const ADRES := "https://avciaysegul.github.io/pizza-oyunu/"
+## Seri bahşişi: günün ilk bitişinde seri günü başına bu kadar, en çok SERI_TAVANI gün sayılır.
+const SERI_BAHSISI := 5
+const SERI_TAVANI := 7
+
 ## Havuzun ilk bölümünün günü; sonraki günler sırayla sonraki bölümleri alır, havuz bitince başa döner.
 const BASLANGIC := "2026-12-15"
 
@@ -320,6 +326,46 @@ static func gun_sirasi(tarih: String) -> int:
 	var fark := Time.get_unix_time_from_datetime_string(tarih + "T12:00:00") \
 			- Time.get_unix_time_from_datetime_string(BASLANGIC + "T12:00:00")
 	return roundi(fark / 86400.0)
+
+
+## tarih'ten n gün sonrası (n eksiyse öncesi), "2026-12-15" biçiminde.
+static func kaydir(tarih: String, n: int) -> String:
+	return Time.get_date_string_from_unix_time(
+			Time.get_unix_time_from_datetime_string(tarih + "T12:00:00") + n * 86400)
+
+
+## Paylaşılan sonuçtaki gün numarası: ilk gün 1.
+static func numara(tarih: String) -> int:
+	return gun_sirasi(tarih) + 1
+
+
+## Seri: tarih'e kadar (tarih dahil) üst üste bitirilen gün sayısı. tarih bitmediyse dünden geriye
+## sayılır, böylece bugün henüz oynamayan oyuncunun serisi gün boyunca kaybolmaz.
+static func seri(rekorlar: Dictionary, tarih: String) -> int:
+	var gun := tarih if rekorlar.has(tarih) else kaydir(tarih, -1)
+	var n := 0
+	while rekorlar.has(gun):
+		n += 1
+		gun = kaydir(gun, -1)
+	return n
+
+
+## Seri n gün olunca günün ilk bitişinde verilen bahşiş.
+static func seri_bahsisi(n: int) -> int:
+	return SERI_BAHSISI * clampi(n, 0, SERI_TAVANI)
+
+
+## Arkadaşlara gönderilecek sonuç: gün numarası, pizza, hamle, yıldızlar, seri ve oyunun adresi.
+static func paylasim_metni(tarih: String, ad: String, hamle: int, en_kisa: int, yildiz: int, seri_: int) -> String:
+	var satirlar := [
+		"🍕 %s #%d · %s" % [TranslationServer.translate("Günün Pizzası"), numara(tarih), ad],
+		"%s %s" % [TranslationServer.translate("%d hamle (en kısa: %d)") % [hamle, en_kisa],
+				"★".repeat(yildiz) + "☆".repeat(3 - yildiz)],
+	]
+	if seri_ > 1:
+		satirlar.append("🔥 " + TranslationServer.translate("%d gün üst üste") % seri_)
+	satirlar.append(ADRES)
+	return "\n".join(PackedStringArray(satirlar))
 
 
 ## O günün bölümü (bolumler.gd'deki LISTE biçiminde; mutfak 0).

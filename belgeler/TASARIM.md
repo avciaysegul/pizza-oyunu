@@ -984,7 +984,11 @@ aynı bölümü oynar. Bölümler `betikler/gunluk.gd`'deki havuzdan sırayla ge
 döner. Havuzu `araclar/gunluk/havuz.py` çözücünün üreticisiyle kurar: bölümlerdeki tariflerden biri
 seçilir, malzemelerden biri bazen bütün hâliyle ve istasyonuyla gelir, bazen zemin yağlıdır. Her
 harita 18-42 hamlede çözülür ve en kısa çözümü kayıtlıdır (ipucu da çalışır). O günün en iyi hamlesi
-kayıtta tarihle durur. Bölüm sıralamasına karışmaz, sonraki bölümü açmaz.
+kayıtta tarihle durur. Bölüm sıralamasına karışmaz, sonraki bölümü açmaz. Üst üste oynanan günler
+seriyi oluşturur. Günün ilk bitişinde seri günü başına 5 bahşiş verilir (en çok 7 gün, 35 bahşiş).
+Bugün henüz oynanmadıysa seri dünden sayılır, gün içinde kaybolmaz. "Sonucu paylaş" düğmesi panoya
+arkadaşlara gönderilecek kısa bir sonuç kopyalar: gün numarası, pizza, hamle, yıldızlar, seri ve
+oyunun adresi.
 
 ### Bölüm Düzenleyici
 

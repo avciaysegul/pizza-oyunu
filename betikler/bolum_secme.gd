@@ -68,7 +68,10 @@ func _ready() -> void:
 			Genel.gunun_pizzasi)
 	gunluk.focus_mode = Control.FOCUS_NONE
 	gunluk.add_theme_font_size_override("font_size", 9)
-	gunluk.tooltip_text = tr("Her gün yeni, kısa bir bölüm: %s") % Bolumler.Gunluk.bolum()["ad"]
+	gunluk.tooltip_text = tr("Her gün yeni, kısa bir bölüm: %s") % tr(Bolumler.Gunluk.bolum()["ad"])
+	var seri := Bolumler.Gunluk.seri(Genel.ilerleme.gunluk, Bolumler.Gunluk.bugun())
+	if seri > 0:
+		gunluk.tooltip_text += "\n" + tr("Seri: %d gün üst üste!") % seri
 	for durum in ["normal", "hover", "pressed"]:
 		var kutu := (gunluk.get_theme_stylebox(durum) as StyleBoxFlat).duplicate() as StyleBoxFlat
 		kutu.bg_color = Tema.PEYNIR_SARISI.lightened(0.15 if durum == "hover" else 0.0)

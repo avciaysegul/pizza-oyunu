@@ -5,6 +5,7 @@ extends Node2D
 ## yoksa onun yerine renkli bir şekil çizilir (klasördeki BENIOKU.md'ye bakın).
 
 const Bolumler := preload("res://betikler/bolumler.gd")
+const Gunluk := preload("res://betikler/gunluk.gd")
 const Ipucu := preload("res://betikler/ipucu.gd")
 const Bolum := preload("res://betikler/bolum.gd")
 const Tema := preload("res://betikler/tema.gd")
@@ -563,6 +564,7 @@ func _bolum_sonunu_goster() -> void:
 	var icerik: VBoxContainer = _bolum_sonu.get_meta("icerik")
 	for eski in icerik.get_children():
 		eski.queue_free()
+	icerik.add_theme_constant_override("separation", 6)
 	var baslik := HBoxContainer.new()
 	baslik.alignment = BoxContainer.ALIGNMENT_CENTER
 	baslik.add_theme_constant_override("separation", 6)
@@ -579,8 +581,23 @@ func _bolum_sonunu_goster() -> void:
 		icerik.add_child(Tema.yazi(tr("%d yıldız için en fazla %d hamle") % [yildiz + 1, hedef], KONTUR))
 	if rekor and onceki != -1:
 		icerik.add_child(Tema.yazi(tr("Yeni rekor! (önceki: %d)") % onceki, FESLEGEN_YESILI))
+	var paylas: Button
 	if bolum_no == Bolumler.GUNLUK_NO:
-		icerik.add_child(Tema.yazi(tr("Yarın yeni bir Günün Pizzası var."), FESLEGEN_YESILI))
+		var bugun := Gunluk.bugun()
+		var seri := Gunluk.seri(Genel.ilerleme.gunluk, bugun)
+		icerik.add_theme_constant_override("separation", 3)  # paylaş düğmesiyle de sığsın
+		var satir := tr("Seri: %d gün üst üste!") % seri if seri > 1 else tr("Yarın yeni bir Günün Pizzası var.")
+		if Genel.son_seri_bahsisi > 0:
+			satir += "  " + tr("Seri bahşişi: +%d") % Genel.son_seri_bahsisi
+		icerik.add_child(Tema.yazi(satir, FESLEGEN_YESILI))
+		var metin := Gunluk.paylasim_metni(bugun, tr(Bolumler.bilgi(bolum_no)["ad"]), bolum.hamle, en_kisa,
+				yildiz, seri)
+		paylas = Tema.dugme(tr("Sonucu paylaş"), func():
+			DisplayServer.clipboard_set(metin)
+			paylas.text = tr("Kopyalandı!")
+			Ses.cal("tik"))
+		Tema.birincil_yap(paylas)
+		icerik.add_child(paylas)
 	elif son_bolum:
 		icerik.add_child(Tema.yazi(tr("Bütün bölümler bitti!"), FESLEGEN_YESILI))
 	var ilk: Button
@@ -593,7 +610,7 @@ func _bolum_sonunu_goster() -> void:
 	icerik.add_child(Tema.dugme(tr("Bölüm seç"), func(): Genel.ekrana_git(Genel.BOLUM_SECME)))
 	_bolum_sonu.show()
 	Ses.cal("bitti")
-	(ilk if ilk else tekrar).grab_focus()
+	(ilk if ilk else (paylas if paylas else tekrar)).grab_focus()
 
 
 ## Çözüm izlenerek biten bölümün sonu: yıldız ve rekor yok, sonraki bölüm de açılmaz.
