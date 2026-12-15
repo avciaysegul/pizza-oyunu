@@ -53,7 +53,7 @@ const KONTUR := Tema.KONTUR
 # Yerleşim (ekran 480x270)
 const VITRIN := Rect2(56, 98, 214, 112)
 const KAPI_YERI := Rect2(318, 94, 104, 144)
-const KAPI_BOSLUGU := 15.0  # açık kanatların payı: düğmeler kapının iki yanından bu kadar içeride
+const KAPI_BOSLUGU := 20.0  # düğmeler kapının iki yanından bu kadar içeride: açık kanatlarla aralarında boşluk kalır
 const ZEMIN_Y := 238.0
 
 var _kapi := 0.0:  # 0 kapalı, 1 açık
@@ -86,19 +86,19 @@ func _ready() -> void:
 	# içerinin ortasında, hepsi aynı enle.
 	_dugmeler = VBoxContainer.new()
 	_dugmeler.add_theme_constant_override("separation", 5)
-	_dugmeler.position = KAPI_YERI.position + Vector2(KAPI_BOSLUGU, 26)
+	_dugmeler.position = KAPI_YERI.position + Vector2(KAPI_BOSLUGU, 30)
 	_dugmeler.size = Vector2(KAPI_YERI.size.x - KAPI_BOSLUGU * 2, 0)
 	_dugmeler.modulate.a = 0.0
 	_dugmeler.visible = false
 	add_child(_dugmeler)
 	var basla := Tema.dugme(tr("Oyuna başla"), func(): Genel.ekrana_git(Genel.BOLUM_SECME))
 	Tema.birincil_yap(basla)
-	basla.add_theme_font_size_override("font_size", 11)
+	basla.add_theme_font_size_override("font_size", 10)
 	for durum in ["normal", "hover", "pressed"]:  # dar kapıya sığsın diye yan boşluklar az
 		var kutu := basla.get_theme_stylebox(durum) as StyleBoxFlat
 		kutu.content_margin_left = 4
 		kutu.content_margin_right = 4
-	basla.custom_minimum_size.y = 26
+	basla.custom_minimum_size.y = 22
 	_dugmeler.add_child(basla)
 	_dugmeler.add_child(_siparisler_dugmesi())
 	_dugmeler.add_child(Tema.dugme(tr("Ayarlar"), func(): Genel.ekrana_git(Genel.AYARLAR)))
@@ -107,8 +107,8 @@ func _ready() -> void:
 		_dugmeler.add_child(Tema.dugme(tr("Çıkış"), func(): get_tree().quit()))
 	# Dört düğme kapıya sığsın: ikincil düğmelerin üst ve alt boşlukları az.
 	for d: Button in _dugmeler.get_children().slice(1):
-		d.add_theme_font_size_override("font_size", 10)
-		d.custom_minimum_size.y = 21
+		d.add_theme_font_size_override("font_size", 9)
+		d.custom_minimum_size.y = 18
 		for durum in ["normal", "hover", "pressed", "focus"]:
 			var kutu := d.get_theme_stylebox(durum).duplicate() as StyleBoxFlat
 			if kutu:
@@ -885,7 +885,7 @@ func _kapi_ciz() -> void:
 	# İki kanat birbirinin aynası; açıkken iki yanda aynı enli birer şerit kalır.
 	var k := maxf(_kapi, 0.0)
 	var yari := yer.size.x / 2.0
-	var genislik := maxf(yari * cos(minf(k, 1.1) * PI * 0.44), 2.0)
+	var genislik := maxf(yari * cos(minf(k, 1.06) * PI * 0.47), 2.0)
 	var daralma := 6.0 * minf(k, 1.0)
 	var renk := KAPI.darkened(0.3 * minf(k, 1.0))
 	var cam_rengi := VITRIN_ISIGI.lerp(renk, 0.25 + 0.5 * minf(k, 1.0))
