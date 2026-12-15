@@ -51,3 +51,23 @@ func TestFirinKurali(t *testing.T) {
 		t.Errorf("sossuz hamur fırına girmemeli: %+v", s)
 	}
 }
+
+func TestUreticiCozulurHaritaBulur(t *testing.T) {
+	bulunan, _ := Uret(UretGirdi{Tas: "spNS", Tarif: []string{"sos", "peynir", "sogan"}, W: 9, H: 6, Bos: 16,
+		Lo: 1, Hi: 99, Deneme: 300, Tohum: 3, Isci: 4})
+	if len(bulunan) == 0 {
+		t.Fatal("üretici hiç harita bulamadı")
+	}
+	for _, b := range bulunan {
+		s := Coz(Girdi{Harita: b.Harita, Tarif: []string{"sos", "peynir", "sogan"}})
+		if s.Durum != "cozuldu" || s.Uzunluk != b.Sonuc.Uzunluk {
+			t.Errorf("üretilen harita %d hamlede çözülmeli, çözücü: %v %d\n%s", b.Sonuc.Uzunluk, s.Durum, s.Uzunluk, b.Harita)
+		}
+	}
+}
+
+func TestKirp(t *testing.T) {
+	if k := Kirp("#####\n#####\n#@DF#\n#####\n#####"); k != "#####\n#@DF#\n#####" {
+		t.Errorf("Kirp: %q", k)
+	}
+}

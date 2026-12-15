@@ -71,6 +71,30 @@ func (h *Harita) kare(x, y int) int {
 	return y*h.w + x
 }
 
+// ozet: anahtar'ın 128 bitlik özeti (üretici için; çakışma olasılığı yok sayılacak kadar az).
+func (h *Harita) ozet(d *Durum) [2]uint64 {
+	a, b := uint64(14695981039346656037), uint64(0x9E3779B97F4A7C15)
+	kat := func(v byte) {
+		a = (a ^ uint64(v)) * 1099511628211
+		b = (b ^ uint64(v) ^ (b >> 29)) * 0xBF58476D1CE4E5B9
+	}
+	kat(byte(d.asci))
+	kat(byte(d.hamur + 1))
+	for i := 0; i < 64; i += 8 {
+		kat(byte(d.eklenen >> i))
+	}
+	for _, k := range d.kedi {
+		kat(byte(k))
+	}
+	for i := 0; i < h.w*h.h; i++ {
+		if d.mal[i] != BOS {
+			kat(byte(i))
+			kat(d.mal[i])
+		}
+	}
+	return [2]uint64{a, b}
+}
+
 func (h *Harita) anahtar(d *Durum) string {
 	var sb strings.Builder
 	sb.WriteByte(byte(d.asci))
@@ -278,8 +302,8 @@ func init() {
 	}
 }
 
-// Coz haritanın en kısa çözümünü bulur.
-func Coz(g Girdi) Sonuc {
+// kurHarita haritayı okur: değişmeyen kareler Harita'ya, başlangıç durumu Durum'a.
+func kurHarita(g Girdi) (*Harita, *Durum) {
 	satirlar := strings.Split(strings.Trim(g.Harita, "\n"), "\n")
 	h := &Harita{h: len(satirlar)}
 	for _, r := range satirlar {
@@ -404,6 +428,12 @@ func Coz(g Girdi) Sonuc {
 		h.yollar = append(h.yollar, yol)
 		s.kedi = append(s.kedi, sira*2+yb)
 	}
+	return h, s
+}
+
+// Coz haritanın en kısa çözümünü bulur.
+func Coz(g Girdi) Sonuc {
+	h, s := kurHarita(g)
 	if g.Sinir == 0 {
 		g.Sinir = 30_000_000
 	}

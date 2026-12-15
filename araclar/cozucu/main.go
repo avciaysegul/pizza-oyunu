@@ -88,7 +88,33 @@ func main() {
 	tarif := flag.String("tarif", "", "-harita ile: tarif, virgülle (ör. sos,peynir)")
 	yasak := flag.String("yasak", "", "hamura hiç girmemesi gereken malzemeler, virgülle")
 	sinir := flag.Int("sinir", 30_000_000, "en çok kaç durum denensin")
+	uret := flag.Bool("uret", false, "yeni harita üret (bkz. uret.go): -tas ve -tarif gerekir")
+	tas := flag.String("tas", "", "-uret ile: haritaya konacak malzeme ve istasyon harfleri, ör. spNS")
+	en := flag.Int("w", 10, "-uret ile: en çok genişlik")
+	boy := flag.Int("h", 7, "-uret ile: en çok yükseklik")
+	bos := flag.Int("bos", 22, "-uret ile: boş kare sayısı")
+	yag := flag.Int("yag", 0, "-uret ile: yağlı kare sayısı")
+	lo := flag.Int("lo", 20, "-uret ile: en kısa çözüm en az")
+	hi := flag.Int("hi", 60, "-uret ile: en kısa çözüm en çok")
+	deneme := flag.Int("deneme", 600, "-uret ile: kaç harita denensin")
+	tohum := flag.Int64("tohum", 1, "-uret ile: aynı tohum aynı haritaları verir")
+	kac := flag.Int("kac", 3, "-uret ile: en iyi kaç harita yazılsın")
 	flag.Parse()
+
+	if *uret {
+		if *tas == "" || *tarif == "" {
+			fmt.Fprintln(os.Stderr, "-uret ile -tas ve -tarif de verilmeli")
+			os.Exit(2)
+		}
+		bulunan, durumlar := Uret(UretGirdi{Tas: *tas, Tarif: virgulle(*tarif), W: *en, H: *boy, Bos: *bos,
+			Yag: *yag, Lo: *lo, Hi: *hi, Deneme: *deneme, Tohum: *tohum, Sinir: 3_000_000, Isci: 16})
+		fmt.Printf("%d harita bulundu (denemeler: %v)\n", len(bulunan), durumlar)
+		for i := 0; i < len(bulunan) && i < *kac; i++ {
+			fmt.Printf("\n%d hamle, %d durum\n%s\n%s\n", bulunan[i].Sonuc.Uzunluk, bulunan[i].Sonuc.Denenen,
+				bulunan[i].Harita, bulunan[i].Sonuc.Cozum)
+		}
+		return
+	}
 
 	var bolumler []Bolum
 	if *haritaDosyasi != "" {

@@ -39,3 +39,25 @@ GitHub'da "Bölümleri doğrula" işi bölümler ya da kurallar her değiştiği
 3. `go run . -bolum <no> -cozum` ile çözümü alın ve bölümün `cozum` alanına yazın. Oyundaki
    "Çözümü izle" bunu oynatır; Godot testleri de bu çözümü oyunun kendi kurallarıyla oynayıp pizzanın
    fırına girdiğini denetler.
+
+## Yeni harita üretmek
+
+Haritayı elle denemek yerine üreticiye de kurdurabilirsiniz. Üretici, birbirine değen küçük
+dikdörtgenleri oyarak rastgele mutfaklar kurar; her birinin önce çözülüp çözülemediğine bakar (yalnızca
+itişleri sayan hızlı bir aramayla), çözülenlerin en kısa çözümünü bulur ve istenen aralıktakileri yazar.
+19-50. bölümlerin haritaları böyle bulundu.
+
+```
+go run . -uret -tas spNS -tarif sos,peynir,sogan -bos 18 -lo 20 -hi 35
+```
+
+- `-tas`: haritaya konacak malzeme ve istasyon harfleri. Hamur, fırın ve aşçı kendiliğinden konur.
+  İşlenmemiş bir malzeme koyarsanız istasyonunu da koyun (`N` bütün soğan için `S` soyacak).
+- `-bos`: boş kare sayısı. 16-24 arası iyi sonuç verir; büyüdükçe arama çok yavaşlar.
+- `-yag`: yağlı kare sayısı. `-lo`, `-hi`: en kısa çözüm bu aralıkta olsun.
+- `-deneme`: kaç harita denensin (600 birkaç saniye-dakika sürer). `-tohum`: başka tohum, başka haritalar.
+- `-kac`: en uzun çözümlü kaç harita yazılsın.
+
+Çok parçalı tariflerde (altı ve fazla harf) çözülebilir harita az çıkar; bir malzemeyi işlenmiş
+hâliyle koymak (`P` yerine `p`) ya da `-deneme`'yi artırmak yardım eder. Beğendiğiniz haritayı
+yukarıdaki adımlarla `bolumler.gd`'ye ekleyin.
