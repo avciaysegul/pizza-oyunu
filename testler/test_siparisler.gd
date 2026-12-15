@@ -208,3 +208,17 @@ func test_on_farkli_musteri_cizimleriyle() -> void:
 		for hal in ["", "_sikkin", "_kizgin", "_uzgun"]:
 			dogru(ResourceLoader.exists("res://varliklar/cizimler/%s%s.png" % [m["cizim"], hal]), m["cizim"] + hal + " çizimi")
 	esit(cizimler.size(), Siparisler.MUSTERILER.size(), "her müşteri başka görünür")
+
+
+func test_yeni_mutfagin_pizzalari_daha_sik_istenir() -> void:
+	# 1-20 bitti: 21. bölüm de açık; 5. mutfaktan (19-21) açık üç bölüm var, öncekilerden on sekiz.
+	var yeni := 0
+	var toplam := 0
+	for tohum in 60:
+		var i := _acilmis(20, tohum)
+		for s in i.siparisler:
+			toplam += 1
+			if Bolumler.LISTE[s["bolum"] - 1]["mutfak"] == 5:
+				yeni += 1
+	# Eşit seçilseydi siparişlerin yedide biri kadarı 5. mutfaktan olurdu; artık çok daha fazlası.
+	dogru(yeni > toplam / 4, "yeni mutfaktan %d / %d sipariş" % [yeni, toplam])

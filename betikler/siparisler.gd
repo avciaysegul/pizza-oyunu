@@ -31,6 +31,10 @@ const ACELECI_ILK := 0.2
 const ACELECI_ARTIS := 0.05
 const ACELECI_EN_COK := 0.5
 
+## Yeni siparişin, açık olan en son mutfağın pizzalarından olma olasılığı (geri kalanında bütün açık
+## bölümler eşit).
+const YENI_PIZZA_OLASILIGI := 0.5
+
 ## Müşteriler. "soz" pizzanın adıyla doldurulur (%s); çeviriler betikler/ceviri.gd'de.
 ## "sabir": ortalama kaç dakika bekler.
 const MUSTERILER := [
@@ -183,6 +187,11 @@ static func _yeni_siparis(ilerleme, acik_bolumler: Array, rng: RandomNumberGener
 			bolumler = baska_bolum
 		if not baska_musteri.is_empty():
 			musteriler = baska_musteri
+	# Yeni açılan mutfağın pizzaları daha sık istenir: müşteriler menüdeki yeni pizzaları merak eder.
+	var son_mutfak: int = bolumler.map(func(n): return Bolumler.LISTE[n - 1]["mutfak"]).max()
+	var yeniler := bolumler.filter(func(n): return Bolumler.LISTE[n - 1]["mutfak"] == son_mutfak)
+	if yeniler.size() < bolumler.size() and rng.randf() < YENI_PIZZA_OLASILIGI:
+		bolumler = yeniler
 	var no: int = bolumler[rng.randi_range(0, bolumler.size() - 1)]
 	# Hiç bitirilmemiş bölümde en kısa çözüme yakın oynamak beklenmez.
 	var aceleci: bool = ilerleme.bitti_mi(no) \
