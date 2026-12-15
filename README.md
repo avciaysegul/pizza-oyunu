@@ -7,6 +7,8 @@ fırına götürdüğümüz bir bulmaca oyunu.
 
 **Tarayıcıda oyna:** https://avciaysegul.github.io/pizza-oyunu/ (telefonda da oynanır; `main`'e her push'ta güncellenir)
 
+**Telefonda:** oyun yatay oynanır. Telefon dik tutulunca "Oynamak için telefonunu yan çevir" ekranı çıkar. Android'de ilk dokunuşta oyun tam ekrana geçer ve yatay kalır. En iyisi oyunu telefona uygulama gibi kurmak: tarayıcının menüsünden **Ana ekrana ekle** (iPhone'da Safari'de Paylaş → Ana Ekrana Ekle) seçilince simgesinden tarayıcı çubukları olmadan, tam ekran açılır (Android'de yatay kilitli). Bu ayarlar `export_presets.cfg`'de; sayfaya eklenen kod `web/telefon.html`'de.
+
 **Tasarım belgesi:** [belgeler/TASARIM.md](belgeler/TASARIM.md)
 
 ## Başlarken
