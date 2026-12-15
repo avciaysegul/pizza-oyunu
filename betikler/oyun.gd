@@ -130,6 +130,7 @@ var _dokunma_basi = null  # Vector2: parmağın (ya da farenin) indiği yer; bas
 var _cozum_izlendi := false  # bu bölüm yüklendiğinden beri çözüm izlendiyse yıldız ve rekor verilmez
 var _duraklatma: ColorRect  # duraklatma penceresi (Esc ya da sağ üstteki düğme)
 var _bolum_sonu: ColorRect  # "Pizza pişti!" penceresi
+var _tanitim: ColorRect  # yeni mutfağın ilk bölümünde çıkan tanıtım kartı
 var _siparis := {}  # oynanan sipariş (Genel.aktif_siparis); sipariş oynanmıyorsa boş
 var _siparis_bitti := false  # sipariş teslim edildi ya da müşteri gitti: artık hamle yapılmaz
 var _musteri_resmi: Texture2D
@@ -157,6 +158,9 @@ func _ready() -> void:
 	kok.add_child(_duraklatma)
 	_bolum_sonu = Tema.pencere()
 	kok.add_child(_bolum_sonu)
+	_tanitim = Tema.pencere()
+	_tanitim.hide()
+	kok.add_child(_tanitim)
 	_bolumu_yukle(Genel.secili_bolum)
 
 
@@ -173,6 +177,58 @@ func _bolumu_yukle(no: int) -> void:
 	_izlenen = ""
 	_cozum_izlendi = false
 	_siparisi_bul()
+	get_viewport().gui_release_focus()
+	_tanitim.hide()
+	var tanitim := Bolumler.tanitim(no)
+	if not tanitim.is_empty() and _siparis.is_empty() and not Genel.ilerleme.bitti_mi(no):
+		_tanitimi_goster(tanitim)
+	queue_redraw()
+
+
+## Yeni mutfağın ilk bölümü: o mutfakta yeni olanları resimleriyle gösteren kart. "Başla" ile kapanır.
+func _tanitimi_goster(tanitim: Dictionary) -> void:
+	var icerik: VBoxContainer = _tanitim.get_meta("icerik")
+	for eski in icerik.get_children():
+		icerik.remove_child(eski)
+		eski.queue_free()
+	var mutfak: int = Bolumler.LISTE[bolum_no - 1]["mutfak"]
+	icerik.add_child(Tema.yazi(tr("Yeni mutfak: %s") % Bolumler.mutfak_adi(mutfak), KIRMIZI, 15, true))
+	var sira := HBoxContainer.new()
+	sira.alignment = BoxContainer.ALIGNMENT_CENTER
+	sira.add_theme_constant_override("separation", 8)
+	icerik.add_child(sira)
+	var i := 0
+	for cift in tanitim["resimler"]:
+		var kutu := VBoxContainer.new()
+		kutu.add_theme_constant_override("separation", 0)
+		var resim := TextureRect.new()
+		resim.texture = _cizimler.get(cift[0])
+		resim.custom_minimum_size = Vector2(40, 40)
+		resim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		resim.pivot_offset = Vector2(20, 20)
+		kutu.add_child(resim)
+		var ad := Tema.yazi(tr(cift[1]), KONTUR, 8)
+		kutu.add_child(ad)
+		sira.add_child(kutu)
+		# Resimler sırayla zıplayarak gelir.
+		resim.scale = Vector2.ZERO
+		resim.create_tween().tween_property(resim, "scale", Vector2.ONE, 0.3).set_delay(0.12 * i) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		i += 1
+	var metin := Tema.yazi(tr(tanitim["metin"]), KONTUR, 10)
+	metin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	metin.custom_minimum_size = Vector2(300, 0)
+	icerik.add_child(metin)
+	var basla := Tema.dugme(tr("Başla"), _tanitimi_kapat)
+	Tema.birincil_yap(basla)
+	icerik.add_child(basla)
+	_tanitim.show()
+	basla.grab_focus()
+
+
+func _tanitimi_kapat() -> void:
+	_tanitim.hide()
 	get_viewport().gui_release_focus()
 	queue_redraw()
 
@@ -209,6 +265,11 @@ func _unhandled_input(olay: InputEvent) -> void:
 	if _duraklatma.visible:
 		if olay.is_action_pressed("ui_cancel"):
 			_devam()
+			get_viewport().set_input_as_handled()
+		return
+	if _tanitim.visible:
+		if olay.is_action_pressed("ui_cancel"):
+			_tanitimi_kapat()
 			get_viewport().set_input_as_handled()
 		return
 	# Dokunmatik ekranda dokunuşlar fare tıklaması olarak da gelir; ikisi aynı yoldan geçer.

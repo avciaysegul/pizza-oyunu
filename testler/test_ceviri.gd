@@ -27,6 +27,10 @@ func test_tr_ile_gecen_metinlerin_ingilizcesi_var() -> void:
 func test_listelerdeki_metinlerin_ingilizcesi_var() -> void:
 	var metinler: Array = Bolumler.MUTFAKLAR + Bolumler.MUTFAK_NOTLARI + Bolumler.MALZEME_ADLARI.values()
 	metinler.append_array(load("res://betikler/menu.gd").SELAMLAR)
+	for tanitim in Bolumler.MUTFAK_TANITIMLARI.values():
+		metinler.append(tanitim["metin"])
+		for cift in tanitim["resimler"]:
+			metinler.append(cift[1])
 	for musteri in load("res://betikler/siparisler.gd").MUSTERILER:
 		metinler.append_array([musteri["soz"], musteri["ad"]])
 	metinler.append(load("res://betikler/menu.gd").DUKKAN_ADI)

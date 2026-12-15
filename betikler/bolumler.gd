@@ -21,6 +21,29 @@ const MUTFAK_NOTLARI := [
 	"Pesto, ıspanak, enginar: tavada yumurta kırılır.",
 	"Dört peynir, bir rende: parmesanı ve beyaz peyniri rendele.",
 ]
+## Bir mutfağın ilk bölümü ilk kez açılınca çıkan tanıtım kartı: o mutfakta yeni olanların resimleri
+## (varliklar/cizimler'deki adlarla) ve altlarındaki yazılar, sonra kısa bir açıklama.
+const MUTFAK_TANITIMLARI := {
+	2: {"resimler": [["blok_peynir", "Blok peynir"], ["rende", "Rende"], ["butun_mantar", "Bütün mantar"],
+			["bicak", "Bıçak"], ["cop", "Çöp"]],
+		"metin": "Peyniri rendeye, mantarı bıçağa it. İşlenen malzeme istasyonda kalır, bir kez daha it."},
+	3: {"resimler": [["yagli", "Yağlı zemin"], ["kedi", "Kedi"]],
+		"metin": "Yağlı zemine itilen malzeme bir yere çarpana kadar kayar. Kedi her hamlede bir kare yürür."},
+	4: {"resimler": [["sos", "Ketçap"], ["mayonez", "Mayonez"]],
+		"metin": "Bu pizzalarda ketçap ve mayonez birlikte: iki sosu da hamura it."},
+	5: {"resimler": [["butun_sogan", "Bütün soğan"], ["soyacak", "Soyacak"], ["butun_tavuk", "Çiğ tavuk"],
+			["tava", "Tava"]],
+		"metin": "Soyacak soğanı, ananası ve karidesi soyar; tavada tavuk pişer, yumurta kırılır."},
+	6: {"resimler": [["butun_karides", "Kabuklu karides"], ["soyacak", "Soyacak"], ["ton", "Ton balığı"],
+			["yagli", "Yağlı zemin"]],
+		"metin": "Karidesi önce soyacağa götür. Deniz kenarında yer kaygan: malzemeler kayar."},
+	7: {"resimler": [["pesto", "Pesto"], ["butun_yumurta", "Yumurta"], ["tava", "Tava"], ["ispanak", "Ispanak"]],
+		"metin": "Pesto kırmızı sosun yerine sürülür. Yumurtayı tavada kır, sonra pizzaya it."},
+	8: {"resimler": [["blok_parmesan", "Blok parmesan"], ["blok_beyaz_peynir", "Blok beyaz peynir"],
+			["rende", "Rende"], ["gorgonzola", "Gorgonzola"]],
+		"metin": "Parmesan da beyaz peynir de rendeye gider. Tek rendeyle iki peyniri sırayla işle."},
+}
+
 ## Malzemelerin ekranda görünen adları (kodda Türkçe harfsiz yazılıyor).
 const MALZEME_ADLARI := {
 	"sos": "Sos", "mayonez": "Mayonez", "peynir": "Peynir", "mantar": "Mantar", "sucuk": "Sucuk",
@@ -878,6 +901,14 @@ static func pizza_katmanlari(malzemeler: Array, tarif: Array) -> Array:
 			else:
 				liste.append("ustu_" + ad)
 	return liste
+
+
+## Bu bölüm bir mutfağın ilk bölümüyse o mutfağın tanıtımı (MUTFAK_TANITIMLARI); değilse boş.
+static func tanitim(no: int) -> Dictionary:
+	var mutfak: int = LISTE[no - 1]["mutfak"]
+	if no > 1 and LISTE[no - 2]["mutfak"] == mutfak:
+		return {}
+	return MUTFAK_TANITIMLARI.get(mutfak, {})
 
 
 static func malzeme_adi(ad: String) -> String:
