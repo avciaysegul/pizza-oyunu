@@ -1,12 +1,32 @@
-# Taş Fırın Pizzacısı (Unity)
+# Taş Fırın Pizzacısı
 
 Küçük bir aşçıyı mutfakta kare kare yürütüp malzemeleri hamura ittiğimiz, tarifi tamamlayıp pizzayı
 fırına götürdüğümüz bir bulmaca oyunu.
 
-**Motor:** Unity 6 (6000.6.8f1), C# · **Platform:** Web (WebGL)
+## İki sürüm
 
-Bu dal (`unity`) oyunun Unity sürümüdür. Oyunun ilk hâli Godot ile yapıldı; o sürüm `main` dalında
-ayrı olarak duruyor. İki sürüm birbirinden bağımsızdır, birleştirilmez.
+Oyunu iki motorla yaptık. İkisi aynı oyundur (aynı bölümler, çizimler, sesler ve kurallar) ama
+birbirinden bağımsız çalışır; ayrı dallarda dururlar ve birleştirilmezler.
+
+| | Unity sürümü | Godot sürümü |
+| --- | --- | --- |
+| Dal | `unity` (bu dal) | [`main`](https://github.com/avciaysegul/pizza-oyunu/tree/main) |
+| Motor ve dil | Unity 6 (6000.6.8f1), C# | Godot 4.7.2, GDScript |
+| Platform | Web (WebGL) | Web, Windows, Android |
+| Oyna | itch.io'da yayınlanacak | https://avciaysegul.github.io/pizza-oyunu/ |
+| Nasıl yapıldı | Godot sürümündeki kurallar, veriler ve çizimler C#'a taşındı; ekranlar koddan çizilir | İlk sürüm; oyun burada tasarlandı |
+
+Bu sayfanın geri kalanı **Unity sürümünü** anlatır. Godot sürümünün kurulumu, testleri ve klasörleri
+`main` dalındaki [README](https://github.com/avciaysegul/pizza-oyunu/blob/main/README.md)'de.
+
+Bilgisayarda ikisini ayrı klasörlerde tutmak için (aynı depo, iki dal):
+
+```powershell
+git clone -b unity https://github.com/avciaysegul/pizza-oyunu.git pizza-oyunu
+git -C pizza-oyunu worktree add ../pizza-oyunu-godot main
+```
+
+`pizza-oyunu` Unity ile, `pizza-oyunu-godot` Godot ile açılır.
 
 ![Oynanış: aşçı malzemeleri iter, kedi yolunda gidip gelir](belgeler/gorseller/oynanis.gif)
 
@@ -16,6 +36,8 @@ ayrı olarak duruyor. İki sürüm birbirinden bağımsızdır, birleştirilmez.
 | ![Sipariş tahtası](belgeler/gorseller/siparisler.png) | ![Mutfağını kur: bölüm düzenleyici](belgeler/gorseller/duzenleyici.png) |
 
 ## Oyunda neler var
+
+İki sürümde de aynı:
 
 - **100 bölüm, 14 mutfak.** Her yeni mutfak bir tanıtım kartıyla açılır: rende, bıçak, soyacak, tava,
   ızgara, havan, çöp kutusu, yağlı zemin ve yolunda gidip gelen kedi. Hamle sayısına göre 1-3 yıldız verilir.
