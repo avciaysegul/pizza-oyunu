@@ -73,6 +73,14 @@ namespace TasFirin
             Ornek._ortam.Play();
         }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Tarayıcıda müzik sayfanın kendi ses oynatıcısıyla çalar (Plugins/WebGL/Muzik.jslib): Unity'nin web ses
+        // katmanı uzun müzik dosyasını çözmüyor. Dosya StreamingAssets/muzik.ogg.
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void MuzikCal(string adres, float ses);
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void MuzikSesi(float ses);
+
+        public static void MuzigiBaslat() => MuzikCal(Application.streamingAssetsPath + "/muzik.ogg", Ayarlar.Muzik);
+#else
         public static void MuzigiBaslat()
         {
             if (Ornek == null || Ornek._muzik.isPlaying) return;
@@ -81,6 +89,7 @@ namespace TasFirin
             Ornek._muzik.clip = c;
             Ornek._muzik.Play();
         }
+#endif
 
         /// <summary>Ayarlardaki ses düzeylerini, dili ve tam ekranı uygular.</summary>
         public static void Uygula()
@@ -90,6 +99,9 @@ namespace TasFirin
             {
                 Ornek._muzik.volume = Ayarlar.Muzik;
                 Ornek._muzik.mute = Ayarlar.Muzik <= 0;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                MuzikSesi(Ayarlar.Muzik);
+#endif
                 Ornek._ortam.volume = Ayarlar.Efekt * OrtamDuzeyi;
             }
             if (Application.platform != RuntimePlatform.WebGLPlayer && !Application.isMobilePlatform && Screen.fullScreen != Ayarlar.TamEkran)
