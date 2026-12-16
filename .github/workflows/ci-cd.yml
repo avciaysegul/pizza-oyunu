@@ -2,6 +2,7 @@
 # CD: main'e gelen push testleri geçerse Windows, Web ve Android (APK) derlemesini çıkarıp
 #     "son-surum" adlı Release'e koyar (her seferinde bir öncekinin yerini alır);
 #     web sürümünü de GitHub Pages'e yükler: https://avciaysegul.github.io/pizza-oyunu/
+#     (Unity sürümü unity-web dalından: https://avciaysegul.github.io/pizza-oyunu/unity/)
 name: CI/CD
 
 on:
@@ -44,7 +45,7 @@ jobs:
   yayinla:
     name: Derle ve yayınla
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -116,6 +117,20 @@ jobs:
           fi
           (cd build/windows && zip -qr ../../TasFirinPizzacisi-Windows.zip .)
           (cd build/web && zip -qr ../../TasFirinPizzacisi-Web.zip .)
+
+      # Unity sürümü GitHub'da derlenemiyor (Unity lisansı ister): bilgisayarda derlenip unity-web
+      # dalına konuyor, buradan sitenin /unity/ klasörüne ekleniyor. unity-web'e her push bu iş
+      # akışını yeniden başlatır (o daldaki .github/workflows/yayinla.yml).
+      - name: Unity sürümünü ekle (/unity/)
+        run: |
+          if git fetch --depth=1 origin unity-web; then
+            mkdir -p build/web/unity
+            git archive FETCH_HEAD | tar -x -C build/web/unity
+            rm -rf build/web/unity/.github
+            ls build/web/unity
+          else
+            echo "::warning::unity-web dalı bulunamadı; site yalnızca Godot sürümüyle yayınlanıyor."
+          fi
 
       # Web sürümü thread desteği kapalı derleniyor (export_presets.cfg), bu yüzden GitHub Pages'in
       # sunamadığı özel başlıklara (COOP/COEP) ihtiyaç duymadan tarayıcıda çalışır.
