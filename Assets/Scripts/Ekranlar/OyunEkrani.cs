@@ -14,7 +14,7 @@ namespace TasFirin
     {
         const int KareBoy = 32;
         static readonly Color[] SadeZemin = { Renk.Hex("dcc9a6"), Renk.Hex("efe3cc") };
-        const float PofSuresi = 0.4f, IslemeSuresi = 0.7f, GeriSarmaSuresi = 0.25f, SarsintiSuresi = 0.18f,
+        const float IslemeSuresi = 0.7f, GeriSarmaSuresi = 0.25f, SarsintiSuresi = 0.18f,
             PismeSuresi = 0.9f, IzlemeAdimi = 0.22f, GitmeBeklemesi = 0.5f;
         const int AzKaldi = 5, YaziBoy = 10;
         static readonly Color PismisHamur = Renk.Hex("ffd9a8");
@@ -40,13 +40,11 @@ namespace TasFirin
         public static Dictionary<string, string> Hamlar =>
             _hamlar ?? (_hamlar = Json.Nesne(Veri.Al("oyun", "HAMLAR")).ToDictionary(kv => kv.Key, kv => (string)kv.Value));
 
-        class Pof { public Kare Kare; public float Zaman; }
         class Isleme { public Kare Kare; public string Tur; public float Zaman; }
 
         int _bolumNo = 1;
         Bolum _bolum;
         Vector2 _ofset;
-        readonly List<Pof> _poflar = new List<Pof>();
         readonly List<Isleme> _islemeler = new List<Isleme>();
         float _sarsinti;
         Vector2 _sarsintiYonu;
@@ -287,11 +285,11 @@ namespace TasFirin
                 case Sonuc.MalzemeItti: case Sonuc.HamurItti: Ses.Cal("itme"); break;
                 case Sonuc.HamuraEkledi:
                     Ses.Cal("hamur", 1f + 0.07f * (_bolum.Hamurdakiler.Count - 1));
-                    if (!Ses.Ayarlar.AzHareket) _poflar.Add(new Pof { Kare = _bolum.Hamur });
+                    if (!Ses.Ayarlar.AzHareket) Efektler.UnBulutu(Merkez(_bolum.Hamur));
                     break;
                 case Sonuc.PizzaBozuldu:
                     Ses.Cal("bozuldu");
-                    if (!Ses.Ayarlar.AzHareket) _poflar.Add(new Pof { Kare = _bolum.Hamur });
+                    if (!Ses.Ayarlar.AzHareket) Efektler.UnBulutu(Merkez(_bolum.Hamur));
                     break;
                 case Sonuc.Islendi:
                     var isleyen = IsleyenIstasyon(onceki);
@@ -302,7 +300,11 @@ namespace TasFirin
                     break;
                 case Sonuc.CopeAtildi: Ses.Cal("cop"); break;
                 case Sonuc.Kaydi: Ses.Cal("kayma"); break;
-                case Sonuc.Pisti: Ses.Cal("firin"); _pisme = 0; break;
+                case Sonuc.Pisti:
+                    Ses.Cal("firin");
+                    _pisme = 0;
+                    if (!Ses.Ayarlar.AzHareket) Efektler.Kivilcim(Merkez(_bolum.Hamur));
+                    break;
             }
             if (_siparis != null && !_bolum.Bitti && Hamle() >= Siparisler.Sinir(_siparis))
             {
@@ -705,8 +707,6 @@ namespace TasFirin
         {
             _zaman += dt;
             if (!_bolum.Bitti && _izlenen == "" && !_duraklatma.Gorunur && !_tanitim.Gorunur) _sure += dt;
-            foreach (var p in _poflar) p.Zaman += dt;
-            _poflar.RemoveAll(p => p.Zaman >= PofSuresi);
             foreach (var i in _islemeler) i.Zaman += dt;
             _islemeler.RemoveAll(i => i.Zaman >= IslemeSuresi);
             if (_ipucu != null) _ipucuZamani += dt;
@@ -734,7 +734,7 @@ namespace TasFirin
             }
         }
 
-        void EfektleriSil() { _poflar.Clear(); _islemeler.Clear(); _sarsinti = 0; _pisme = -1; }
+        void EfektleriSil() { Efektler.HepsiniYokEt(); _islemeler.Clear(); _sarsinti = 0; _pisme = -1; }
 
         float Parlama() => _pisme < 0 ? 0 : Mathf.Sin(Mathf.Clamp01(_pisme / PismeSuresi) * Mathf.PI);
 
@@ -768,7 +768,6 @@ namespace TasFirin
             }
             HamuruCiz(t);
             foreach (var g in _yerler.Kaybolanlar) MalzemeCiz(t, g.Yer, g.Ad, 9, true);
-            PoflariCiz(t);
             IslemeleriCiz(t);
             FirinIsiginiCiz(t);
             for (int i = 0; i < _bolum.Kediler.Count; i++)
@@ -924,22 +923,6 @@ namespace TasFirin
             if (harl <= 0 || !_bolum.Bitti) return;
             var m = Merkez(_bolum.Hamur);
             for (int i = 0; i < 4; i++) t.Daire(m, 14 + i * 9, new Color(1, 0.62f, 0.2f, 0.13f * harl));
-        }
-
-        void PoflariCiz(Tuval t)
-        {
-            foreach (var p in _poflar)
-            {
-                float u = p.Zaman / PofSuresi;
-                var m = Merkez(p.Kare);
-                for (int i = 0; i < 6; i++)
-                {
-                    var yer = m + M.Aci(M.Tau * i / 6 + 0.4f) * (8 + 10 * u);
-                    float r = 4 * (1 - u) + 1.5f;
-                    t.Daire(yer, r + 1, Renk.A(Renk.Kontur, 0.6f * (1 - u)));
-                    t.Daire(yer, r, Renk.A(Renk.UnBeyazi, 1 - u));
-                }
-            }
         }
 
         void IslemeleriCiz(Tuval t)
