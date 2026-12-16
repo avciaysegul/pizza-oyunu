@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Yalnızca derleme denetimi için: Unity'nin uGUI paketini (UnityEngine.UI) bir DLL'e derler. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>UnityEngine.UI</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS0618;CS0649;CS0414;CS0169;CS0672;CS0067;CS0108;CS0114</NoWarn>
+    <DefineConstants>$(DefineConstants);UNITY_2023_2_OR_NEWER;UNITY_2022_3_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_6000_0_OR_NEWER;PACKAGE_PHYSICS;PACKAGE_PHYSICS2D;PACKAGE_ANIMATION;PACKAGE_UITOOLKIT;PACKAGE_INPUTSYSTEM_DISABLED</DefineConstants>
+    <UnityYolu>C:\Program Files\Unity\Hub\Editor\6000.6.8f1\Editor\Data</UnityYolu>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Taslak.cs" />
+    <Compile Include="$(UnityYolu)\Resources\PackageManager\BuiltInPackages\com.unity.ugui\Runtime\UGUI\**\*.cs" />
+    <Reference Include="$(UnityYolu)\Managed\UnityEngine\UnityEngine.*Module.dll" Private="false" />
+  </ItemGroup>
+</Project>

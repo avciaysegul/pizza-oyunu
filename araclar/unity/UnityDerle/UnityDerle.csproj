@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unity lisansı olmadan Assets/Scripts'i Unity'nin DLL'lerine karşı derleyip yazım hatalarını yakalar:
+       dotnet build araclar/unity/UnityDerle -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0414;CS0169</NoWarn>
+    <UnityYolu>C:\Program Files\Unity\Hub\Editor\6000.6.8f1\Editor\Data\Managed</UnityYolu>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/Scripts/**/*.cs" />
+    <Reference Include="$(UnityYolu)\UnityEngine\UnityEngine.*Module.dll" Private="false" />
+    <Reference Include="$(UnityYolu)\UnityEditor.dll" Private="false" />
+    <ProjectReference Include="../UGUI/UGUI.csproj" />
+    <Reference Include="$(UnityYolu)\UnityEngine\UnityEditor.CoreModule.dll" Private="false" />
+  </ItemGroup>
+</Project>
