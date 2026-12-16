@@ -10,3 +10,13 @@ build/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Unity
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/Obj/
+/Derleme/
+/araclar/unity/*/bin/
+/araclar/unity/*/obj/
