@@ -5,6 +5,12 @@ fırına götürdüğümüz bir bulmaca oyunu.
 
 **Motor:** Godot 4.7.2 (GDScript) · **Platform:** Windows, Web
 
+> **Unity sürümü de var.** Oyunu Unity ile de yaptık: aynı bölümler, çizimler, sesler ve kurallar,
+> C# ile Unity 6'da (WebGL). O sürüm [`unity`](https://github.com/avciaysegul/pizza-oyunu/tree/unity)
+> dalında ayrı olarak duruyor; iki sürüm birbirinden bağımsızdır, birleştirilmez. Kurulumu ve
+> derlemesi o dalın [README](https://github.com/avciaysegul/pizza-oyunu/blob/unity/README.md)'sinde.
+> Bu sayfa **Godot sürümünü** anlatır.
+
 **Tarayıcıda oyna:** https://avciaysegul.github.io/pizza-oyunu/ (telefonda da oynanır; `main`'e her push'ta güncellenir)
 
 **Telefonda:** oyun yatay oynanır. Telefon dik tutulunca "Oynamak için telefonunu yan çevir" ekranı çıkar. Android'de ilk dokunuşta oyun tam ekrana geçer ve yatay kalır. En iyisi oyunu telefona uygulama gibi kurmak: tarayıcının menüsünden **Ana ekrana ekle** (iPhone'da Safari'de Paylaş → Ana Ekrana Ekle) seçilince simgesinden tarayıcı çubukları olmadan, tam ekran açılır (Android'de yatay kilitli). Bu ayarlar `export_presets.cfg`'de; sayfaya eklenen kod `web/telefon.html`'de.
