@@ -23,7 +23,6 @@ namespace TasFirin
         static readonly string[] Sekmeler = { "yukseltme", "sus", "kaldirim", "asci", "kedi", "odul", "depo" };
 
         readonly List<Urun> _urunler = new List<Urun>();
-        readonly List<(Vector2 konum, string metin, float yas)> _kayanYazilar = new List<(Vector2, string, float)>();
         readonly Kaydirma _kaydirma = new Kaydirma();
         readonly List<Tabela> _depoOklari = new List<Tabela>();
         readonly Dictionary<string, Tabela> _sekmeler = new Dictionary<string, Tabela>();
@@ -127,7 +126,7 @@ namespace TasFirin
             Ses.Cal((string)u.Veri["tur"] == "kedi" ? "miyav" : "bitti");
             u.YeniAlindi();
             int fiyat = Json.Tam(u.Veri["fiyat"]);
-            if (fiyat > 0) _kayanYazilar.Add((u.Konum + new Vector2(u.Boyut.x / 2 + 10, 6), "-" + fiyat, 0));
+            if (fiyat > 0) Efektler.YuzenYazi(u.Konum + new Vector2(u.Boyut.x / 2 + 18, 0), "-" + fiyat, Renk.Kirmizi);
         }
 
         void Geri() => Genel.EkranaGit(Genel.Siparisler_);
@@ -162,17 +161,6 @@ namespace TasFirin
                 bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
                 int yon = o.Tus == KeyCode.Q || shift ? -1 : 1;
                 SekmeyiAc(Sekmeler[(System.Array.IndexOf(Sekmeler, _sekme) + yon + Sekmeler.Length) % Sekmeler.Length]);
-            }
-        }
-
-        public override void Guncelle(float dt)
-        {
-            for (int i = _kayanYazilar.Count - 1; i >= 0; i--)
-            {
-                var k = _kayanYazilar[i];
-                k.yas += dt;
-                if (k.yas >= 1) _kayanYazilar.RemoveAt(i);
-                else _kayanYazilar[i] = k;
             }
         }
 
@@ -213,12 +201,6 @@ namespace TasFirin
         public override void UstunuCiz(Tuval t)
         {
             SeridiCiz(t);
-            foreach (var k in _kayanYazilar)
-            {
-                var renk = Renk.Kirmizi;
-                renk.a = 1 - k.yas;
-                t.Yazi(Yazitipi.Baslik, k.konum + new Vector2(0, -14 * k.yas), k.metin, Hiza.Sol, 0, 12, renk);
-            }
         }
 
         /// <summary>Alttaki kâğıt şerit: seçili ürünün adı, açıklaması ve durumu; seçili ürün yoksa sayfanın ipucu.</summary>
