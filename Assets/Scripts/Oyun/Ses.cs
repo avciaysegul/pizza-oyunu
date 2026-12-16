@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using TasFirin.Cekirdek;
+using UnityEngine;
+
+namespace TasFirin
+{
+    /// <summary>
+    /// Sesler ve müzik (Godot'daki betikler/ses.gd). Sesler Resources/Sesler/&lt;ad&gt; dosyalarından gelir;
+    /// dosyası olmayan ses çalmaz, hata da vermez. Ayarları (ses düzeyleri, dil, tam ekran) da bu uygular.
+    /// </summary>
+    public class Ses : MonoBehaviour
+    {
+        public static Ses Ornek;
+        public static readonly Ayarlar Ayarlar = new Ayarlar();
+        const int AyniAnda = 6;
+        const float OrtamDuzeyi = 0.2f;  // -14 dB
+        static readonly HashSet<string> PerdesiDegisen = new HashSet<string> { "adim", "itme", "kayma", "tik" };
+
+        readonly Dictionary<string, AudioClip> _sesler = new Dictionary<string, AudioClip>();
+        readonly List<AudioSource> _calarlar = new List<AudioSource>();
+        int _sira;
+        AudioSource _muzik, _ortam;
+
+        void Awake()
+        {
+            Ornek = this;
+            for (int i = 0; i < AyniAnda; i++) _calarlar.Add(gameObject.AddComponent<AudioSource>());
+            _muzik = gameObject.AddComponent<AudioSource>();
+            _muzik.loop = true;
+            _ortam = gameObject.AddComponent<AudioSource>();
+            _ortam.loop = true;
+            foreach (var k in _calarlar) k.playOnAwake = false;
+            _muzik.playOnAwake = false;
+            _ortam.playOnAwake = false;
+            Ayarlar.Yukle();
+            Uygula();
+            MuzigiBaslat();
+        }
+
+        AudioClip Akis(string ad)
+        {
+            if (!_sesler.TryGetValue(ad, out var c))
+            {
+                c = Resources.Load<AudioClip>("Sesler/" + ad);
+                _sesler[ad] = c;
+            }
+            return c;
+        }
+
+        /// <summary>perde 0 değilse sesin perdesi odur (1 asıl perde); değilse bazı sesler rastgele oynar.</summary>
+        public static void Cal(string ad, float perde = 0f)
+        {
+            if (Ornek == null) return;
+            var c = Ornek.Akis(ad);
+            if (c == null) return;
+            var calar = Ornek._calarlar[Ornek._sira];
+            Ornek._sira = (Ornek._sira + 1) % AyniAnda;
+            calar.pitch = perde > 0 ? perde : PerdesiDegisen.Contains(ad) ? Random.Range(0.92f, 1.08f) : 1f;
+            calar.clip = c;
+            calar.volume = Ayarlar.Efekt;
+            calar.Play();
+        }
+
+        /// <summary>Mutfağın arka plan sesini (fırın çıtırtısı) başlatır ya da durdurur.</summary>
+        public static void Ortam(bool acik)
+        {
+            if (Ornek == null) return;
+            if (!acik) { Ornek._ortam.Stop(); return; }
+            var c = Ornek.Akis("firin_citirti");
+            if (c == null || Ornek._ortam.isPlaying) return;
+            Ornek._ortam.clip = c;
+            Ornek._ortam.volume = Ayarlar.Efekt * OrtamDuzeyi;
+            Ornek._ortam.Play();
+        }
+
+        public static void MuzigiBaslat()
+        {
+            if (Ornek == null || Ornek._muzik.isPlaying) return;
+            var c = Ornek.Akis("muzik");
+            if (c == null) return;
+            Ornek._muzik.clip = c;
+            Ornek._muzik.Play();
+        }
+
+        /// <summary>Ayarlardaki ses düzeylerini, dili ve tam ekranı uygular.</summary>
+        public static void Uygula()
+        {
+            Dil.Secili = Ayarlar.Dil;
+            if (Ornek != null)
+            {
+                Ornek._muzik.volume = Ayarlar.Muzik;
+                Ornek._muzik.mute = Ayarlar.Muzik <= 0;
+                Ornek._ortam.volume = Ayarlar.Efekt * OrtamDuzeyi;
+            }
+            if (Application.platform != RuntimePlatform.WebGLPlayer && !Application.isMobilePlatform && Screen.fullScreen != Ayarlar.TamEkran)
+                Screen.fullScreen = Ayarlar.TamEkran;
+        }
+    }
+}
