@@ -13,7 +13,7 @@ birbirinden bağımsız çalışır; ayrı dallarda dururlar ve birleştirilmezl
 | Dal | `unity` (bu dal) | [`main`](https://github.com/avciaysegul/pizza-oyunu/tree/main) |
 | Motor ve dil | Unity 6 (6000.6.8f1), C# | Godot 4.7.2, GDScript |
 | Platform | Web (WebGL) | Web, Windows, Android |
-| Oyna | itch.io'da yayınlanacak | https://avciaysegul.github.io/pizza-oyunu/ |
+| Oyna | https://avciaysegul.github.io/pizza-oyunu/unity/ | https://avciaysegul.github.io/pizza-oyunu/ |
 | Nasıl yapıldı | Godot sürümündeki kurallar, veriler ve çizimler C#'a taşındı; ekranlar koddan çizilir | İlk sürüm; oyun burada tasarlandı |
 
 Bu sayfanın geri kalanı **Unity sürümünü** anlatır. Godot sürümünün kurulumu, testleri ve klasörleri
@@ -86,8 +86,9 @@ kurar, ekranları koddan çizer.
 
 ## WebGL derlemesi
 
-Editörde menüden **Taş Fırın → WebGL derle**. Çıktı `Derleme/WebGL` klasörüne yazılır. Editör kapalıyken
-komut satırından da derlenebilir:
+Editörde menüden **Taş Fırın → WebGL derle**. Çıktı `Derleme/WebGL` klasörüne yazılır. Editör açıkken
+projenin `Temp` klasörüne `webgl-derle` adında boş bir dosya koymak da derlemeyi başlatır
+(`New-Item Temp/webgl-derle`). Editör kapalıyken komut satırından da derlenebilir:
 
 ```powershell
 & "C:\Program Files\Unity\Hub\Editor\6000.6.8f1\Editor\Unity.exe" -batchmode -nographics -projectPath . -executeMethod TasFirin.Editor.Insa.WebGL -logFile Logs/derleme.log
@@ -102,18 +103,29 @@ python -m http.server 8765 --directory Derleme/WebGL
 sonra tarayıcıda `http://localhost:8765/`. itch.io'ya yüklemek için `Derleme/WebGL` klasörünün
 içindekileri zipleyip **HTML** oyunu olarak yükleyin (`index.html` zip'in kökünde olmalı).
 
+## Web sitesinde yayınlama
+
+Unity GitHub'da derlenemediği için (Unity lisansı ister) oyun bilgisayarda derlenir ve derlenmiş hâli
+ayrı bir dala, [`unity-web`](https://github.com/avciaysegul/pizza-oyunu/tree/unity-web)'e konur
+(`Derleme/WebGL` içindeki `Build`, `StreamingAssets` ve `index.html`). O dala her push, `main`'deki CI/CD
+iş akışını başlatır; iş akışı Godot sürümünü yayınlarken `unity-web`'i sitenin `/unity/` klasörüne ekler:
+https://avciaysegul.github.io/pizza-oyunu/unity/
+
 ## Klasörler
 
 - `Assets/Scripts/Cekirdek/`: oyunun kuralları (ızgara, itme, tarif, fırın, kedi, ilerleme, siparişler,
   dükkân, Günün Pizzası). Unity'ye bağlı değildir, ayrı olarak test edilir.
 - `Assets/Scripts/Arayuz/`: çizim ve arayüz katmanı (`Tuval`, düğümler, düğmeler, tema, yazı tipleri, atlas)
 - `Assets/Scripts/Oyun/`: açılış ve ekran geçişleri (`Kok.cs`), ortak durum (`Genel.cs`), sesler, pano
+- `Assets/Scripts/Efektler/`: un bulutu, fırın kıvılcımları ve süzülen yazı. `Resources/Efektler`'deki
+  kalıplardan (prefab) `Instantiate` ile yaratılır, işleri bitince kendilerini `Destroy` ile yok eder
 - `Assets/Scripts/Ekranlar/`: ekranlar: `AnaMenu`, `BolumSecme` (bölüm kitabı), `OyunEkrani`, `AyarlarEkrani`,
   `SiparisTahtasi` ve arkasındaki `Cadde`, `DukkanEkrani`, `Duzenleyici`
-- `Assets/Resources/`: çizimler, sesler, yazı tipleri ve oyun verisi (`Veri/*.json`: bölümler, çeviri, dükkân...)
-- `Assets/Plugins/WebGL/`: tarayıcıda fare ve pano için küçük JavaScript eklentileri
-- `Assets/Editor/`: WebGL derleme betiği ve açılış sahnesi
-- `Assets/WebGLTemplates/TasFirin/`: oyunun tarayıcıda tam pencere açıldığı sayfa şablonu
+- `Assets/Resources/`: çizimler, sesler, yazı tipleri, efekt kalıpları ve oyun verisi (`Veri/*.json`: bölümler, çeviri, dükkân...)
+- `Assets/StreamingAssets/`: tarayıcıda çalan müzik (`muzik.ogg`)
+- `Assets/Plugins/WebGL/`: tarayıcıda fare, pano ve müzik için küçük JavaScript eklentileri
+- `Assets/Editor/`: WebGL derleme betiği, efekt kalıplarını kuran betik, editör açıkken derleme ve açılış sahnesi
+- `Assets/WebGLTemplates/TasFirin/`: oyunun tarayıcıda tam pencere açıldığı sayfa şablonu (telefonda "yan çevir" ekranı da burada)
 - `araclar/unity/`: Unity'siz denetim araçları (aşağıda)
 
 ## Testler
@@ -124,7 +136,8 @@ Oyun kurallarının testleri Unity açmadan çalışır (.NET SDK gerekir):
 dotnet run --project araclar/unity/CekirdekTest
 ```
 
-Bütün C# kodunun Unity olmadan derlenip derlenmediğine bakmak için:
+`Assets/Scripts` altındaki C# kodunun Unity olmadan derlenip derlenmediğine bakmak için (editör betikleri ve
+yalnızca WebGL'de derlenen kısımlar bu denetime girmez):
 
 ```powershell
 dotnet build araclar/unity/UnityDerle
