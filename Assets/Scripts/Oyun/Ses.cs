@@ -41,7 +41,7 @@ namespace TasFirin
         {
             if (!_sesler.TryGetValue(ad, out var c))
             {
-                c = Resources.Load<AudioClip>("Sesler/" + ad);
+                
                 _sesler[ad] = c;
             }
             return c;
