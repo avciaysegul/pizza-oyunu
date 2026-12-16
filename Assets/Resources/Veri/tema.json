@@ -1,0 +1,18 @@
+{
+ "ARKA_PLAN": "#2b1d16",
+ "DUVAR": "#4a3428",
+ "KIRMIZI": "#c8102e",
+ "UN_BEYAZI": "#f5f0e6",
+ "PEYNIR_SARISI": "#ffd23f",
+ "FESLEGEN_YESILI": "#2e8b3a",
+ "KONTUR": "#2b1d16",
+ "YAZI_BOYU": 10,
+ "BASLIK_BOYU": 20,
+ "LOGO_YAZISI": [
+  "res://varliklar/yazitipleri/LilitaOne-Regular.ttf"
+ ],
+ "METIN_KALINLIGI": 600,
+ "BASLIK_KALINLIGI": 800,
+ "PARMAK_BOYU": 38.0,
+ "PARMAK_EN_AZ": 26.0
+}

@@ -1,0 +1,69 @@
+{
+ "LISTE": [
+  {
+   "id": "ilk_pizza",
+   "ad": "İlk pizza",
+   "aciklama": "İlk bölümü bitir."
+  },
+  {
+   "id": "on_bolum",
+   "ad": "Mahallenin pizzacısı",
+   "aciklama": "10 bölüm bitir."
+  },
+  {
+   "id": "yarisi",
+   "ad": "Yarı yol",
+   "aciklama": "25 bölüm bitir."
+  },
+  {
+   "id": "hepsi",
+   "ad": "Kitabın sonu",
+   "aciklama": "Bütün bölümleri bitir."
+  },
+  {
+   "id": "uc_yildiz_10",
+   "ad": "Yıldız avcısı",
+   "aciklama": "10 bölümde üç yıldız al."
+  },
+  {
+   "id": "kusursuz",
+   "ad": "Kusursuz",
+   "aciklama": "Bütün bölümlerde üç yıldız al."
+  },
+  {
+   "id": "ipucusuz",
+   "ad": "Kendi başına",
+   "aciklama": "İpucu almadan 10 bölüm bitir."
+  },
+  {
+   "id": "kedi",
+   "ad": "Kedi dostu",
+   "aciklama": "Kedili bir mutfakta pizza pişir."
+  },
+  {
+   "id": "gunluk",
+   "ad": "Günün ustası",
+   "aciklama": "Bir Günün Pizzası'nı bitir."
+  },
+  {
+   "id": "seri_7",
+   "ad": "Bir hafta",
+   "aciklama": "7 gün üst üste Günün Pizzası'nı bitir."
+  },
+  {
+   "id": "teslim_10",
+   "ad": "Tezgâhın tozu",
+   "aciklama": "10 sipariş teslim et."
+  },
+  {
+   "id": "teslim_50",
+   "ad": "Dükkânın yıldızı",
+   "aciklama": "50 sipariş teslim et."
+  },
+  {
+   "id": "usta_isi",
+   "ad": "Usta işi",
+   "aciklama": "Bir siparişi en kısa yoldan teslim et."
+  }
+ ]
+}

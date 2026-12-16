@@ -1,0 +1,70 @@
+{
+ "ARACLAR": [
+  "#",
+  ".",
+  "@",
+  "D",
+  "F",
+  "~",
+  "R",
+  "B",
+  "S",
+  "V",
+  "I",
+  "0",
+  "C",
+  "K",
+  ":"
+ ],
+ "ARAC_CIZIMLERI": {
+  "#": "duvar",
+  ".": "zemin_beyaz",
+  "@": "asci",
+  "D": "hamur",
+  "F": "firin",
+  "~": "yagli",
+  "R": "rende",
+  "B": "bicak",
+  "S": "soyacak",
+  "V": "tava",
+  "I": "izgara",
+  "0": "havan",
+  "C": "cop",
+  "K": "kedi"
+ },
+ "ARAC_ADLARI": {
+  "#": "Duvar",
+  ".": "Zemin",
+  "@": "Aşçı",
+  "D": "Hamur",
+  "F": "Fırın",
+  "~": "Yağlı zemin",
+  "R": "Rende",
+  "B": "Bıçak",
+  "S": "Soyacak",
+  "V": "Tava",
+  "I": "Izgara",
+  "0": "Havan",
+  "C": "Çöp",
+  "K": "Kedi",
+  ":": "Kedi yolu"
+ },
+ "ZORLUKLAR": [
+  [
+   0.25,
+   "Kolay"
+  ],
+  [
+   0.5,
+   "Orta"
+  ],
+  [
+   0.8,
+   "Zor"
+  ],
+  [
+   1.01,
+   "Çok zor"
+  ]
+ ]
+}
