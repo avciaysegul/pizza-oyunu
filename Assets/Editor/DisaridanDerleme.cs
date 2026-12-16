@@ -14,6 +14,7 @@ namespace TasFirin.Editor
     {
         const string Istek = "Temp/webgl-derle";
         static double _sonBakis;
+        static int _sakin;
 
         static DisaridanDerleme()
         {
@@ -27,7 +28,10 @@ namespace TasFirin.Editor
             _sonBakis = EditorApplication.timeSinceStartup;
             if (!File.Exists(Istek) || EditorApplication.isPlayingOrWillChangePlaymode) return;
             AssetDatabase.Refresh();
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;  // derleme bitince yeniden bakılır
+            // Yenilemeden hemen sonra Unity derlemeye henüz başlamamış olabilir: üç saniye üst üste sakin kalınca derlenir.
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating) { _sakin = 0; return; }
+            if (++_sakin < 3) return;
+            _sakin = 0;
             File.Delete(Istek);
             Insa.WebGL();
         }
