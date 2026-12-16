@@ -3,10 +3,11 @@
 Küçük bir aşçıyı mutfakta kare kare yürütüp malzemeleri hamura ittiğimiz, tarifi tamamlayıp pizzayı
 fırına götürdüğümüz bir bulmaca oyunu. 
 
-**Motor:** Godot 4.7.2 (GDScript) · **Platform:** Windows, Web
+**Motor:** Godot 4.7.2 (GDScript) · **Platform:** Windows, Web, Android
 
 > **Unity sürümü de var.** Oyunu Unity ile de yaptık: aynı bölümler, çizimler, sesler ve kurallar,
-> C# ile Unity 6'da (WebGL). O sürüm [`unity`](https://github.com/avciaysegul/pizza-oyunu/tree/unity)
+> C# ile Unity 6'da (WebGL). Tarayıcıda oyna: https://avciaysegul.github.io/pizza-oyunu/unity/
+> O sürüm [`unity`](https://github.com/avciaysegul/pizza-oyunu/tree/unity)
 > dalında ayrı olarak duruyor; iki sürüm birbirinden bağımsızdır, birleştirilmez. Kurulumu ve
 > derlemesi o dalın [README](https://github.com/avciaysegul/pizza-oyunu/blob/unity/README.md)'sinde.
 > Bu sayfa **Godot sürümünü** anlatır.
