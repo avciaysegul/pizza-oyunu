@@ -86,6 +86,14 @@ namespace TasFirin
             r.pivot = new Vector2(0, 1);
             _tuval = cizim.AddComponent<Tuval>();
 
+            // Efekt katmanı çizimin üstünde: kalıplardan yaratılan efekt nesneleri buraya konur.
+            var efektler = new GameObject("Efektler", typeof(RectTransform));
+            efektler.transform.SetParent(alan.transform, false);
+            var er = efektler.GetComponent<RectTransform>();
+            er.anchorMin = Vector2.zero; er.anchorMax = Vector2.one; er.offsetMin = er.offsetMax = Vector2.zero;
+            er.pivot = new Vector2(0, 1);
+            Efektler.Katman = er;
+
             new GameObject("Ses").AddComponent<Ses>().transform.SetParent(transform);
             Genel.Yukle();
             EkranaGecis(Genel.AnaMenu);
@@ -119,6 +127,7 @@ namespace TasFirin
                 Ekran.Simdiki.Temizle();
             }
             Gecis.HepsiniDurdur();
+            Efektler.HepsiniYokEt();
             if (!Genel.Ekranlar.TryGetValue(ad, out var kur)) kur = Genel.Ekranlar[Genel.AnaMenu];
             var e = kur();
             Ekran.Simdiki = e;

@@ -18,6 +18,7 @@ namespace TasFirin.Editor
         public static void WebGL()
         {
             Ayarla();
+            if (EfektKaliplari.Eksik()) EfektKaliplari.Olustur();
             var sonuc = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { Sahne }, locationPathName = "Derleme/WebGL", target = BuildTarget.WebGL,
