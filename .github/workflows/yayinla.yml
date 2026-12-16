@@ -1,0 +1,19 @@
+# Bu dal Taş Fırın Pizzacısı'nın derlenmiş Unity web sürümüdür (kaynak kod: unity dalı).
+# Unity GitHub'da derlenemediği için bilgisayarda derlenip buraya konur. Her push, main'deki
+# CI/CD iş akışını başlatır; o da bu dalı sitenin /unity/ klasörüne ekleyip yayınlar:
+# https://avciaysegul.github.io/pizza-oyunu/unity/
+name: Unity sürümünü yayınla
+
+on: push
+
+permissions:
+  actions: write
+
+jobs:
+  tetikle:
+    name: main'deki yayını başlat
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run ci-cd.yml --ref main -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
