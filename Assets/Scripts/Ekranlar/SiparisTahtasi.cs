@@ -20,6 +20,7 @@ namespace TasFirin
         readonly Zar _zar = new Zar();
         Tezgah _tezgah;
         float _dukkanX = 480;
+        Dugme _geriDugmesi;  // kapıdaki sıra bu düğmenin sağında başlar, hiçbir zaman üstüne binmez
 
         static Ilerleme I => Genel.Ilerleme;
 
@@ -36,6 +37,7 @@ namespace TasFirin
             geri.YaziBoyu = 9;
             Tema.ParmagaGore(geri, 11, 31);
             Ekle(geri);
+            _geriDugmesi = geri;
             var dukkan = Tema.Dugme(Dil.Tr("Dükkân"), () => Genel.EkranaGit(Genel.Dukkan_));
             dukkan.OdakAlir = false;
             dukkan.YaziBoyu = 9;
@@ -170,7 +172,11 @@ namespace TasFirin
             int kuyruk = I.Gun["kuyruk"];
             if (kuyruk > 0)
             {
+                // Geri düğmesinin sağında (telefonda düğme parmak boyunda, daha geniş), ortadaki başlığa da
+                // değmeden. Yazı sığmazsa yalnızca sayı kalır.
                 float x = 50;
+                if (_geriDugmesi != null) x = Mathf.Max(x, _geriDugmesi.Konum.x + _geriDugmesi.Boyut.x + 4);
+                float baslikSolu = (480 - Yazitipleri.Genislik(Yazitipi.Baslik, Dil.Tr("Siparişler"), 17)) / 2;
                 var renk = Renk.Acik(Renk.Kontur, 0.25f);
                 for (int i = 0; i < Mathf.Min(kuyruk, 4); i++)
                 {
@@ -178,7 +184,10 @@ namespace TasFirin
                     t.Daire(bas, 3.2f, renk);
                     t.Dikdortgen(new Rect(bas.x - 3.5f, bas.y + 3, 7, 4), renk);
                 }
-                t.Yazi(Yazitipi.Metin, new Vector2(x + 4 + Mathf.Min(kuyruk, 4) * 8, 19), Dil.Bicimle(Dil.Tr("Kapıda %d kişi"), kuyruk), Hiza.Sol, 0, 9, renk);
+                float yaziX = x + 4 + Mathf.Min(kuyruk, 4) * 8;
+                var yazi = Dil.Bicimle(Dil.Tr("Kapıda %d kişi"), kuyruk);
+                if (yaziX + Yazitipleri.Genislik(Yazitipi.Metin, yazi, 9) > baslikSolu - 6) yazi = kuyruk.ToString();
+                t.Yazi(Yazitipi.Metin, new Vector2(yaziX, 19), yazi, Hiza.Sol, 0, 9, renk);
             }
         }
 
