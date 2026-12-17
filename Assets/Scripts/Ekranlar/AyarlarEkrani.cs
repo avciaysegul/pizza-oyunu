@@ -41,23 +41,35 @@ namespace TasFirin
             var muzik = Kaydirac(kutu, "muzik", Dil.Tr("Müzik"), A.Muzik, d => { A.Muzik = d; Ses.Uygula(); });
             Kaydirac(kutu, "efekt", Dil.Tr("Efektler"), A.Efekt, d => { A.Efekt = d; Ses.Uygula(); Ses.Cal("itme"); });
 
+            // Ses ile görünüm ayarlarının arasında ince bir çizgi: göz ekranı iki grup olarak tarar.
+            kutu.Ekle(new RenkliAlan(Renk.Acik(Renk.Kontur, 0.7f)) { EnAz = new Vector2(0, 1), Fare = FareFiltresi.Yoksay });
+
+            // Dil: iki parçalı seçici. İki dil de görünür; seçili olan kırmızı, ötekine basınca o dile geçilir.
             var dilSirasi = kutu.Ekle(new Kutu(false, 8) { Hiza = KutuHizasi.Bas });
             dilSirasi.Ekle(new Simge("dil"));
             var dilYazisi = dilSirasi.Ekle(Tema.Yazi(Dil.Tr("Dil"), Renk.Kontur));
-            dilYazisi.EnAz = new Vector2(60, 0);
+            dilYazisi.EnAz = new Vector2(AdEni, 0);
             dilYazisi.YatayHiza = Hiza.Sol;
             dilYazisi.DikeyHiza = KutuHizasi.Orta;
-            var dil = Tema.Dugme(DilAdlari.TryGetValue(A.Dil, out var ad) ? ad : A.Dil, DiliDegistir);
-            dil.EnAz = new Vector2(120, 0);
-            Tema.ParmagaGore(dil, 12, 30);
-            dilSirasi.Ekle(dil);
+            var secici = dilSirasi.Ekle(new Kutu(false, 0) { EnAz = new Vector2(KontrolEni, 0) });
+            Dugme dil = null;
+            foreach (var kod in Diller)
+            {
+                string k = kod;
+                var d = Tema.Dugme(DilAdlari[k], () => DiliSec(k));
+                d.YatayGenisle = true;
+                d.YaziBoyu = 9;
+                d.EnAz = new Vector2(0, SatirBoyu);
+                if (k == A.Dil) { Tema.BirincilYap(d); dil = d; }
+                secici.Ekle(d);
+            }
 
             // Web'de tam ekranı tarayıcı (ya da itch.io'nun düğmesi) yönetir.
             if (Application.platform != RuntimePlatform.WebGLPlayer && !Application.isMobilePlatform)
                 kutu.Ekle(Secenek("ekran", Dil.Tr("Tam ekran"), null, A.TamEkran, acik => { A.TamEkran = acik; Ses.Uygula(); }));
-            kutu.Ekle(Secenek("goz", Dil.Tr("Sade zemin"), Dil.Tr("Kırmızı kareler yerine açık zemin: kırmızı malzemeler daha kolay seçilir."),
+            kutu.Ekle(Secenek("goz", Dil.Tr("Sade zemin"), Dil.Tr("Kırmızı malzemeler daha kolay seçilir."),
                 A.SadeZemin, acik => A.SadeZemin = acik));
-            kutu.Ekle(Secenek("hareket", Dil.Tr("Az hareket"), Dil.Tr("Sarsıntı, zıplayan ok ve un bulutu olmaz."),
+            kutu.Ekle(Secenek("hareket", Dil.Tr("Az hareket"), Dil.Tr("Sarsıntı ve zıplama olmaz."),
                 A.AzHareket, acik => A.AzHareket = acik));
 
             kutu.Ekle(new Dugum { EnAz = new Vector2(0, 2) });
@@ -70,21 +82,36 @@ namespace TasFirin
             else OdakVer(muzik);
         }
 
-        Dugum Secenek(string simge, string ad, string ipucu, bool acik, Action<bool> degisince)
+        // Her satır aynı üç sütun: simge | ad (AdEni) | kontrol (KontrolEni). Telefonda satırlar parmak boyunda.
+        const float AdEni = 60, KontrolEni = 120;
+        static float SatirBoyu => Tema.Dokunmatik ? 24 : 18;
+
+        /// <summary>Simgeli, açılıp kapanan bir ayar satırı: adı öteki satırlardaki adlarla aynı sütunda, anahtarı
+        /// kaydırıcıların sağ ucunda; kutusu yok. Satırın tamamı (adı da) basılabilir. Açıklama adın altında küçük
+        /// yazıyla hep görünür (telefonda fareyle üstüne gelinemez).</summary>
+        Dugum Secenek(string simge, string ad, string aciklama, bool acik, Action<bool> degisince)
         {
             var sira = new Kutu(false, 8);
-            sira.Ekle(new Simge(simge));
-            // Kutu, yazıların başladığı yerden kaydırıcıların ve dil düğmesinin sağ ucuna kadar uzanır: bütün
-            // satırlar aynı hizada, arada boşluk kalmaz, anahtar da her satırda aynı yerde durur.
-            var d = new OnayDugmesi(ad, acik, degisince) { YaziRengi = Renk.Kontur, UstundeYaziRengi = Renk.Kontur, Ipucu = ipucu, YatayGenisle = true };
-            sira.Ekle(d);
+            var simgeSutunu = sira.Ekle(new Kutu(true, 0));
+            simgeSutunu.Ekle(new Simge(simge) { EnAz = new Vector2(16, SatirBoyu) });  // simge adın hizasında
+            var sag = sira.Ekle(new Kutu(true, 1) { YatayGenisle = true });  // odak çerçevesi açıklamanın üstünden geçmesin
+            var bos = KutuStili.Bos(0);
+            bos.Sag = 36;  // anahtar düğmenin sağ ucunda çizilir
+            var d = new OnayDugmesi(ad, acik, degisince)
+            {
+                YaziRengi = Renk.Kontur, UstundeYaziRengi = Renk.Kirmizi, YaziBoyu = Tema.YaziBoyu,
+                Normal = bos, Ustunde = bos, Basili = bos, KapaliStil = bos, EnAz = new Vector2(0, SatirBoyu),
+            };
+            sag.Ekle(d);
+            if (!string.IsNullOrEmpty(aciklama))
+                sag.Ekle(Tema.Yazi(aciklama, Renk.Acik(Renk.Kontur, 0.45f), 7)).YatayHiza = Hiza.Sol;
             return sira;
         }
 
-        void DiliDegistir()
+        void DiliSec(string kod)
         {
-            int i = Array.IndexOf(Diller, A.Dil);
-            A.Dil = Diller[(i + 1) % Diller.Length];
+            if (kod == A.Dil) return;
+            A.Dil = kod;
             Ses.Uygula();
             _dilSecili = true;
             Genel.EkranaGit(Genel.AyarlarEkrani);
@@ -95,10 +122,10 @@ namespace TasFirin
             var sira = kutu.Ekle(new Kutu(false, 8));
             sira.Ekle(new Simge(simge));
             var yazi = sira.Ekle(Tema.Yazi(ad, Renk.Kontur));
-            yazi.EnAz = new Vector2(60, 0);
+            yazi.EnAz = new Vector2(AdEni, 0);
             yazi.YatayHiza = Hiza.Sol;
             yazi.DikeyHiza = KutuHizasi.Orta;
-            var k = new PizzaKaydirac { En = 0, EnCok = 1, Adim = 0.1f, EnAz = new Vector2(120, Tema.Dokunmatik ? 24 : 16) };
+            var k = new PizzaKaydirac { En = 0, EnCok = 1, Adim = 0.1f, EnAz = new Vector2(KontrolEni, Tema.Dokunmatik ? 24 : 16) };
             k.SessizAta(deger);
             k.Degisti = degisince;
             sira.Ekle(k);
