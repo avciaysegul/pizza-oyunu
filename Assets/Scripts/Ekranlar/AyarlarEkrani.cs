@@ -52,8 +52,14 @@ namespace TasFirin
             dilYazisi.EnAz = new Vector2(AdEni, 0);
             dilYazisi.YatayHiza = Hiza.Sol;
             dilYazisi.DikeyHiza = KutuHizasi.Orta;
-            var secici = dilSirasi.Ekle(new Kutu(false, 0) { EnAz = new Vector2(KontrolEni, 0) });
+            // Anahtarla aynı aileden bir hap: aynı kontur, yuvarlak uçlar; seçili yarısı anahtarın açık hâli gibi
+            // domates kırmızısı. Hapı seçicinin kendisi çizer, düğmeler yalnızca yazı ve basılacak yer.
+            var secici = dilSirasi.Ekle(new Kutu(false, 0) { EnAz = new Vector2(KontrolEni, SatirBoyu) });
             Dugme dil = null;
+            var bos = KutuStili.Bos(0);
+            var odak = KutuStili.Yap(Renk.Saydam, Renk.Kirmizi);
+            odak.IcCiz = false; odak.KenarKalinligi = 2; odak.KoseYaricapi = Mathf.RoundToInt(SatirBoyu / 2);
+            var dugmeler = new List<Dugme>();
             foreach (var kod in Diller)
             {
                 string k = kod;
@@ -61,9 +67,40 @@ namespace TasFirin
                 d.YatayGenisle = true;
                 d.YaziBoyu = 9;
                 d.EnAz = new Vector2(0, SatirBoyu);
-                if (k == A.Dil) { Tema.BirincilYap(d); dil = d; }
+                d.Normal = bos; d.Ustunde = bos; d.Basili = bos; d.KapaliStil = bos; d.OdakStil = odak;
+                bool secili = k == A.Dil;
+                d.YaziRengi = secili ? Renk.UnBeyazi : Renk.Kontur;
+                d.UstundeYaziRengi = d.YaziRengi;
+                if (secili) dil = d;
+                dugmeler.Add(d);
                 secici.Ekle(d);
             }
+            secici.Cizim = (t, n) =>
+            {
+                var a = new Rect(Vector2.zero, n.Boyut);
+                float orta = a.width / 2;
+                OnayDugmesi.Hap(t, a, Renk.Kontur);
+                var ic = new Rect(2, 2, a.width - 4, a.height - 4);
+                OnayDugmesi.Hap(t, ic, KartRengi);
+                float ri = ic.height / 2;
+                for (int i = 0; i < dugmeler.Count; i++)
+                {
+                    var d = dugmeler[i];
+                    bool secili = Diller[i] == A.Dil;
+                    var renk = secili ? Renk.Kirmizi : d.FareUstunde && !Tema.Dokunmatik ? Renk.Hex("efe2cb") : KartRengi;
+                    if (i == 0)
+                    {
+                        t.Daire(new Vector2(ic.x + ri, ic.center.y), ri, renk);
+                        t.Dikdortgen(new Rect(ic.x + ri, ic.y, orta - ic.x - ri, ic.height), renk);
+                    }
+                    else
+                    {
+                        t.Dikdortgen(new Rect(orta, ic.y, ic.xMax - ri - orta, ic.height), renk);
+                        t.Daire(new Vector2(ic.xMax - ri, ic.center.y), ri, renk);
+                    }
+                }
+                t.Dikdortgen(new Rect(orta - 1, 0, 2, a.height), Renk.Kontur);
+            };
 
             // Web'de tam ekranı tarayıcı (ya da itch.io'nun düğmesi) yönetir.
             if (Application.platform != RuntimePlatform.WebGLPlayer && !Application.isMobilePlatform)

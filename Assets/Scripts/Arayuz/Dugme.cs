@@ -155,26 +155,45 @@ namespace TasFirin.Arayuz
             return k;
         }
 
+        public static readonly Color KapaliRengi = Renk.Hex("9c8468");  // kapalı anahtarın koyu ahşap kahvesi
+        const float KaymaSuresi = 0.12f;  // topuzun kayması, saniye
+        float _konum = -1;  // 0 kapalı, 1 açık; arada topuz kayıyor
+
         public override void KendiniCiz(Tuval t)
         {
             base.KendiniCiz(t);
-            // Kalın koyu konturlu bir hap: kapalıyken koyu ahşap kahvesi, topuz solda; açıkken fesleğen yeşili,
-            // topuz sağda. İkisi de krem kartın üstünde belirgin. Fareyle üstüne gelince kontur kırmızı olur
-            // (telefonda değil: orada "üstünde" hâli dokunuştan sonra kalırdı). Godot sürümündeki gibi.
+            // Kalın koyu konturlu bir hap. Kapalıyken koyu ahşap kahvesi, topuz solda ve boş; açıkken domates
+            // kırmızısı (seçili dil ve kaydırıcının dolu kısmıyla aynı renk), topuz sağda ve içinde bir ✓: durum
+            // yalnızca renkle anlatılmaz. Topuz kısa bir kaymayla gider (Az hareket açıksa anında). Fareyle
+            // üstüne gelince içi biraz açılır (telefonda değil); kontur hep koyu. Godot sürümündeki gibi.
+            float hedef = BasiliMi ? 1 : 0;
+            if (_konum < 0 || Ses.Ayarlar.AzHareket) _konum = hedef;
+            else _konum = Mathf.MoveTowards(_konum, hedef, Time.unscaledDeltaTime / KaymaSuresi);
+            float k = 1 - (1 - _konum) * (1 - _konum);  // sona doğru yavaşlar
+            if (hedef == 0) k = _konum * _konum;
             var a = new Rect(Boyut.x - 32, Boyut.y / 2 - 8, 32, 16);
             float r = a.height / 2;
-            var kontur = FareUstunde && !Tema.Dokunmatik ? Renk.Kirmizi : Renk.Kontur;
-            var ic = BasiliMi ? Renk.FeslegenYesili : Renk.Hex("9c8468");
-            foreach (var (alan, renk) in new[] { (a, kontur), (new Rect(a.x + 2, a.y + 2, a.width - 4, a.height - 4), ic) })
-            {
-                float y = alan.height / 2;
-                t.Dikdortgen(new Rect(alan.x + y, alan.y, alan.width - 2 * y, alan.height), renk);
-                t.Daire(new Vector2(alan.x + y, alan.center.y), y, renk);
-                t.Daire(new Vector2(alan.xMax - y, alan.center.y), y, renk);
-            }
-            var topuz = new Vector2(BasiliMi ? a.xMax - r : a.x + r, a.center.y);
-            t.Daire(topuz, r - 1, kontur);
+            var ic = Color.Lerp(KapaliRengi, Renk.Kirmizi, k);
+            if (FareUstunde && !Tema.Dokunmatik) ic = Renk.Acik(ic, 0.15f);
+            Hap(t, a, Renk.Kontur);
+            Hap(t, new Rect(a.x + 2, a.y + 2, a.width - 4, a.height - 4), ic);
+            var topuz = new Vector2(Mathf.Lerp(a.x + r, a.xMax - r, k), a.center.y);
+            t.Daire(topuz, r - 1, Renk.Kontur);
             t.Daire(topuz, r - 3, Renk.UnBeyazi);
+            if (k > 0.5f)
+            {
+                t.Cizgi(topuz + new Vector2(-2.5f, 0), topuz + new Vector2(-0.7f, 2), Renk.Kirmizi, 1.6f);
+                t.Cizgi(topuz + new Vector2(-0.7f, 2), topuz + new Vector2(2.6f, -2.2f), Renk.Kirmizi, 1.6f);
+            }
+        }
+
+        /// <summary>Yuvarlak uçlu dikdörtgen (hap).</summary>
+        public static void Hap(Tuval t, Rect a, Color renk)
+        {
+            float y = a.height / 2;
+            t.Dikdortgen(new Rect(a.x + y, a.y, a.width - 2 * y, a.height), renk);
+            t.Daire(new Vector2(a.x + y, a.center.y), y, renk);
+            t.Daire(new Vector2(a.xMax - y, a.center.y), y, renk);
         }
     }
 }
