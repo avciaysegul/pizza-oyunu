@@ -259,6 +259,100 @@ namespace TasFirin.Arayuz
             }
         }
 
+        // --- Kenarı yumuşatılmış şekiller ---
+        // Oyun 480×270'te çizilip büyütüldüğü için düz üçgen kenarları basamak basamak görünür. Bunlar kenara
+        // tam bir ekran pikseli genişliğinde, dışa doğru saydamlaşan bir şerit ekler (Godot'daki
+        // StyleBoxFlat.anti_aliasing gibi): yuvarlak kenarlar büyütmede de pürüzsüz ve net kalır.
+
+        /// <summary>Bir ekran pikselinin yerel çizim birimindeki boyu.</summary>
+        float Piksel => 1f / Mathf.Max(Olcek * Mathf.Min(Screen.width / Genislik, Screen.height / Yukseklik), 0.01f);
+
+        void RenkliUcgen(Vector2 a, Vector2 b, Vector2 c, Color ra, Color rb, Color rc)
+        {
+            var p = Ag();
+            int n = p.Koseler.Count;
+            var uv = Atlas.BeyazUV;
+            Kose(p, Donustur(a), ra, uv); Kose(p, Donustur(b), rb, uv); Kose(p, Donustur(c), rc, uv);
+            p.Ucgenler.Add(n); p.Ucgenler.Add(n + 1); p.Ucgenler.Add(n + 2);
+        }
+
+        /// <summary>Dışbükey çokgen, kenarı bir ekran pikseli genişliğinde yumuşatılmış.</summary>
+        public void YumusakCokgen(IList<Vector2> p, Color c)
+        {
+            int n = p.Count;
+            if (n < 3 || c.a * _saydamlik <= 0.001f) return;
+            float w = Piksel / 2;
+            var merkez = Vector2.zero;
+            foreach (var q in p) merkez += q;
+            merkez /= n;
+            var ic = new Vector2[n]; var dis = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                var t = (p[(i + 1) % n] - p[(i - 1 + n) % n]).normalized;
+                var nor = new Vector2(t.y, -t.x);
+                if (Vector2.Dot(nor, p[i] - merkez) < 0) nor = -nor;
+                ic[i] = p[i] - nor * w; dis[i] = p[i] + nor * w;
+            }
+            var saydam = c; saydam.a = 0;
+            for (int i = 1; i < n - 1; i++) RenkliUcgen(ic[0], ic[i], ic[i + 1], c, c, c);
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                RenkliUcgen(ic[i], ic[j], dis[j], c, c, saydam);
+                RenkliUcgen(ic[i], dis[j], dis[i], c, saydam, saydam);
+            }
+        }
+
+        int YayParcasi(float r) => Mathf.Clamp(Mathf.CeilToInt(r / Piksel * 1.6f), 12, 96);
+
+        /// <summary>Kenarı yumuşatılmış daire.</summary>
+        public void YumusakDaire(Vector2 m, float r, Color c)
+        {
+            if (r <= 0) return;
+            int parca = YayParcasi(r);
+            var p = new List<Vector2>(parca);
+            for (int i = 0; i < parca; i++)
+            {
+                float a = Mathf.PI * 2 * i / parca;
+                p.Add(m + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+            }
+            YumusakCokgen(p, c);
+        }
+
+        /// <summary>Kenarı yumuşatılmış hap: yüksekliğinin yarısı yarıçaplı yuvarlak uçlar (istenirse yalnızca birinde).</summary>
+        public void YumusakHap(Rect a, Color c, bool sol = true, bool sag = true)
+        {
+            float y = a.height / 2;
+            int parca = YayParcasi(y) / 2;
+            var p = new List<Vector2>();
+            if (sag)
+                for (int i = 0; i <= parca; i++)
+                {
+                    float t = -Mathf.PI / 2 + Mathf.PI * i / parca;
+                    p.Add(new Vector2(a.xMax - y, a.center.y) + new Vector2(Mathf.Cos(t), Mathf.Sin(t)) * y);
+                }
+            else { p.Add(new Vector2(a.xMax, a.yMin)); p.Add(new Vector2(a.xMax, a.yMax)); }
+            if (sol)
+                for (int i = 0; i <= parca; i++)
+                {
+                    float t = Mathf.PI / 2 + Mathf.PI * i / parca;
+                    p.Add(new Vector2(a.xMin + y, a.center.y) + new Vector2(Mathf.Cos(t), Mathf.Sin(t)) * y);
+                }
+            else { p.Add(new Vector2(a.xMin, a.yMax)); p.Add(new Vector2(a.xMin, a.yMin)); }
+            YumusakCokgen(p, c);
+        }
+
+        /// <summary>Kenarı yumuşatılmış kalın çizgi parçası; uçları yuvarlak.</summary>
+        public void YumusakCizgi(Vector2 a, Vector2 b, Color c, float kalinlik)
+        {
+            var y = b - a;
+            if (y.sqrMagnitude < 1e-8f) return;
+            var n = new Vector2(-y.y, y.x).normalized * (kalinlik / 2f);
+            YumusakCokgen(new[] { a + n, b + n, b - n, a - n }, c);
+            YumusakDaire(a, kalinlik / 2f, c);
+            YumusakDaire(b, kalinlik / 2f, c);
+        }
+
         /// <summary>draw_arc: a0'dan a1'e (radyan) yay.</summary>
         public void Yay(Vector2 m, float r, float a0, float a1, int parca, Color c, float kalinlik = 1f)
         {

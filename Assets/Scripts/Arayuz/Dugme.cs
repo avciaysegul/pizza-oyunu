@@ -178,22 +178,16 @@ namespace TasFirin.Arayuz
             Hap(t, a, Renk.Kontur);
             Hap(t, new Rect(a.x + 2, a.y + 2, a.width - 4, a.height - 4), ic);
             var topuz = new Vector2(Mathf.Lerp(a.x + r, a.xMax - r, k), a.center.y);
-            t.Daire(topuz, r - 1, Renk.Kontur);
-            t.Daire(topuz, r - 3, Renk.UnBeyazi);
+            t.YumusakDaire(topuz, r - 1, Renk.Kontur);
+            t.YumusakDaire(topuz, r - 3, Renk.UnBeyazi);
             if (k > 0.5f)
             {
-                t.Cizgi(topuz + new Vector2(-2.5f, 0), topuz + new Vector2(-0.7f, 2), Renk.Kirmizi, 1.6f);
-                t.Cizgi(topuz + new Vector2(-0.7f, 2), topuz + new Vector2(2.6f, -2.2f), Renk.Kirmizi, 1.6f);
+                t.YumusakCizgi(topuz + new Vector2(-2.5f, 0), topuz + new Vector2(-0.7f, 2), Renk.Kirmizi, 1.6f);
+                t.YumusakCizgi(topuz + new Vector2(-0.7f, 2), topuz + new Vector2(2.6f, -2.2f), Renk.Kirmizi, 1.6f);
             }
         }
 
         /// <summary>Yuvarlak uçlu dikdörtgen (hap).</summary>
-        public static void Hap(Tuval t, Rect a, Color renk)
-        {
-            float y = a.height / 2;
-            t.Dikdortgen(new Rect(a.x + y, a.y, a.width - 2 * y, a.height), renk);
-            t.Daire(new Vector2(a.x + y, a.center.y), y, renk);
-            t.Daire(new Vector2(a.xMax - y, a.center.y), y, renk);
-        }
+        public static void Hap(Tuval t, Rect a, Color renk) => t.YumusakHap(a, renk);
     }
 }

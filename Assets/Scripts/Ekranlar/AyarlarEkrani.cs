@@ -82,22 +82,13 @@ namespace TasFirin
                 OnayDugmesi.Hap(t, a, Renk.Kontur);
                 var ic = new Rect(2, 2, a.width - 4, a.height - 4);
                 OnayDugmesi.Hap(t, ic, KartRengi);
-                float ri = ic.height / 2;
                 for (int i = 0; i < dugmeler.Count; i++)
                 {
                     var d = dugmeler[i];
                     bool secili = Diller[i] == A.Dil;
                     var renk = secili ? Renk.Kirmizi : d.FareUstunde && !Tema.Dokunmatik ? Renk.Hex("efe2cb") : KartRengi;
-                    if (i == 0)
-                    {
-                        t.Daire(new Vector2(ic.x + ri, ic.center.y), ri, renk);
-                        t.Dikdortgen(new Rect(ic.x + ri, ic.y, orta - ic.x - ri, ic.height), renk);
-                    }
-                    else
-                    {
-                        t.Dikdortgen(new Rect(orta, ic.y, ic.xMax - ri - orta, ic.height), renk);
-                        t.Daire(new Vector2(ic.xMax - ri, ic.center.y), ri, renk);
-                    }
+                    if (i == 0) t.YumusakHap(new Rect(ic.x, ic.y, orta - ic.x, ic.height), renk, true, false);
+                    else t.YumusakHap(new Rect(orta, ic.y, ic.xMax - orta, ic.height), renk, false, true);
                 }
                 t.Dikdortgen(new Rect(orta - 1, 0, 2, a.height), Renk.Kontur);
             };
