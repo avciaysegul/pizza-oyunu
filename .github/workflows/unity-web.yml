@@ -1,0 +1,123 @@
+# Unity sürümünün web derlemesi: unity dalına her push'ta GitHub'da derlenir, unity-web dalına konur
+# ve sitenin /unity/ klasörüne yayınlanır: https://avciaysegul.github.io/pizza-oyunu/unity/
+#
+# Unity derlemek için lisans ister. Deponun Settings > Secrets and variables > Actions sayfasına üç
+# gizli değer eklenmeli (README'de "Otomatik derleme" bölümü):
+#   UNITY_LICENSE   Unity'nin etkin olduğu bilgisayardaki Unity_lic.ulf dosyasının içeriği
+#   UNITY_EMAIL     Unity hesabının e-postası
+#   UNITY_PASSWORD  Unity hesabının şifresi
+# Bunlar yoksa iş akışı hata vermez, uyarı yazıp durur.
+name: Unity web derlemesi
+
+on:
+  push:
+    branches: [unity]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/unity-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: unity-web
+  cancel-in-progress: true
+
+jobs:
+  derle:
+    name: WebGL derle ve yayınla
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Unity lisansı var mı
+        id: lisans
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "var=evet" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Unity lisansı eklenmemiş (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD); Unity web sürümü derlenmedi."
+            echo "var=hayir" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Unity'nin derleme ortamı büyük: GitHub makinesinde yer açılır.
+      - name: Diskte yer aç
+        if: steps.lisans.outputs.var == 'evet'
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          tool-cache: false
+
+      - name: Kaynağı al
+        if: steps.lisans.outputs.var == 'evet'
+        uses: actions/checkout@v4
+
+      # Unity'nin içe aktarma önbelleği: sonraki derlemeler çok daha kısa sürer.
+      - name: Library önbelleği
+        if: steps.lisans.outputs.var == 'evet'
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-WebGL-
+
+      # Sürüm ProjectSettings/ProjectVersion.txt'den okunur. Derlemeyi Assets/Editor/Insa.cs yapar
+      # (bilgisayardaki "Taş Fırın > WebGL derle" menüsüyle aynı); çıktı Derleme/WebGL.
+      - name: WebGL derle
+        if: steps.lisans.outputs.var == 'evet'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildMethod: TasFirin.Editor.Insa.WebGL
+          allowDirtyBuild: true
+
+      - name: Derleme çıktısını denetle
+        if: steps.lisans.outputs.var == 'evet'
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" Derleme
+          ls -la Derleme/WebGL Derleme/WebGL/Build
+          test -f Derleme/WebGL/index.html
+          test -f Derleme/WebGL/Build/WebGL.wasm
+
+      # unity-web dalı: derlenmiş dosyalar ve o dalın kendi iş akışı (.github). Eski dosyalar silinir,
+      # yenileri konur; değişiklik yoksa bir şey gönderilmez.
+      - name: unity-web dalına koy
+        if: steps.lisans.outputs.var == 'evet'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git clone --depth 1 --branch unity-web "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" web
+          find web -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cp -r Derleme/WebGL/. web/
+          cd web
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Derleme öncekiyle aynı; gönderilecek bir şey yok."
+            echo "DEGISTI=hayir" >> "$GITHUB_ENV"
+          else
+            git commit -q -m "Unity web build from ${GITHUB_SHA::7}"
+            git push -q origin unity-web
+            echo "DEGISTI=evet" >> "$GITHUB_ENV"
+          fi
+
+      # Bu iş akışının push'u başka iş akışlarını kendiliğinden başlatmaz: siteyi yayınlayan main'deki
+      # CI/CD burada elle başlatılır.
+      - name: Siteyi yeniden yayınla
+        if: steps.lisans.outputs.var == 'evet' && env.DEGISTI == 'evet'
+        run: gh workflow run ci-cd.yml --ref main -R "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}

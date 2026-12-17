@@ -105,11 +105,28 @@ içindekileri zipleyip **HTML** oyunu olarak yükleyin (`index.html` zip'in kök
 
 ## Web sitesinde yayınlama
 
-Unity GitHub'da derlenemediği için (Unity lisansı ister) oyun bilgisayarda derlenir ve derlenmiş hâli
-ayrı bir dala, [`unity-web`](https://github.com/avciaysegul/pizza-oyunu/tree/unity-web)'e konur
-(`Derleme/WebGL` içindeki `Build`, `StreamingAssets` ve `index.html`). O dala her push, `main`'deki CI/CD
-iş akışını başlatır; iş akışı Godot sürümünü yayınlarken `unity-web`'i sitenin `/unity/` klasörüne ekler:
+`unity` dalına her push'ta GitHub oyunu kendisi derler (`.github/workflows/unity-web.yml`, GameCI'nin
+Unity derleyicisiyle). Derlenmiş hâli ayrı bir dala, [`unity-web`](https://github.com/avciaysegul/pizza-oyunu/tree/unity-web)'e
+konur (`Derleme/WebGL` içindeki `Build`, `StreamingAssets` ve `index.html`) ve `main`'deki CI/CD iş akışı
+başlatılır; o da Godot sürümünü yayınlarken `unity-web`'i sitenin `/unity/` klasörüne ekler:
 https://avciaysegul.github.io/pizza-oyunu/unity/
+
+### Otomatik derleme için Unity lisansı
+
+Unity derlemek için lisans ister; GitHub'a bir kez eklenir. Deponun **Settings → Secrets and variables →
+Actions → New repository secret** sayfasından üç gizli değer:
+
+| Ad | Değer |
+| --- | --- |
+| `UNITY_LICENSE` | Unity'nin etkin olduğu bilgisayardaki lisans dosyasının bütün içeriği. Unity Hub'a giriş yapıp ücretsiz (Personal) lisansı etkinleştirince oluşur: Windows'ta `C:\ProgramData\Unity\Unity_lic.ulf`, macOS'ta `/Library/Application Support/Unity/Unity_lic.ulf` |
+| `UNITY_EMAIL` | Unity hesabının e-postası |
+| `UNITY_PASSWORD` | Unity hesabının şifresi |
+
+Bunlar eklenmeden iş akışı hata vermez; "Unity lisansı eklenmemiş" uyarısını yazıp durur. Ekledikten sonra
+Actions sayfasında **Unity web derlemesi**'nin son çalışmasını **Re-run** ile yeniden başlatmak yeter. İlk
+derleme yarım saat kadar sürer; sonrakiler önbellek sayesinde daha kısadır.
+
+Bilgisayarda derleyip `unity-web`'e elle koymak da hâlâ olur; o dala her push siteyi yeniden yayınlar.
 
 ## Klasörler
 
