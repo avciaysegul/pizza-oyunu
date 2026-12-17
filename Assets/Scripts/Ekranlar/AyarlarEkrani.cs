@@ -20,6 +20,7 @@ namespace TasFirin
         static readonly string[] Diller = { "tr", "en" };
         static readonly Dictionary<string, string> DilAdlari = new Dictionary<string, string> { ["tr"] = "Türkçe", ["en"] = "English" };
         static bool _dilSecili;
+        static bool _fareyle;  // son girdi fare ya da parmak mıydı (öyleyse odak çerçevesi görünmez)
 
         float _zaman;
         bool _fareKedide;
@@ -80,6 +81,7 @@ namespace TasFirin
             alt.Ekle(geri);
             if (_dilSecili) { _dilSecili = false; OdakVer(dil); }
             else OdakVer(muzik);
+            OdakGorunur = !_fareyle;
         }
 
         // Her satır aynı üç sütun: simge | ad (AdEni) | kontrol (KontrolEni). Telefonda satırlar parmak boyunda.
@@ -99,7 +101,7 @@ namespace TasFirin
             bos.Sag = 36;  // anahtar düğmenin sağ ucunda çizilir
             var d = new OnayDugmesi(ad, acik, degisince)
             {
-                YaziRengi = Renk.Kontur, UstundeYaziRengi = Renk.Kirmizi, YaziBoyu = Tema.YaziBoyu,
+                YaziRengi = Renk.Kontur, UstundeYaziRengi = Tema.Dokunmatik ? Renk.Kontur : Renk.Kirmizi, YaziBoyu = Tema.YaziBoyu,
                 Normal = bos, Ustunde = bos, Basili = bos, KapaliStil = bos, EnAz = new Vector2(0, SatirBoyu),
             };
             sag.Ekle(d);
@@ -140,6 +142,11 @@ namespace TasFirin
 
         public override bool Girdi(Olay o)
         {
+            // Kırmızı odak çerçevesi yalnızca klavyeyle gezinene: fareyle ya da parmakla basınca gizlenir, bir tuşa
+            // basınca yine görünür (web'deki :focus-visible gibi). Dil değişip ekran yeniden kurulunca da sürer.
+            if (o.Tur == OlayTuru.FareBas) _fareyle = true;
+            else if (o.Tur == OlayTuru.Tus) _fareyle = false;
+            OdakGorunur = !_fareyle;
             if (o.Tur == OlayTuru.FareBas && Atlas.VarMi("kedi") && KediYeri.Contains(o.Konum))
             {
                 _sevme.Sev();

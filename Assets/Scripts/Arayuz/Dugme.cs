@@ -158,13 +158,14 @@ namespace TasFirin.Arayuz
         public override void KendiniCiz(Tuval t)
         {
             base.KendiniCiz(t);
-            // Koyu konturlu bir hap: kapalıyken açık ahşap rengi, topuz solda; açıkken fesleğen yeşili, topuz
-            // sağda. Fareyle üstüne gelince kontur kırmızı olur (Godot sürümündeki gibi).
-            var a = new Rect(Boyut.x - 28, Boyut.y / 2 - 7, 28, 14);
+            // Kalın koyu konturlu bir hap: kapalıyken koyu ahşap kahvesi, topuz solda; açıkken fesleğen yeşili,
+            // topuz sağda. İkisi de krem kartın üstünde belirgin. Fareyle üstüne gelince kontur kırmızı olur
+            // (telefonda değil: orada "üstünde" hâli dokunuştan sonra kalırdı). Godot sürümündeki gibi.
+            var a = new Rect(Boyut.x - 32, Boyut.y / 2 - 8, 32, 16);
             float r = a.height / 2;
-            var kontur = FareUstunde ? Renk.Kirmizi : Renk.Kontur;
-            var ic = BasiliMi ? Renk.FeslegenYesili : Renk.Hex("e6d3b3");
-            foreach (var (alan, renk) in new[] { (a, kontur), (new Rect(a.x + 1.5f, a.y + 1.5f, a.width - 3, a.height - 3), ic) })
+            var kontur = FareUstunde && !Tema.Dokunmatik ? Renk.Kirmizi : Renk.Kontur;
+            var ic = BasiliMi ? Renk.FeslegenYesili : Renk.Hex("9c8468");
+            foreach (var (alan, renk) in new[] { (a, kontur), (new Rect(a.x + 2, a.y + 2, a.width - 4, a.height - 4), ic) })
             {
                 float y = alan.height / 2;
                 t.Dikdortgen(new Rect(alan.x + y, alan.y, alan.width - 2 * y, alan.height), renk);
@@ -172,7 +173,7 @@ namespace TasFirin.Arayuz
                 t.Daire(new Vector2(alan.xMax - y, alan.center.y), y, renk);
             }
             var topuz = new Vector2(BasiliMi ? a.xMax - r : a.x + r, a.center.y);
-            t.Daire(topuz, r - 1.5f, kontur);
+            t.Daire(topuz, r - 1, kontur);
             t.Daire(topuz, r - 3, Renk.UnBeyazi);
         }
     }
