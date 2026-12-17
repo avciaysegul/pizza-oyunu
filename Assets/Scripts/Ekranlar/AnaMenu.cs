@@ -15,6 +15,8 @@ namespace TasFirin
     public class AnaMenu : Ekran
     {
         const float KapiBekleme = 1f, KapiSuresi = 0.9f, BalonBekleme = 0.25f, GulmeSuresi = 1.5f, KapiBoslugu = 23f, ZeminY = 238f;
+        // Üç düğmeli kapı: düğmeler kanatlara daha yakın; kapının üstünden içerideki zemine kadar; telefonda düğme boyu.
+        const float KapiBosluguUclu = 17f, KapiIciBoyu = 126f, ParmakDugmeBoyu = 30f;
         static readonly Rect AsciYeri = new Rect(74, 148, 60, 60), Vitrin = new Rect(56, 98, 214, 112), KapiYeri = new Rect(318, 94, 104, 144);
         static readonly Vector2 Boy = new Vector2(480, 270);
         static readonly string[] Selamlar = { "Bugün nasıl bir pizza yapalım?", "Fırın hazır, hamur hazır. Ya sen?",
@@ -54,23 +56,32 @@ namespace TasFirin
             _dugmeler.Ekle(basla);
             _dugmeler.Ekle(SiparislerDugmesi());
             _dugmeler.Ekle(Tema.Dugme(Dil.Tr("Ayarlar"), () => Genel.EkranaGit(Genel.AyarlarEkrani)));
-            if (Application.platform != RuntimePlatform.WebGLPlayer)
+            // Web'de oyunu kapatmak tarayıcı sekmesinin, telefonda telefonun işi.
+            if (!Uclu)
                 _dugmeler.Ekle(Tema.Dugme(Dil.Tr("Çıkış"), Application.Quit));
-            int sayi = _dugmeler.Cocuklar.Count;
-            float ikincil = sayi > 3 ? 18 : 23;
-            if (Tema.Dokunmatik && sayi <= 3)
+            float ikincil = 18;
+            if (Uclu)
             {
-                ikincil = 38;
-                basla.EnAz = new Vector2(0, 38);
-                basla.YaziBoyu = 11;
-                _dugmeler.Konum = new Vector2(_dugmeler.Konum.x, KapiYeri.y + 8);
+                // Üç düğme: açık kanatların arasına (kanatlar ~14.5 piksel) sığacak kadar geniş, hepsi aynı
+                // boyda, üçü birlikte kapının içinde dikey olarak ortada. Telefonda parmak boyunda.
+                ikincil = Tema.Dokunmatik ? ParmakDugmeBoyu : 23;
+                basla.EnAz = new Vector2(0, ikincil);
+                basla.YaziBoyu = Tema.Dokunmatik ? 10 : 9;
+                _dugmeler.Aralik = 6;
+                _dugmeler.Konum = new Vector2(KapiYeri.x + KapiBosluguUclu,
+                    KapiYeri.y + (KapiIciBoyu - (ikincil * 3 + 6 * 2)) / 2);
+                _dugmeler.EnAz = new Vector2(KapiYeri.width - KapiBosluguUclu * 2, 0);
             }
             foreach (var d in _dugmeler.Cocuklar.Skip(1).OfType<Dugme>())
             {
-                d.YaziBoyu = Tema.Dokunmatik ? 10 : 9;
+                d.YaziBoyu = Uclu && Tema.Dokunmatik ? 10 : 9;
                 d.EnAz = new Vector2(0, ikincil);
                 d.Normal = Ince(d.Normal); d.Ustunde = Ince(d.Ustunde); d.Basili = Ince(d.Basili);
             }
+            // Yazısı geniş gelen düğme (yazı tipi, dil) kapıdan taşmasın: yazısı sığana dek küçülür.
+            float en = _dugmeler.EnAz.x;
+            foreach (var d in _dugmeler.Cocuklar.OfType<Dugme>())
+                while (d.EnAzBoyut().x > en && d.YaziBoyu > 7) d.YaziBoyu--;
 
             // Fare kapalı kapının üstüne gelince kapı beklemeden açılır.
             _kapiAlani = Ekle(new Dugum { Konum = KapiYeri.position, EnAz = KapiYeri.size, Fare = FareFiltresi.Durdur });
@@ -80,6 +91,9 @@ namespace TasFirin
             Gecis.Yeni(this).Bekle(BalonBekleme).Cagir(Gul).Degistir(0.45f, t => _balon = t, true);
             Zamanlayici.Sonra(KapiBekleme, KapiyiAc, this);
         }
+
+        /// <summary>Kapıda üç düğme var (Çıkış yok): web'de ve telefonda.</summary>
+        static bool Uclu => Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform;
 
         static KutuStili DarYap(KutuStili s) { var k = s.Kopya(); k.Sol = 4; k.Sag = 4; return k; }
         static KutuStili Ince(KutuStili s) { var k = s.Kopya(); k.Ust = 2; k.Alt = 2; return k; }
@@ -98,16 +112,18 @@ namespace TasFirin
             if (Siparisler.TahtayiDoldur(I, new Zar())) I.Kaydet();
             var d = Tema.Dugme(Dil.Tr("Siparişler"), () => Genel.TahtayaGit(Genel.AnaMenu));
             var sari = Renk.PeynirSarisi;
-            KutuStili Stil(Color c) { var k = KutuStili.Yap(c, Kontur); k.Sol = 4; k.Sag = 4; k.Ust = 2; k.Alt = 2; return k; }
+            int sayi = Siparisler.Bekleyen(I);
+            // Üç düğmeli kapıda düğmeler kanatlara yakın: rozet düğmenin dışına taşmasın, içinde yazının sağında dursun.
+            bool iceride = Uclu && sayi > 0;
+            KutuStili Stil(Color c) { var k = KutuStili.Yap(c, Kontur); k.Sol = 4; k.Sag = iceride ? 16 : 4; k.Ust = 2; k.Alt = 2; return k; }
             d.Normal = Stil(sari); d.Ustunde = Stil(Renk.Acik(sari, 0.15f)); d.Basili = Stil(Renk.Koyu(sari, 0.1f));
             d.YaziRengi = Kontur; d.UstundeYaziRengi = Kontur;
-            int sayi = Siparisler.Bekleyen(I);
             if (sayi > 0)
             {
                 d.Ipucu = Dil.Bicimle(Dil.Tr("Bugün %d müşteri bekliyor"), sayi);
                 d.Cizim = (t, n) =>
                 {
-                    var m = new Vector2(n.Boyut.x - 1, n.Boyut.y / 2);
+                    var m = new Vector2(n.Boyut.x - (iceride ? 9 : 1), n.Boyut.y / 2);
                     t.Daire(m, 6.5f, Kontur);
                     t.Daire(m, 5.3f, Kirmizi);
                     t.Yazi(Yazitipi.Baslik, m + new Vector2(-6, 3.2f), sayi.ToString(), Hiza.Orta, 12, 9, Krem);
