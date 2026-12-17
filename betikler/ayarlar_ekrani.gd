@@ -19,6 +19,7 @@ const PIZZA_BOYU := 20
 const AD_ENI := 60.0
 const KONTROL_ENI := 120.0
 const SATIR_BOYU := 24.0
+const ANAHTAR := Vector2i(28, 14)  # aç/kapa anahtarının boyu
 const PIZZA := ["hamur", "ustu_sos", "ustu_peynir", "ustu_sucuk", "ustu_feslegen"]
 
 static var _dil_secili := false  # dil değişip ekran yeniden kurulunca odak dil düğmesinde kalsın
@@ -62,13 +63,13 @@ func _ready() -> void:
 	kagit.shadow_offset = Vector2(3, 4)
 	kagit.content_margin_left = 18
 	kagit.content_margin_right = 18
-	kagit.content_margin_top = 10
-	kagit.content_margin_bottom = 12
+	kagit.content_margin_top = 6 if Tema.dokunmatik() else 10  # telefonda kart ekrana sığsın
+	kagit.content_margin_bottom = 6 if Tema.dokunmatik() else 12
 	kart.add_theme_stylebox_override("panel", kagit)
 	kart.draw.connect(func(): _raptiye(kart))
 	orta.add_child(kart)
 	var kutu := VBoxContainer.new()
-	kutu.add_theme_constant_override("separation", 4)
+	kutu.add_theme_constant_override("separation", 3 if Tema.dokunmatik() else 4)  # telefonda satırlar daha yüksek
 	kart.add_child(kutu)
 
 	var baslik := Tema.yazi(tr("Ayarlar"), Tema.KIRMIZI, Tema.BASLIK_BOYU)
@@ -162,14 +163,40 @@ func _secenek(kutu: VBoxContainer, simge: String, ad: String, aciklama: String, 
 		dugme.add_theme_color_override(renk, Tema.KONTUR)
 	for renk in ["font_hover_color", "font_hover_pressed_color"]:
 		dugme.add_theme_color_override(renk, Tema.KIRMIZI)  # fareyle üstüne gelince satır kızarır
+	# Anahtar Godot'nun küçük resmi değil (büyütülünce bulanıklaşıyor): oyunun çizgileriyle, koyu konturlu
+	# ve keskin çizilir. Resimlerin yerine aynı boyda boş bir resim konur ki yazı anahtara binmesin.
+	var bos_resim := ImageTexture.create_from_image(Image.create(ANAHTAR.x, ANAHTAR.y, false, Image.FORMAT_RGBA8))
+	for ad_ in ["checked", "unchecked", "checked_disabled", "unchecked_disabled"]:
+		dugme.add_theme_icon_override(ad_, bos_resim)
+	dugme.draw.connect(_anahtari_ciz.bind(dugme))
 	dugme.toggled.connect(degisince)
 	sag.add_child(dugme)
 	if aciklama != "":
-		var a := Tema.yazi(aciklama, Tema.KONTUR.lightened(0.45), 7)
+		var a := Tema.yazi(aciklama, Tema.KONTUR.lightened(0.25), 8)
 		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sag.add_child(a)
 	sira.add_child(sag)
 	kutu.add_child(sira)
+
+
+## Aç/kapa anahtarı: koyu konturlu bir hap. Kapalıyken açık ahşap rengi, topuz solda; açıkken fesleğen
+## yeşili, topuz sağda. Fareyle üstüne gelince kontur kırmızı olur.
+func _anahtari_ciz(d: CheckButton) -> void:
+	var a := Rect2(Vector2(d.size.x - ANAHTAR.x, (d.size.y - ANAHTAR.y) / 2.0), Vector2(ANAHTAR))
+	var kontur := Tema.KIRMIZI if d.is_hovered() else Tema.KONTUR
+	_hap(d, a, kontur)
+	_hap(d, a.grow(-1.5), Tema.FESLEGEN_YESILI if d.button_pressed else Color("e6d3b3"))
+	var r := a.size.y / 2.0
+	var topuz := Vector2(a.end.x - r if d.button_pressed else a.position.x + r, a.get_center().y)
+	d.draw_circle(topuz, r - 1.5, kontur)
+	d.draw_circle(topuz, r - 3.0, Tema.UN_BEYAZI)
+
+
+func _hap(d: Control, a: Rect2, renk: Color) -> void:
+	var r := a.size.y / 2.0
+	d.draw_rect(Rect2(a.position.x + r, a.position.y, a.size.x - 2 * r, a.size.y), renk)
+	d.draw_circle(Vector2(a.position.x + r, a.get_center().y), r, renk)
+	d.draw_circle(Vector2(a.end.x - r, a.get_center().y), r, renk)
 
 
 func _dili_sec(kod: String) -> void:
