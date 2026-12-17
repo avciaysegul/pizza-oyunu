@@ -9,10 +9,25 @@
 - **Scriptler gösterilip açıklanmazsa proje notu %50 eksik verilir.** Kodun oyunda nerede ve nasıl
   çalıştığı anlatılmalıdır.
 
-Aşağıdaki metin bir taslaktır.
+## Ekip ve görev dağılımı
 
-- **Konuşmacılar:** hangi bölümü kimin anlatacağı yalnızca bir öneridir. Her biriniz gerçekten yaptığı işi
-  anlatmalı, o yüzden `[...]` ile işaretli yerleri kendi payınıza göre doldurun.
+| | Ayşegül Avcı | Aylin Öztürk |
+| --- | --- | --- |
+| Projedeki görevi | Oyun kuralları ve bölüm tasarımı | Ekranlar, görsel tasarım, ses ve efektler |
+| Ürettikleri | `Cekirdek/` klasörü: `Bolum.cs` (itme, hamur, fırın, istasyonlar, kedi, geri alma), `Izgara.cs`, `Bolumler.cs` (yıldız hesabı), `Siparisler.cs` (müşteriler, sabır, bahşiş, dükkân), `Ilerleme.cs`, `Gunluk.cs` (Günün Pizzası); `Oyun/Kok.cs` (açılış ve ana döngü); 100 bölümün haritaları (`bolumler.json`); kuralların testleri (`araclar/unity/CekirdekTest`) | `Ekranlar/` klasörü: `AnaMenu.cs`, `BolumSecme.cs`, `OyunEkrani.cs` (duraklatma ve bölüm sonu menüleri), `AyarlarEkrani.cs`, `SiparisTahtasi.cs`, `DukkanEkrani.cs`, `Duzenleyici.cs`; `Arayuz/` klasörü (`Tuval.cs`, `Dugme.cs`, `Tema.cs`); çizimler; `Oyun/Ses.cs` (sesler ve müzik); `Efektler/` (`Instantiate` ve `Destroy` ile un bulutu, kıvılcım, süzülen yazı) |
+| Videoda anlattığı bölümler | 3. Mekanikler, 5. Seviye ve görev tasarımı, 6a-b ve 6f'nin ilk iki maddesi | 2. Tasarım süreci, 4. Kısa oynanış, 6c-e ve 6f'nin son maddesi |
+
+GDD'yi (Kısa Sınav 1) ikiniz birlikte yazdınız; giriş ve kapanışı da birlikte yaparsınız. İkinizin anlattığı
+süreler yaklaşık eşit: Ayşegül 6-7 dakika, Aylin 6-7 dakika.
+
+Öğrenci numaraları videonun açılışında söylenebilir ya da ilk karede yazılı gösterilebilir. **itch.io
+sayfasına yazılmaz**, jam kuralı öğrenci numarası istemiyor.
+
+Ders hocası sunumda kodla ilgili soru sorabilir. Her biriniz kendine yazılan dosyaları açıp birkaç fonksiyonu
+anlatabilecek kadar tanıyın; sunumdan önce birlikte bir kez üstünden geçin.
+
+## Metin hakkında
+
 - **Okuma şekli:** metni okumak yerine kendi cümlelerinizle söylemeniz daha doğal olur.
 - **Süre:** toplam 12-15 dakika yeterli.
 
@@ -30,19 +45,29 @@ Aşağıdaki metin bir taslaktır.
 
 **Ekranda:** oyunun ana menüsü (dükkânın önü).
 
-> Merhaba, biz Ayşegül Avcı ve Aylin Öztürk. Oyun Programlama dersi için **Taş Fırın Pizzacısı**'nı yaptık.
+**Ekranın ilk karesinde yazılı:** Taş Fırın Pizzacısı · Ayşegül Avcı · Aylin Öztürk
+
+> **Ayşegül:** Merhaba, ben Ayşegül Avcı, öğrenci numaram [numaran].
+>
+> **Aylin:** Ben de Aylin Öztürk, öğrenci numaram [numaran]. Oyun Programlama dersi için
+> **Taş Fırın Pizzacısı**'nı yaptık.
+>
+> **Ayşegül:**
 >
 > Taş Fırın Pizzacısı bir itme bulmacası. Küçük bir aşçıyı mutfakta kare kare yürütüyoruz. Malzemeleri
 > hamura itiyoruz, tarif tamamlanınca hamuru taş fırına götürüyoruz. Malzemeleri yalnızca itebiliyoruz,
 > çekemiyoruz. Bu yüzden her hamleyi düşünerek yapmak gerekiyor. Oyun Unity 6 ile, C# dilinde yazıldı,
 > 2D ve tarayıcıda oynanıyor.
 
-**Kimin ne yaptığı:** burada ikiniz de bir cümleyle projedeki payınızı söyleyin. Örneğin:
+> **Ayşegül:** Projede ben oyunun kurallarını ve bölümleri yaptım: aşçının yürümesi ve itmesi, hamur,
+> fırın, istasyonlar, kedi, geri alma, yıldız hesabı, sipariş tahtasının kuralları ve 100 bölümün
+> haritaları. Oyunun açılışını ve ana döngüsünü de ben yazdım.
+>
+> **Aylin:** Ben de oyunun ekranlarını ve görünüşünü yaptım: ana menü, bölüm kitabı, oyun ekranı,
+> duraklatma ve bölüm sonu menüleri, ayarlar, dükkân ve düzenleyici. Çizimler, sesler, müzik ve
+> efektler de bendeydi.
 
-- **[Ayşegül]:** "Ben [ör. oyun kuralları, bölüm tasarımı, ...] üzerinde çalıştım."
-- **[Aylin]:** "Ben [ör. ekranlar, çizimler, sesler, ...] üzerinde çalıştım."
-
-## 2. Tasarım süreci (yaklaşık 2 dakika) — [konuşmacı]
+## 2. Tasarım süreci (yaklaşık 2 dakika) — Aylin
 
 **Ekranda:** `belgeler/TASARIM.md` (GDD), sonra bölüm kitabı.
 
@@ -68,7 +93,7 @@ Aşağıdaki metin bir taslaktır.
 > - Telefonda da parmakla oynanıyor.
 > - "Az hareket" ve "Sade zemin" gibi erişilebilirlik ayarları var.
 
-## 3. Mekanikler (yaklaşık 2 dakika) — [konuşmacı]
+## 3. Mekanikler (yaklaşık 2 dakika) — Ayşegül
 
 **Ekranda:** her mekaniği gösteren birer bölüm ya da mutfak tanıtım kartları.
 
@@ -86,7 +111,7 @@ Aşağıdaki metin bir taslaktır.
 >
 > Bunların yanında Günün Pizzası, sipariş tahtası, dükkân ve kendi mutfağını kurma bölümü var.
 
-## 4. Kısa oynanış (yaklaşık 2-3 dakika) — [konuşmacı]
+## 4. Kısa oynanış (yaklaşık 2-3 dakika) — Aylin
 
 **Ekranda:** canlı oyun. Ödevin istediği menüleri ve sesleri sırayla gösterin.
 
@@ -106,7 +131,7 @@ Aşağıdaki metin bir taslaktır.
 > Oyun 100 bölüm sürdüğü için ödevdeki en az 10 dakikalık oynanış şartını rahatça karşılıyor. 100. bölüm
 > çözülünce "Bütün bölümler bitti!" yazısıyla oyun tamamlanıyor.
 
-## 5. Seviye ve görev tasarımı (yaklaşık 2 dakika) — [konuşmacı]
+## 5. Seviye ve görev tasarımı (yaklaşık 2 dakika) — Ayşegül
 
 **Ekranda:** `belgeler/TASARIM.md`'deki mutfak tablosu ve "Bölümlerin Fikirleri" tablosu, sonra
 `Assets/Resources/Veri/bolumler.json`.
@@ -130,12 +155,12 @@ Aşağıdaki metin bir taslaktır.
 > - **Günün Pizzası:** her gün herkese aynı bölüm.
 > - **Başarımlar:** 13 başarım.
 
-## 6. Scriptler (yaklaşık 4 dakika) — ikiniz, yazdığınız kısımları
+## 6. Scriptler (yaklaşık 4 dakika) — a, b: Ayşegül; c, d, e: Aylin
 
 **Bu bölüm notun yarısını etkiliyor.** Her dosyayı açıp ilgili satırı gösterin ve oyunda nerede çalıştığını
 söyleyin. Oyunda 39 C# dosyası var. Ödev en az 3 farklı script istiyor; aşağıdakiler en önemlileri.
 
-### a) `Assets/Scripts/Oyun/Kok.cs`: oyunun açılışı ve ana döngüsü
+### a) `Assets/Scripts/Oyun/Kok.cs`: oyunun açılışı ve ana döngüsü — Ayşegül
 
 - **`Baslat()`:** sahnede elle konmuş nesne yok. Bu fonksiyon `RuntimeInitializeOnLoadMethod` ile oyun
   açılınca kendiliğinden çalışır ve kamerayı, tuvali ve sesi kurar.
@@ -145,7 +170,7 @@ söyleyin. Oyunda 39 C# dosyası var. Ödev en az 3 farklı script istiyor; aşa
 
 > "Oyun açılınca ilk çalışan kod bu. Ekranlar arası bütün geçişler buradan geçiyor."
 
-### b) `Assets/Scripts/Cekirdek/Bolum.cs`: oyunun kuralları
+### b) `Assets/Scripts/Cekirdek/Bolum.cs`: oyunun kuralları — Ayşegül
 
 - Dosyanın başındaki yorumda bütün kurallar yazılı; bunu gösterin.
 - **`HamleYap(yon)`:** bir hamleyi işler ve sonucu döndürür: yürüdü, malzeme itti, hamura ekledi, pizza
@@ -156,7 +181,7 @@ söyleyin. Oyunda 39 C# dosyası var. Ödev en az 3 farklı script istiyor; aşa
 
 > "Ok tuşuna basınca kuralları bu fonksiyon işliyor."
 
-### c) `Assets/Scripts/Ekranlar/OyunEkrani.cs`: oyun ekranı ve menüleri
+### c) `Assets/Scripts/Ekranlar/OyunEkrani.cs`: oyun ekranı ve menüleri — Aylin
 
 - **`HamleYap(Kare yon)`** (yaklaşık 270. satır): `Bolum.HamleYap`'ın sonucuna göre ses çalar ve efekt
   çıkarır. `switch (sonuc)` bloğunu gösterin: `Sonuc.HamuraEkledi`'de `Ses.Cal("hamur")` ve
@@ -165,7 +190,7 @@ söyleyin. Oyunda 39 C# dosyası var. Ödev en az 3 farklı script istiyor; aşa
 - **Bölüm sonu penceresi** (yaklaşık 536. satır): yıldızlar, hamle sayısı, "Sonraki bölüm" ve "Tekrar oyna";
   son bölümde "Bütün bölümler bitti!".
 
-### d) `Assets/Scripts/Efektler/Efektler.cs` ve `UnBulutu.cs`: obje yaratma ve yok etme
+### d) `Assets/Scripts/Efektler/Efektler.cs` ve `UnBulutu.cs`: obje yaratma ve yok etme — Aylin
 
 Ödevin istediği obje yaratma ve yok etme burada.
 
@@ -180,7 +205,7 @@ söyleyin. Oyunda 39 C# dosyası var. Ödev en az 3 farklı script istiyor; aşa
 Bunu oyunda bir malzemeyi hamura iterek gösterin. Oyunun kurallarında da yok etme var: çöp kutusuna itilen
 malzeme bölümden silinir.
 
-### e) `Assets/Scripts/Oyun/Ses.cs`: ses efektleri ve müzik
+### e) `Assets/Scripts/Oyun/Ses.cs`: ses efektleri ve müzik — Aylin
 
 - **`Cal(ad)`:** `Resources/Sesler`'deki efekt sesini çalar.
 - **`MuzigiBaslat()`:** arka plan müziğini başlatır. Tarayıcıda müzik küçük bir JavaScript eklentisiyle
@@ -190,16 +215,17 @@ malzeme bölümden silinir.
 
 ### f) İsteğe bağlı, zaman kalırsa
 
-- **`Assets/Scripts/Cekirdek/Siparisler.cs`:** müşterilerin sabrı ve bahşiş hesabı.
-- **`Assets/Scripts/Cekirdek/Bolumler.cs`:** **`Yildiz()`** puanlamayı hesaplar.
-- **`Assets/Scripts/Arayuz/Tuval.cs`:** ekranlar koddan çiziliyor. Daire, dikdörtgen ve kenarı
+- **`Assets/Scripts/Cekirdek/Siparisler.cs`** (Ayşegül): müşterilerin sabrı ve bahşiş hesabı.
+- **`Assets/Scripts/Cekirdek/Bolumler.cs`** (Ayşegül): **`Yildiz()`** puanlamayı hesaplar.
+- **`Assets/Scripts/Arayuz/Tuval.cs`** (Aylin): ekranlar koddan çiziliyor. Daire, dikdörtgen ve kenarı
   yumuşatılmış şekiller burada.
 
 ## 7. Kapanış (yaklaşık 30 saniye) — ikiniz
 
-> Oyun itch.io'da ve tarayıcıda oynanabiliyor. Hazır kaynak olarak yalnızca CC0 lisanslı sesler ve müzik ile
-> açık lisanslı iki yazı tipi kullandık. Kaynakları itch.io sayfasında yazdık. Çizimler, bölümler ve
-> kodların hepsi bizim. İzlediğiniz için teşekkürler.
+> **Aylin:** Oyun itch.io'da ve tarayıcıda oynanabiliyor. Hazır kaynak olarak yalnızca CC0 lisanslı sesler ve müzik ile
+> açık lisanslı iki yazı tipi kullandık. Kaynakları itch.io sayfasında yazdık.
+>
+> **Ayşegül:** Çizimler, bölümler ve kodların hepsi bizim. İzlediğiniz için teşekkürler.
 
 ---
 
@@ -210,6 +236,7 @@ malzeme bölümden silinir.
 - [ ] Sayfada öğrenci numarası yok.
 - [ ] Proje jam sayfasından **Submit your project** ile gönderildi.
 - [ ] Videoda ikiniz de görünüyor ve konuşuyorsunuz. Her biriniz kendi payını anlatıyor.
+- [ ] Videonun başında adlarınız ve öğrenci numaralarınız var.
 - [ ] Videoda özet, tasarım süreci, mekanikler, oynanış, seviye tasarımı ve **scriptler** var.
 - [ ] Videoda duraklatma menüsü, bölüm sonu menüsü, `Instantiate`/`Destroy` ve sesler gösterildi.
 - [ ] Video ve itch.io bağlantısı ders sistemine **20 Aralık 2026, 23:59**'dan önce yüklendi.
