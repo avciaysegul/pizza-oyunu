@@ -1,90 +1,140 @@
-# itch.io sayfası ve Android
+# itch.io sayfası ve jam teslimi (Unity sürümü)
 
-Bu belge oyunu itch.io'ya koymak için gerekenleri bir araya getirir. Sayfayı itch.io hesabının
-sahibi açar; buradaki metinler kopyalanıp yapıştırılmak için.
+Ders için oyunun **Unity sürümü** teslim edilir. Teslim, **KLU Yazılım Müh. Oyun Programlama 26-27**
+jam'ine yapılır: https://itch.io/jam/klu-yazlm-mh-oyun-programlama-26-27
 
-## Yükleme
+**Son teslim: 20 Aralık 2026, 23:59 (Türkiye saati).** Jam sayfası WebGL yüklemesinde sorun çıkabileceği
+için son dakikaya bırakılmamasını söylüyor.
 
-1. Web sürümünün dosyaları bir zip'e konur, zip'in kökünde `index.html` olmalı. İki yol var:
-   - Godot'da **Project → Export → Web → Export Project** ile boş bir klasöre dışa aktarın ve
-     klasörün içindekileri zip'leyin.
-   - Ya da GitHub'da **Actions → CI/CD**'nin son başarılı çalışmasından `github-pages` yapıtını
-     (artifact) indirin. İçindeki `artifact.tar`'ı açın, çıkan dosyaları zip'leyin. Bunlar
-     Pages'teki dosyaların aynısıdır.
-2. itch.io'da **Create new project**:
-   - Kind of project: **HTML**
-   - Uploads: zip'i yükleyin, **This file will be played in the browser** işaretli olsun
-   - Embed options: **Viewport dimensions 960 × 540**. **Mobile friendly** açık olsun,
-     Orientation **Landscape**. **Fullscreen button** açık olsun.
-   - **SharedArrayBuffer support**: kapalı kalabilir. Oyun tek iş parçacıklı dışa aktarılıyor
-     (`export_presets.cfg`, `variant/thread_support=false`).
-3. Cover image: `belgeler/gorseller/kapak_630x500.png`.
-4. Screenshots: `belgeler/gorseller/` içindeki `oyun.png`, `siparisler.png`, `kitap.png`,
-   `duzenleyici.png`, `menu.png`; ilk sıraya `oynanis.gif`.
+Sayfayı itch.io hesabının sahibi açar. Buradaki metinler kopyalanıp yapıştırılmak içindir. Sayfaya öğrenci
+numarası, telefon ya da adres yazılmaz; ad soyad yeter.
 
-Not: itch.io'daki oyun kayıtları kendi alan adında tutulur; GitHub Pages'teki ilerleme oraya geçmez.
+## 1. Zip'i hazırlama
 
-## Sayfa metni
+1. Unity'de **Taş Fırın → WebGL derle** (ya da README'deki komut satırı derlemesi). Çıktı `Derleme/WebGL`'dedir:
+   `index.html`, `Build/` ve `StreamingAssets/`.
+2. Klasörün **kendisini değil, içindekileri** zipleyin. `index.html` zip'in kökünde olmalı. Yalnızca
+   `.zip` olur; `.rar` ya da `.7z` olmaz.
 
-**Başlık:** Taş Fırın Pizzacısı
+   ```powershell
+   Compress-Archive -Path Derleme/WebGL/* -DestinationPath Derleme/tas-firin-pizzacisi-webgl.zip -Force
+   ```
+
+Derleme ayarları itch.io'ya uygundur. Sıkıştırma kapalıdır (`Assets/Editor/Insa.cs`:
+`compressionFormat = Disabled`), bu yüzden jam sayfasında anlatılan "siyah ekran / yükleme takılıyor"
+sorunu çıkmaz. Derleme 6 dosya ve yaklaşık 39 MB'tır. itch.io'nun sınırları 1000 dosya, toplam 500 MB ve
+dosya başına 200 MB'tır.
+
+## 2. itch.io'da proje açma
+
+**Create new project**:
+
+| Alan | Değer |
+| --- | --- |
+| Title | Taş Fırın Pizzacısı |
+| Kind of project | **HTML** |
+| Uploads | Zip'i yükleyin, **This file will be played in the browser** işaretli olsun |
+| Viewport dimensions | **960 × 540** (oyun 16:9; 960 × 600 yazılırsa altta ve üstte boş şerit kalır) |
+| Fullscreen button | Açık |
+| Mobile friendly | Açık, Orientation **Landscape** |
+| SharedArrayBuffer support | Kapalı kalabilir |
+| Genre | Puzzle |
+| Tags | puzzle, sokoban, cooking, pizza, turn-based, 2d, unity, singleplayer |
+| Made with | Unity |
+| Inputs | Keyboard, Mouse, Touchscreen |
+| Languages | Turkish, English |
+| Cover image | `belgeler/gorseller/kapak_630x500.png` |
+| Screenshots | İlk sıraya `oynanis.gif`, sonra `oyun.png`, `siparisler.png`, `kitap.png`, `duzenleyici.png`, `menu.png` |
+| Visibility | **Public** (Draft hâlindeki proje jam'e gönderilemez) |
+
+Kaydettikten sonra sayfayı **gizli (incognito) pencerede** açıp oyunun gerçekten başladığını deneyin.
+
+## 3. Jam'e gönderme
+
+1. Jam sayfasında **Join jam** (bir kez).
+2. Proje sayfası Public olduktan sonra jam sayfasında **Submit your project** ile projeyi seçin.
+3. Her grup bir kez gönderir. Son teslime kadar oyun güncellenebilir: yeni zip'i aynı projeye yüklemek yeter,
+   yeniden göndermek gerekmez.
+
+Ders teslimi için ayrıca **sunum videosu** gerekir; konuşma metni `belgeler/SUNUM.md`'de.
+
+## 4. Sayfa metni
+
+Açıklamaya (Description) aşağıdakinin hepsi yapıştırılır. Jam'in istediği üç şey burada: grup üyelerinin
+adları, kısa açıklama ve kontroller. Zorunlu **Kaynaklar / Credits** bölümü de sonda.
 
 **Kısa açıklama (Short description):**
-Bir aşçıyı kare kare yürüt, malzemeleri hamura it, pizzayı fırına götür. 50 bölümlük bir itme bulmacası.
+Bir aşçıyı kare kare yürüt, malzemeleri hamura it, pizzayı taş fırına götür. 100 bölümlük bir itme bulmacası.
 
 **Açıklama:**
 
-> Küçük bir mahalle pizzacısının mutfağındasın. Aşçı kare kare yürür; malzemeleri iterek hamura
-> düşürür, tarif tamamlanınca hamuru taş fırına götürür. Süre yok, istediğin kadar düşün. Ama
-> en az hamleyle yapan üç yıldız alır.
+> # Taş Fırın Pizzacısı
 >
-> - 10 mutfakta 50 bölüm: rende, bıçak, soyacak, tava, çöp kutusu, yağlı zemin ve yolunu şaşırmayan bir kedi
-> - Her gün herkese aynı **Günün Pizzası**, seri bahşişi, sonucu paylaşma
-> - Sipariş tahtası: sabırsız müşteriler, bahşişler, dükkânı süsleme
-> - **Mutfağını kur**: kendi bölümünü yap, bağlantıyla arkadaşına gönder
-> - İpucu, geri alma, kendi çözümünü izleme, 13 başarım
-> - Türkçe ve İngilizce; klavye, fare ve dokunmatik
+> Küçük bir mahalle pizzacısının mutfağındasın. Aşçı kare kare yürür. Malzemeleri iterek hamura
+> düşürürsün; tarif tamamlanınca hamuru taş fırına itersin ve pizza pişer. Süre yok, istediğin kadar
+> düşün. Ama dikkat: malzemeyi yalnızca itebilirsin, çekemezsin. Tarifte olmayan bir malzeme hamura
+> düşerse pizza bozulur. En az hamleyle pişiren üç yıldız alır.
 >
-> Ayşegül Avcı ve Aylin Öztürk'ün Godot 4 ile yaptığı bir ders projesi.
-
-**English description:**
-
-> You're in the kitchen of a small neighbourhood pizzeria. The chef moves one tile at a time,
-> pushes toppings onto the dough and, once the recipe is complete, takes the dough to the stone
-> oven. No timer, so take your time. Fewest moves gets three stars.
+> **Oyunda neler var**
 >
-> - 50 levels across 10 kitchens: grater, knife, peeler, pan, bin, greasy floor and a cat that walks its path
-> - A daily **Pizza of the Day** for everyone, with streak tips and a shareable result
-> - An order board with impatient customers, tips and a shop to decorate
-> - **Build your kitchen**: make your own level and send it to a friend as a link
-> - Hints, undo, watch your own solution, 13 achievements
-> - Turkish and English; keyboard, mouse and touch
+> - 14 mutfakta 100 bölüm. Her mutfak yeni bir şey getirir: rende, bıçak, soyacak, tava, ızgara, havan,
+>   çöp kutusu, kaygan yağlı zemin ve yolunda gidip gelen bir kedi.
+> - Hamle sayısına göre 1-3 yıldız, geri alma, ipucu ve kendi çözümünü baştan izleme.
+> - **Günün Pizzası:** her gün herkese aynı bölüm, seri bahşişi.
+> - **Sipariş tahtası:** kapıya gelen sabırsız müşteriler bir hamle sınırıyla pizza ister. Zamanında
+>   teslim edersen bahşiş bırakırlar.
+> - **Dükkân:** bahşişle yükseltme ve süs al, dükkânının önünü süsle.
+> - **Mutfağını kur:** kendi bölümünü çiz, pişirip dene.
+> - 13 başarım; Türkçe ve İngilizce; "Az hareket" ve "Sade zemin" ayarları.
+>
+> **Kontroller**
+>
+> | Tuş | İş |
+> | --- | --- |
+> | Ok tuşları / WASD | Yürü ve it |
+> | Z | Geri al |
+> | R | Bölümü baştan başlat |
+> | H | İpucu |
+> | Esc | Duraklat / geri dön |
+> | Enter, fare | Menülerde seçim |
+>
+> Fareyle ya da parmakla: parmağını gitmek istediğin yöne kaydır ya da aşçının o tarafına dokun.
+> Köşedeki düğmeler geri alır, baştan başlatır ve duraklatır.
+>
+> **Ekip**
+>
+> Ayşegül Avcı ve Aylin Öztürk. Kırklareli Üniversitesi Yazılım Mühendisliği, Oyun Programlama dersi
+> projesi; Unity 6 ve C# ile yapıldı.
+>
+> **Kaynaklar / Credits**
+>
+> | Kaynak | Yazar | Bağlantı | Lisans |
+> | --- | --- | --- | --- |
+> | Impact Sounds (efekt sesleri) | Kenney | https://kenney.nl/assets/impact-sounds | CC0 |
+> | Interface Sounds (efekt sesleri) | Kenney | https://kenney.nl/assets/interface-sounds | CC0 |
+> | Music Jingles (efekt sesleri) | Kenney | https://kenney.nl/assets/music-jingles | CC0 |
+> | Cozy Puzzle In-Game 1 (müzik) | MintoDog | https://opengameart.org/content/cozy-puzzle-in-game-1 | CC0 |
+> | Meow (kedi sesi) | IgnasD | https://opengameart.org/content/meow | CC0 |
+> | Baloo 2 (yazı tipi) | The Baloo 2 Project Authors (Ek Type) | https://github.com/EkType/Baloo2 | SIL Open Font License 1.1 |
+> | Lilita One (yazı tipi) | Juan Montoreano | https://fonts.google.com/specimen/Lilita+One | SIL Open Font License 1.1 |
+>
+> Bütün çizimler, oyun tasarımı, bölümler ve kod bu proje için tarafımızdan yapıldı. Soyacak, tava,
+> yumurta ve fırın çıtırtısı sesleri de tarafımızdan sentezlendi.
 
-**Genre:** Puzzle
-**Tags:** puzzle, sokoban, cooking, pizza, turn-based, casual, cute, 2d, godot, singleplayer
-**Inputs:** Keyboard, Mouse, Touchscreen
-**Languages:** Turkish, English
-**Accessibility:** Configurable controls yok; "Az hareket" (reduced motion) ve "Sade zemin" (plain
-floor) ayarları var. Bunlar sayfada belirtilebilir.
+**English description** (isteğe bağlı, Türkçe metnin altına):
 
-## Android uygulaması
-
-Telefonda bugün en kolay yol web sürümünü **Ana ekrana ekle** ile kurmaktır: simgeden tam ekran ve
-yatay açılır. Gerçek bir APK için:
-
-1. **Gerekenler:** JDK 17 (ör. Eclipse Temurin), Android SDK (Android Studio ile ya da yalnızca
-   komut satırı araçları: `platform-tools`, `build-tools;34.0.0`, `platforms;android-34`) ve
-   Godot 4.7.2'nin dışa aktarma şablonları (Editor → Manage Export Templates).
-2. Godot'da **Editor Settings → Export → Android**: Java SDK Path ve Android SDK Path'i gösterin.
-   Godot ilk dışa aktarımda bir hata ayıklama anahtarı (debug keystore) kendisi üretir.
-3. **Project → Export → Add… → Android**:
-   - Package unique name: ör. `io.github.avciaysegul.pizza`
-   - Screen orientation: Landscape
-   - Architectures: arm64-v8a
-   - Name: Taş Fırın Pizzacısı; simge `simge.svg`'den
-4. **Export Project** ile `.apk` çıkar. Telefona `adb install pizza.apk` ile ya da dosyayı
-   telefona atıp kurulur (bilinmeyen kaynaklara izin verilmeli).
-5. Google Play için hata ayıklama anahtarı yetmez. Kalıcı bir yayın anahtarı (release keystore)
-   üretilir ve **saklanır**; kaybedilirse uygulama güncellenemez. Bu anahtar depoya konmaz.
-
-CI'a Android eklemek de mümkün: iş akışına JDK ve SDK kurulumu, anahtar için de GitHub sırları
-(secrets) gerekir. Şimdilik web ve Windows yeter.
+> You're in the kitchen of a small neighbourhood pizzeria. The chef moves one tile at a time. Push the
+> toppings onto the dough; once the recipe is complete, push the dough into the stone oven. There's no
+> timer, but you can only push, never pull, and a topping that isn't in the recipe ruins the pizza.
+> Fewest moves gets three stars.
+>
+> - 100 levels across 14 kitchens: grater, knife, peeler, pan, grill, mortar, bin, greasy floor and a
+>   cat that walks its path
+> - Stars, undo, hints and a replay of your own solution
+> - A daily Pizza of the Day, an order board with impatient customers and tips, a shop to decorate
+> - Build your own kitchen; 13 achievements; Turkish and English
+>
+> Controls: arrow keys / WASD to move and push, Z undo, R restart, H hint, Esc pause.
+> Mouse and touch: swipe the way you want to go, or tap on that side of the chef.
+>
+> Made by Ayşegül Avcı and Aylin Öztürk with Unity 6 and C# for the Game Programming course.
