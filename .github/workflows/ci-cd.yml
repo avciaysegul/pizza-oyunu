@@ -118,9 +118,9 @@ jobs:
           (cd build/windows && zip -qr ../../TasFirinPizzacisi-Windows.zip .)
           (cd build/web && zip -qr ../../TasFirinPizzacisi-Web.zip .)
 
-      # Unity sürümü GitHub'da derlenemiyor (Unity lisansı ister): bilgisayarda derlenip unity-web
-      # dalına konuyor, buradan sitenin /unity/ klasörüne ekleniyor. unity-web'e her push bu iş
-      # akışını yeniden başlatır (o daldaki .github/workflows/yayinla.yml).
+      # Unity sürümü unity dalındaki .github/workflows/unity-web.yml ile derlenip (Unity lisansı
+      # GitHub'ın gizli değerlerinde) unity-web dalına konuyor, buradan sitenin /unity/ klasörüne
+      # ekleniyor. O iş akışı derleyince bu iş akışını yeniden başlatır.
       - name: Unity sürümünü ekle (/unity/)
         run: |
           if git fetch --depth=1 origin unity-web; then
