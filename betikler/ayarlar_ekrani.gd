@@ -19,9 +19,10 @@ const PIZZA_BOYU := 20
 const AD_ENI := 60.0
 const KONTROL_ENI := 120.0
 const SATIR_BOYU := 24.0
-const ANAHTAR := Vector2i(28, 14)  # aç/kapa anahtarının boyu
+const ANAHTAR := Vector2i(32, 16)  # aç/kapa anahtarının boyu
 const PIZZA := ["hamur", "ustu_sos", "ustu_peynir", "ustu_sucuk", "ustu_feslegen"]
 
+static var _dil_fareyle := false  # dil fareyle ya da parmakla seçildi: yeni ekranda odak çerçevesi olmasın
 static var _dil_secili := false  # dil değişip ekran yeniden kurulunca odak dil düğmesinde kalsın
 
 const KEDI_YERI := Rect2(392, RAF_Y - 42, 46, 42)  # sağdaki raftaki kedi
@@ -31,6 +32,7 @@ var _fare_kedide := false
 var _sevme := Sevme.new()  # kediye dokununca (ya da tıklayınca) kedi yaylanır, kalpler çıkar
 var _arka: Control  # duvar, raflar, radyo ve kedi; kartın arkasında
 var _pizza_katmanlari: Array[Texture2D] = []
+var _ilk_odak: Control  # klavyeyle gezinmeye başlayınca odağın geleceği yer
 
 
 func _ready() -> void:
@@ -105,6 +107,9 @@ func _ready() -> void:
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		d.custom_minimum_size.y = SATIR_BOYU if Tema.dokunmatik() else 18.0
 		d.add_theme_font_size_override("font_size", 9)
+		d.gui_input.connect(func(olay: InputEvent):  # fareyle ya da parmakla seçilince odak çerçevesi olmasın
+			if olay is InputEventMouseButton and olay.pressed:
+				_dil_fareyle = true)
 		if kod == ayarlar.dil:
 			Tema.birincil_yap(d)
 			dil = d
@@ -131,9 +136,12 @@ func _ready() -> void:
 	kutu.add_child(alt)
 	if _dil_secili:
 		_dil_secili = false
-		dil.grab_focus()
+		if not _dil_fareyle:
+			dil.grab_focus()
+		_dil_fareyle = false
 	else:
 		muzik.grab_focus()
+	_ilk_odak = muzik
 
 
 ## Simgeli, açılıp kapanan bir ayar satırı: adı öteki satırlardaki adlarla aynı sütunda, anahtarı
@@ -161,8 +169,20 @@ func _secenek(kutu: VBoxContainer, simge: String, ad: String, aciklama: String, 
 		dugme.add_theme_stylebox_override(durum, bos)
 	for renk in ["font_color", "font_focus_color", "font_pressed_color"]:
 		dugme.add_theme_color_override(renk, Tema.KONTUR)
+	# Fareyle üstüne gelince satır kızarır. Telefonda değil: orada "üstünde" hâli dokunuştan sonra kalır, satır
+	# seçili gibi görünürdü.
 	for renk in ["font_hover_color", "font_hover_pressed_color"]:
-		dugme.add_theme_color_override(renk, Tema.KIRMIZI)  # fareyle üstüne gelince satır kızarır
+		dugme.add_theme_color_override(renk, Tema.KONTUR if Tema.dokunmatik() else Tema.KIRMIZI)
+	# Kırmızı odak çerçevesi yalnızca klavyeyle gezinene: fareyle ya da parmakla basınca odak bırakılır, çerçeve
+	# hiç görünmez (web'deki :focus-visible gibi).
+	# Odak basma bitince bırakılır: basarken bırakılırsa Godot basmayı iptal eder.
+	dugme.gui_input.connect(func(olay: InputEvent):
+		if olay is InputEventMouseButton and olay.pressed:
+			dugme.set_meta("fareyle", true))
+	dugme.pressed.connect(func():
+		if dugme.get_meta("fareyle", false):
+			dugme.set_meta("fareyle", false)
+			dugme.release_focus())
 	# Anahtar Godot'nun küçük resmi değil (büyütülünce bulanıklaşıyor): oyunun çizgileriyle, koyu konturlu
 	# ve keskin çizilir. Resimlerin yerine aynı boyda boş bir resim konur ki yazı anahtara binmesin.
 	var bos_resim := ImageTexture.create_from_image(Image.create(ANAHTAR.x, ANAHTAR.y, false, Image.FORMAT_RGBA8))
@@ -179,16 +199,17 @@ func _secenek(kutu: VBoxContainer, simge: String, ad: String, aciklama: String, 
 	kutu.add_child(sira)
 
 
-## Aç/kapa anahtarı: koyu konturlu bir hap. Kapalıyken açık ahşap rengi, topuz solda; açıkken fesleğen
-## yeşili, topuz sağda. Fareyle üstüne gelince kontur kırmızı olur.
+## Aç/kapa anahtarı: kalın koyu konturlu bir hap. Kapalıyken koyu ahşap kahvesi, topuz solda; açıkken
+## fesleğen yeşili, topuz sağda. İkisi de krem kartın üstünde belirgin; beyaz topuz her zaman seçilir.
+## Fareyle üstüne gelince kontur kırmızı olur (telefonda değil).
 func _anahtari_ciz(d: CheckButton) -> void:
 	var a := Rect2(Vector2(d.size.x - ANAHTAR.x, (d.size.y - ANAHTAR.y) / 2.0), Vector2(ANAHTAR))
-	var kontur := Tema.KIRMIZI if d.is_hovered() else Tema.KONTUR
+	var kontur := Tema.KIRMIZI if d.is_hovered() and not Tema.dokunmatik() else Tema.KONTUR
 	_hap(d, a, kontur)
-	_hap(d, a.grow(-1.5), Tema.FESLEGEN_YESILI if d.button_pressed else Color("e6d3b3"))
+	_hap(d, a.grow(-2.0), Tema.FESLEGEN_YESILI if d.button_pressed else Color("9c8468"))
 	var r := a.size.y / 2.0
 	var topuz := Vector2(a.end.x - r if d.button_pressed else a.position.x + r, a.get_center().y)
-	d.draw_circle(topuz, r - 1.5, kontur)
+	d.draw_circle(topuz, r - 1.0, kontur)
 	d.draw_circle(topuz, r - 3.0, Tema.UN_BEYAZI)
 
 
@@ -249,6 +270,14 @@ func _input(olay: InputEvent) -> void:
 func _unhandled_input(olay: InputEvent) -> void:
 	if olay.is_action_pressed("ui_cancel"):
 		_geri()
+		return
+	# Fareyle basılınca odak bırakılmıştı: klavyeyle gezinmeye başlayınca odak yine ilk ayara gelir.
+	if get_viewport().gui_get_focus_owner() == null:
+		for eylem in ["ui_up", "ui_down", "ui_left", "ui_right", "ui_focus_next", "ui_focus_prev"]:
+			if olay.is_action_pressed(eylem):
+				_ilk_odak.grab_focus()
+				get_viewport().set_input_as_handled()
+				return
 
 
 ## Kaydırıcı: ahşap bir oluk, dolan kısmı domates kırmızısı, tutamağı bir pizza.
