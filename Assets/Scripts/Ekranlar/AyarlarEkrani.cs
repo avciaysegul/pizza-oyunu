@@ -74,7 +74,9 @@ namespace TasFirin
         {
             var sira = new Kutu(false, 8);
             sira.Ekle(new Simge(simge));
-            var d = new OnayDugmesi(ad, acik, degisince) { YaziRengi = Renk.Kontur, UstundeYaziRengi = Renk.Kontur, Ipucu = ipucu };
+            // Kutu, yazıların başladığı yerden kaydırıcıların ve dil düğmesinin sağ ucuna kadar uzanır: bütün
+            // satırlar aynı hizada, arada boşluk kalmaz, anahtar da her satırda aynı yerde durur.
+            var d = new OnayDugmesi(ad, acik, degisince) { YaziRengi = Renk.Kontur, UstundeYaziRengi = Renk.Kontur, Ipucu = ipucu, YatayGenisle = true };
             sira.Ekle(d);
             return sira;
         }
