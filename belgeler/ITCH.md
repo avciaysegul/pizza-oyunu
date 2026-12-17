@@ -17,8 +17,11 @@ numarası, telefon ya da adres yazılmaz; ad soyad yeter.
    `.zip` olur; `.rar` ya da `.7z` olmaz.
 
    ```powershell
-   Compress-Archive -Path Derleme/WebGL/* -DestinationPath Derleme/tas-firin-pizzacisi-webgl.zip -Force
+   python -c "import shutil; shutil.make_archive('Derleme/tas-firin-pizzacisi-webgl', 'zip', 'Derleme/WebGL')"
    ```
+
+   Windows PowerShell 5.1'in `Compress-Archive` komutu kullanılmasın. Zip'in içindeki yolları ters bölü
+   (`Build\WebGL.wasm`) ile yazar ve itch.io bu dosyaları bulamaz.
 
 Derleme ayarları itch.io'ya uygundur. Sıkıştırma kapalıdır (`Assets/Editor/Insa.cs`:
 `compressionFormat = Disabled`), bu yüzden jam sayfasında anlatılan "siyah ekran / yükleme takılıyor"
