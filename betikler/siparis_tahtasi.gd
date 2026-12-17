@@ -23,6 +23,7 @@ var _rng := RandomNumberGenerator.new()
 var _tezgah: Control
 var _gun_sonu: ColorRect
 var _dukkan_x := 480.0
+var _geri_dugmesi: Button  # kapıdaki sıra bu düğmenin sağında başlar, hiçbir zaman üstüne binmez
 
 
 func _ready() -> void:
@@ -41,6 +42,7 @@ func _ready() -> void:
 	geri.add_theme_font_size_override("font_size", 9)
 	Tema.parmaga_gore(geri, 11, 31)  # altındaki sipariş kartına (y 33) değmesin
 	add_child(geri)
+	_geri_dugmesi = geri
 	var dukkan := Tema.dugme(tr("Dükkân"), func(): Genel.ekrana_git(Genel.DUKKAN))
 	dukkan.focus_mode = Control.FOCUS_NONE
 	dukkan.add_theme_font_size_override("font_size", 9)
@@ -204,18 +206,25 @@ func _draw() -> void:
 	var eni := font.get_string_size(bahsis, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_string(font, Vector2(_dukkan_x - 6 - eni, 20), bahsis, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Tema.KONTUR)
 	MusteriYeri.bozuk_para(self, Vector2(_dukkan_x - 16 - eni, 16), 6.0)
-	# Sol üstte kapıdaki sıra
+	# Sol üstte kapıdaki sıra: Geri düğmesinin sağında (telefonda düğme parmak boyunda, daha geniş), ortadaki
+	# başlığa da değmeden. Yazı sığmazsa yalnızca sayı kalır.
 	var ilerleme = Genel.ilerleme
 	var kuyruk: int = ilerleme.gun["kuyruk"]
 	if kuyruk > 0:
 		var x := 50.0
+		if _geri_dugmesi:
+			x = maxf(x, _geri_dugmesi.position.x + _geri_dugmesi.size.x + 4)
+		var baslik_solu := (ekran.x - font.get_string_size(tr("Siparişler"), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x) / 2
 		var renk := Tema.KONTUR.lightened(0.25)
 		for i in mini(kuyruk, 4):  # kapıda sıradakilerin minik başları
 			var bas := Vector2(x + 4 + i * 8, 14)
 			draw_circle(bas, 3.2, renk)
 			draw_rect(Rect2(bas.x - 3.5, bas.y + 3, 7, 4), renk)
-		draw_string(Tema.metin_yazisi(), Vector2(x + 4 + mini(kuyruk, 4) * 8, 19), tr("Kapıda %d kişi") % kuyruk,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 9, renk)
+		var yazi_x := x + 4 + mini(kuyruk, 4) * 8
+		var yazi := tr("Kapıda %d kişi") % kuyruk
+		if yazi_x + Tema.metin_yazisi().get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x > baslik_solu - 6:
+			yazi = str(kuyruk)
+		draw_string(Tema.metin_yazisi(), Vector2(yazi_x, 19), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, renk)
 
 
 ## Tezgâh, müşterilerin önünde (alt kısımlarını örter); müşterilerden sonra çizilsin diye ayrı düğüm.
