@@ -10,3 +10,6 @@ build/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Öğrenci numaraları yalnızca bilgisayarda durur, GitHub'a gönderilmez
+belgeler/ogrenci-numaralari.md
