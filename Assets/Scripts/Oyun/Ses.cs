@@ -14,6 +14,8 @@ namespace TasFirin
         public static readonly Ayarlar Ayarlar = new Ayarlar();
         const int AyniAnda = 6;
         const float OrtamDuzeyi = 0.2f;  // -14 dB
+        static readonly string[] Efektler = { "adim", "bicak", "bitti", "bozuldu", "carpma", "cop", "firin", "firin_citirti",
+            "geri", "hamur", "itme", "kayma", "miyav", "rende", "soyacak", "tava", "tik", "yumurta" };
         static readonly HashSet<string> PerdesiDegisen = new HashSet<string> { "adim", "itme", "kayma", "tik" };
 
         readonly Dictionary<string, AudioClip> _sesler = new Dictionary<string, AudioClip>();
@@ -34,6 +36,13 @@ namespace TasFirin
             _ortam.playOnAwake = false;
             Ayarlar.Yukle();
             Uygula();
+            // Efektler oyun açılırken yüklenir: tarayıcıda ilk kez çalınan ses (kedinin miyavı gibi seyrek
+            // çalınanlar) yüklenirken susmasın. Müzik burada değil: web'de sayfanın ses oynatıcısıyla çalar.
+            foreach (var ad in Efektler)
+            {
+                var c = Akis(ad);
+                if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
+            }
             MuzigiBaslat();
         }
 
@@ -41,7 +50,7 @@ namespace TasFirin
         {
             if (!_sesler.TryGetValue(ad, out var c))
             {
-                
+                c = Resources.Load<AudioClip>("Sesler/" + ad);
                 _sesler[ad] = c;
             }
             return c;
