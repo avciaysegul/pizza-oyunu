@@ -26,6 +26,7 @@ const KAPAK := Color("24402e")  # yeşil deri kapak
 const MUHUR := Color("a3141f")  # kırmızı mum
 
 const KART := Rect2(22, 30, 436, 222)
+const UST_DUGME_BOYU := 27.0  # telefonda üstteki düğmeler: kitabın (y 30) üstünde biter, ona binmez
 const ALT_SERIT := 16.0  # kapağın sayfaların altında kalan kısmı: sayfa numarası ve oklar burada
 const SATIR_BOYU := 33.0
 ## Bir sayfaya en çok bu kadar bölüm sığar; daha çok bölümü olan mutfak karşı sayfaya (ya da sonraki
@@ -60,7 +61,7 @@ func _ready() -> void:
 	geri.position = Vector2(KART.position.x - 6, 0 if Tema.dokunmatik() else 2)
 	geri.focus_mode = Control.FOCUS_NONE
 	geri.add_theme_font_size_override("font_size", 9)
-	Tema.parmaga_gore(geri, 11, 31)  # kitabın (y 30) üstüne ancak bir piksel biner
+	Tema.parmaga_gore(geri, 11, UST_DUGME_BOYU)
 	add_child(geri)
 	# Sipariş tahtası: üstte ortada, kırmızı (müşteriler bekliyor).
 	var siparisler := Tema.dugme(tr("Siparişler"), func(): Genel.tahtaya_git(Genel.BOLUM_SECME))
@@ -94,7 +95,7 @@ func _ready() -> void:
 	var x := 0.0
 	var dugmeler: Array[Button] = [siparisler, gunluk, atolye]
 	for d in dugmeler:
-		Tema.parmaga_gore(d, 11, 31)  # yazı az büyür: üçü yan yana sığsın
+		Tema.parmaga_gore(d, 11, UST_DUGME_BOYU)  # yazı az büyür: üçü yan yana sığsın
 	for d in dugmeler:
 		x += d.get_combined_minimum_size().x + 6
 	x = (get_viewport_rect().size.x - x + 6) / 2
