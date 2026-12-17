@@ -32,10 +32,10 @@ namespace TasFirin
             var orta = Ekle(new Ortala { TamKapla = true, Fare = FareFiltresi.Yoksay });
             var kagit = KutuStili.Yap(KartRengi, Renk.Kontur);
             kagit.KoseYaricapi = 3;
-            kagit.Sol = 18; kagit.Sag = 18; kagit.Ust = 10; kagit.Alt = 12;
+            kagit.Sol = 18; kagit.Sag = 18; kagit.Ust = Tema.Dokunmatik ? 6 : 10; kagit.Alt = Tema.Dokunmatik ? 6 : 12;  // telefonda kart ekrana sığsın
             var kart = orta.Ekle(new Panel(kagit));
             kart.Cizim = (t, n) => Raptiye(t, n);
-            var kutu = kart.Ekle(new Kutu(true, 4));
+            var kutu = kart.Ekle(new Kutu(true, Tema.Dokunmatik ? 3 : 4));  // telefonda satırlar daha yüksek
 
             var baslik = kutu.Ekle(new Etiket(Dil.Tr("Ayarlar")) { Renk = Renk.Kirmizi, Boy = 16, Yazi = Yazitipi.Logo, YatayHiza = Hiza.Orta });
             var muzik = Kaydirac(kutu, "muzik", Dil.Tr("Müzik"), A.Muzik, d => { A.Muzik = d; Ses.Uygula(); });
@@ -104,7 +104,7 @@ namespace TasFirin
             };
             sag.Ekle(d);
             if (!string.IsNullOrEmpty(aciklama))
-                sag.Ekle(Tema.Yazi(aciklama, Renk.Acik(Renk.Kontur, 0.45f), 7)).YatayHiza = Hiza.Sol;
+                sag.Ekle(Tema.Yazi(aciklama, Renk.Acik(Renk.Kontur, 0.25f), 8)).YatayHiza = Hiza.Sol;
             return sira;
         }
 

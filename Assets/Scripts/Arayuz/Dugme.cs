@@ -158,10 +158,13 @@ namespace TasFirin.Arayuz
         public override void KendiniCiz(Tuval t)
         {
             base.KendiniCiz(t);
-            var a = new Rect(Boyut.x - Normal.Sag + 4, Boyut.y / 2 - 7.5f, 30, 15);
+            // Koyu konturlu bir hap: kapalıyken açık ahşap rengi, topuz solda; açıkken fesleğen yeşili, topuz
+            // sağda. Fareyle üstüne gelince kontur kırmızı olur (Godot sürümündeki gibi).
+            var a = new Rect(Boyut.x - 28, Boyut.y / 2 - 7, 28, 14);
             float r = a.height / 2;
-            var ic = BasiliMi ? Renk.FeslegenYesili : Renk.Hex("8f8a85");
-            foreach (var (alan, renk) in new[] { (new Rect(a.x - 1, a.y - 1, a.width + 2, a.height + 2), Renk.Kontur), (a, ic) })
+            var kontur = FareUstunde ? Renk.Kirmizi : Renk.Kontur;
+            var ic = BasiliMi ? Renk.FeslegenYesili : Renk.Hex("e6d3b3");
+            foreach (var (alan, renk) in new[] { (a, kontur), (new Rect(a.x + 1.5f, a.y + 1.5f, a.width - 3, a.height - 3), ic) })
             {
                 float y = alan.height / 2;
                 t.Dikdortgen(new Rect(alan.x + y, alan.y, alan.width - 2 * y, alan.height), renk);
@@ -169,7 +172,8 @@ namespace TasFirin.Arayuz
                 t.Daire(new Vector2(alan.xMax - y, alan.center.y), y, renk);
             }
             var topuz = new Vector2(BasiliMi ? a.xMax - r : a.x + r, a.center.y);
-            t.Daire(topuz, r - 2, BasiliMi ? Renk.UnBeyazi : Renk.Hex("d6d1cb"));
+            t.Daire(topuz, r - 1.5f, kontur);
+            t.Daire(topuz, r - 3, Renk.UnBeyazi);
         }
     }
 }
