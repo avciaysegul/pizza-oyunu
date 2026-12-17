@@ -103,6 +103,7 @@ func _ready() -> void:
 		for ad in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
 				"font_hover_pressed_color"]:
 			tam.add_theme_color_override(ad, Tema.KONTUR)
+		tam.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # kaydırıcıların sağ ucuna kadar
 		tam.toggled.connect(func(acik: bool):
 			Ses.ayarlar.tam_ekran = acik
 			Ses.uygula())
@@ -143,6 +144,9 @@ func _secenek(simge: String, ad: String, ipucu: String, acik: bool, degisince: C
 	for renk in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
 			"font_hover_pressed_color"]:
 		dugme.add_theme_color_override(renk, Tema.KONTUR)
+	# Kutu, yazıların başladığı yerden kaydırıcıların ve dil düğmesinin sağ ucuna kadar uzanır: bütün
+	# satırlar aynı hizada, arada boşluk kalmaz, anahtar da her satırda aynı yerde durur.
+	dugme.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dugme.toggled.connect(degisince)
 	sira.add_child(dugme)
 	return sira
