@@ -56,9 +56,8 @@ const KONTUR := Tema.KONTUR
 const VITRIN := Rect2(56, 98, 214, 112)
 const KAPI_YERI := Rect2(318, 94, 104, 144)
 const KAPI_BOSLUGU := 23.0  # düğmeler kapının iki yanından bu kadar içeride: açık kanatlarla aralarında boşluk kalır
-const KAPI_BOSLUGU_PARMAK := 17.0  # telefonda: açık kanatlar ~14.5 piksel; düğmeler geniş ama kanatlara binmez
 const KAPI_ICI_BOYU := 126.0  # kapının üstünden içerideki tahta zemine kadar
-const PARMAK_DUGME_BOYU := 30.0
+const PARMAK_DUGME_BOYU := 26.0  # telefonda kapıdaki düğmelerin yüksekliği
 const ZEMIN_Y := 238.0
 
 var _kapi := 0.0:  # 0 kapalı, 1 açık
@@ -134,20 +133,15 @@ func _ready() -> void:
 	# Dört düğme kapıya sığsın: ikincil düğmelerin üst ve alt boşlukları az. Web'de (telefonda) Çıkış
 	# yok; kalan üç düğme parmakla rahat basılsın diye birincil düğme kadar yüksek.
 	var ikincil_boy := 18 if _dugmeler.get_child_count() > 3 else 23
-	# Telefonda (üç düğme) hepsi parmak boyunda (30) ve aynı yazı boyunda. Düğmeler açık kanatların
-	# arasına sığsın diye kanatlara daha yakın; üçü birlikte kapının içinde dikey olarak ortada durur.
-	var telefon := _ucu_parmakla()
-	if telefon:
+	# Telefonda da bilgisayardakiyle aynı küçük, orantılı düğmeler (açık kanatlarla aralarında boşluk
+	# kalır, kapıya değmezler); yalnızca birkaç piksel daha yüksekler ve üçü kapının içinde ortada durur.
+	if _ucu_parmakla():
 		ikincil_boy = PARMAK_DUGME_BOYU
 		basla.custom_minimum_size.y = PARMAK_DUGME_BOYU
-		basla.add_theme_font_size_override("font_size", 10)
-		_dugmeler.add_theme_constant_override("separation", 6)
-		_dugmeler.position.x = KAPI_YERI.position.x + KAPI_BOSLUGU_PARMAK
-		_dugmeler.size.x = KAPI_YERI.size.x - KAPI_BOSLUGU_PARMAK * 2
-		var toplam := PARMAK_DUGME_BOYU * 3 + 6 * 2
+		var toplam := PARMAK_DUGME_BOYU * 3 + 5 * 2
 		_dugmeler.position.y = KAPI_YERI.position.y + (KAPI_ICI_BOYU - toplam) / 2
 	for d: Button in _dugmeler.get_children().slice(1):
-		d.add_theme_font_size_override("font_size", 10 if telefon else 9)
+		d.add_theme_font_size_override("font_size", 9)
 		d.custom_minimum_size.y = ikincil_boy
 		for durum in ["normal", "hover", "pressed", "focus"]:
 			var kutu := d.get_theme_stylebox(durum).duplicate() as StyleBoxFlat
@@ -214,17 +208,12 @@ func _siparisler_dugmesi() -> Button:
 	for ad in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		d.add_theme_color_override(ad, KONTUR)
 	var sayi: int = Siparisler.bekleyen(ilerleme)
-	# Telefonda düğmeler kanatlara yakın: rozet düğmenin dışına taşmasın, içinde yazının sağında dursun.
-	var iceride := _ucu_parmakla()
-	if sayi > 0 and iceride:
-		for durum in ["normal", "hover", "pressed", "focus"]:
-			(d.get_theme_stylebox(durum) as StyleBoxFlat).content_margin_right = 16
 	if sayi > 0:
 		var rozet := Control.new()
 		rozet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rozet.set_anchors_preset(Control.PRESET_FULL_RECT)
 		rozet.draw.connect(func():
-			var m := Vector2(rozet.size.x - (9 if iceride else 1), rozet.size.y / 2)
+			var m := Vector2(rozet.size.x - 1, rozet.size.y / 2)
 			rozet.draw_circle(m, 6.5, KONTUR)
 			rozet.draw_circle(m, 5.3, KIRMIZI)
 			rozet.draw_string(Tema.baslik_yazisi(), m + Vector2(-6, 3.2), str(sayi), HORIZONTAL_ALIGNMENT_CENTER,
