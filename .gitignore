@@ -20,3 +20,6 @@ desktop.ini
 /Derleme/
 /araclar/unity/*/bin/
 /araclar/unity/*/obj/
+
+# Öğrenci numaraları yalnızca bilgisayarda durur, GitHub'a gönderilmez
+belgeler/ogrenci-numaralari.md

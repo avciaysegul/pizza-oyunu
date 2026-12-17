@@ -20,8 +20,9 @@
 GDD'yi (Kısa Sınav 1) ikiniz birlikte yazdınız; giriş ve kapanışı da birlikte yaparsınız. İkinizin anlattığı
 süreler yaklaşık eşit: Ayşegül 6-7 dakika, Aylin 6-7 dakika.
 
-Öğrenci numaraları videonun açılışında söylenebilir ya da ilk karede yazılı gösterilebilir. **itch.io
-sayfasına yazılmaz**, jam kuralı öğrenci numarası istemiyor.
+Öğrenci numaraları bu metinde ve GitHub'da yok. Bilgisayardaki `belgeler/ogrenci-numaralari.md`
+dosyasında duruyorlar; o dosya Git'e eklenmez. Videonun açılışında oradan söyleyin ve ilk karede yazılı
+gösterin. **itch.io sayfasına yazılmaz**, jam kuralı öğrenci numarası istemiyor.
 
 Ders hocası sunumda kodla ilgili soru sorabilir. Her biriniz kendine yazılan dosyaları açıp birkaç fonksiyonu
 anlatabilecek kadar tanıyın; sunumdan önce birlikte bir kez üstünden geçin.
@@ -45,7 +46,7 @@ anlatabilecek kadar tanıyın; sunumdan önce birlikte bir kez üstünden geçin
 
 **Ekranda:** oyunun ana menüsü (dükkânın önü).
 
-**Ekranın ilk karesinde yazılı:** Taş Fırın Pizzacısı · Ayşegül Avcı · Aylin Öztürk
+**Ekranın ilk karesinde yazılı:** oyunun adı, ikinizin adı ve öğrenci numaranız (`belgeler/ogrenci-numaralari.md`).
 
 > **Ayşegül:** Merhaba, ben Ayşegül Avcı, öğrenci numaram [numaran].
 >
