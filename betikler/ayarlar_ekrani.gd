@@ -15,6 +15,10 @@ const RAF := Color("8a5a32")
 const KART := Color("fff8ec")
 const RAF_Y := 206.0
 const PIZZA_BOYU := 20
+# Her satır aynı üç sütun: simge | ad (AD_ENI) | kontrol (KONTROL_ENI). Telefonda satırlar parmak boyunda.
+const AD_ENI := 60.0
+const KONTROL_ENI := 120.0
+const SATIR_BOYU := 24.0
 const PIZZA := ["hamur", "ustu_sos", "ustu_peynir", "ustu_sucuk", "ustu_feslegen"]
 
 static var _dil_secili := false  # dil değişip ekran yeniden kurulunca odak dil düğmesinde kalsın
@@ -78,44 +82,43 @@ func _ready() -> void:
 		Ses.ayarlar.efekt = deger
 		Ses.uygula()
 		Ses.cal("itme"))  # ne kadar yüksek olduğu duyulsun
-	# Dil: basınca öteki dile geçer.
+	# Ses ile görünüm ayarlarının arasında ince bir çizgi: göz ekranı iki grup olarak tarar.
+	var cizgi := ColorRect.new()
+	cizgi.color = Tema.KONTUR.lightened(0.7)
+	cizgi.custom_minimum_size.y = 1
+	kutu.add_child(cizgi)
+	# Dil: iki parçalı seçici. İki dil de görünür; seçili olan kırmızı, ötekine basınca o dile geçilir.
 	var dil_sirasi := HBoxContainer.new()
 	dil_sirasi.add_theme_constant_override("separation", 8)
 	dil_sirasi.add_child(Simge.new("dil"))
 	var dil_yazisi := Tema.yazi(tr("Dil"), Tema.KONTUR)
-	dil_yazisi.custom_minimum_size.x = 60
+	dil_yazisi.custom_minimum_size.x = AD_ENI
 	dil_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	dil_sirasi.add_child(dil_yazisi)
-	var dil := Tema.dugme(Ceviri.DILLER[ayarlar.dil], _dili_degistir)
-	dil.custom_minimum_size.x = 120
-	Tema.parmaga_gore(dil, 12, 30)
-	dil_sirasi.add_child(dil)
+	var secici := HBoxContainer.new()
+	secici.add_theme_constant_override("separation", 0)
+	secici.custom_minimum_size.x = KONTROL_ENI
+	var dil: Button
+	for kod: String in Ceviri.DILLER:
+		var d := Tema.dugme(Ceviri.DILLER[kod], _dili_sec.bind(kod))
+		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		d.custom_minimum_size.y = SATIR_BOYU if Tema.dokunmatik() else 18.0
+		d.add_theme_font_size_override("font_size", 9)
+		if kod == ayarlar.dil:
+			Tema.birincil_yap(d)
+			dil = d
+		secici.add_child(d)
+	dil_sirasi.add_child(secici)
 	kutu.add_child(dil_sirasi)
 	# Web sürümünde tam ekranı tarayıcı yönetir.
 	if not OS.has_feature("web") and not OS.has_feature("android"):  # Android uygulaması hep tam ekran
-		var tam_sirasi := HBoxContainer.new()
-		tam_sirasi.add_theme_constant_override("separation", 8)
-		tam_sirasi.add_child(Simge.new("ekran"))
-		var tam := CheckButton.new()
-		tam.text = tr("Tam ekran")
-		tam.button_pressed = ayarlar.tam_ekran
-		# Düğme kutusu beyaz olduğu için yazı koyu.
-		for ad in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
-				"font_hover_pressed_color"]:
-			tam.add_theme_color_override(ad, Tema.KONTUR)
-		tam.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # kaydırıcıların sağ ucuna kadar
-		tam.toggled.connect(func(acik: bool):
+		_secenek(kutu, "ekran", tr("Tam ekran"), "", ayarlar.tam_ekran, func(acik: bool):
 			Ses.ayarlar.tam_ekran = acik
 			Ses.uygula())
-		tam_sirasi.add_child(tam)
-		kutu.add_child(tam_sirasi)
-
-	kutu.add_child(_secenek("goz", tr("Sade zemin"),
-			tr("Kırmızı kareler yerine açık zemin: kırmızı malzemeler daha kolay seçilir."), ayarlar.sade_zemin,
-			func(acik: bool): Ses.ayarlar.sade_zemin = acik))
-	kutu.add_child(_secenek("hareket", tr("Az hareket"),
-			tr("Sarsıntı, zıplayan ok ve un bulutu olmaz."), ayarlar.az_hareket,
-			func(acik: bool): Ses.ayarlar.az_hareket = acik))
+	_secenek(kutu, "goz", tr("Sade zemin"), tr("Kırmızı malzemeler daha kolay seçilir."), ayarlar.sade_zemin,
+			func(acik: bool): Ses.ayarlar.sade_zemin = acik)
+	_secenek(kutu, "hareket", tr("Az hareket"), tr("Sarsıntı ve zıplama olmaz."), ayarlar.az_hareket,
+			func(acik: bool): Ses.ayarlar.az_hareket = acik)
 
 	kutu.add_child(Control.new())  # boşluk
 	var alt := HBoxContainer.new()
@@ -132,29 +135,47 @@ func _ready() -> void:
 		muzik.grab_focus()
 
 
-## Simgeli, açılıp kapanan bir ayar satırı.
-func _secenek(simge: String, ad: String, ipucu: String, acik: bool, degisince: Callable) -> HBoxContainer:
+## Simgeli, açılıp kapanan bir ayar satırı: adı öteki satırlardaki adlarla aynı sütunda, anahtarı
+## kaydırıcıların sağ ucunda; kutusu yok. Satırın tamamı (adı da) basılabilir. Açıklama adın altında küçük
+## yazıyla hep görünür (telefonda fareyle üstüne gelinemez).
+func _secenek(kutu: VBoxContainer, simge: String, ad: String, aciklama: String, acik: bool,
+		degisince: Callable) -> void:
 	var sira := HBoxContainer.new()
 	sira.add_theme_constant_override("separation", 8)
-	sira.add_child(Simge.new(simge))
+	var boy := SATIR_BOYU if Tema.dokunmatik() else 18.0
+	var s := Simge.new(simge)
+	s.custom_minimum_size.y = boy  # simge adın hizasında dursun, açıklamanın değil
+	s.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	sira.add_child(s)
+	var sag := VBoxContainer.new()
+	sag.add_theme_constant_override("separation", 0)  # odak çerçevesi açıklamanın üstünden geçmesin
+	sag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var dugme := CheckButton.new()
 	dugme.text = ad
-	dugme.tooltip_text = ipucu
 	dugme.button_pressed = acik
-	for renk in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
-			"font_hover_pressed_color"]:
+	dugme.custom_minimum_size.y = boy
+	dugme.add_theme_font_size_override("font_size", Tema.YAZI_BOYU)
+	var bos := StyleBoxEmpty.new()
+	for durum in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		dugme.add_theme_stylebox_override(durum, bos)
+	for renk in ["font_color", "font_focus_color", "font_pressed_color"]:
 		dugme.add_theme_color_override(renk, Tema.KONTUR)
-	# Kutu, yazıların başladığı yerden kaydırıcıların ve dil düğmesinin sağ ucuna kadar uzanır: bütün
-	# satırlar aynı hizada, arada boşluk kalmaz, anahtar da her satırda aynı yerde durur.
-	dugme.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for renk in ["font_hover_color", "font_hover_pressed_color"]:
+		dugme.add_theme_color_override(renk, Tema.KIRMIZI)  # fareyle üstüne gelince satır kızarır
 	dugme.toggled.connect(degisince)
-	sira.add_child(dugme)
-	return sira
+	sag.add_child(dugme)
+	if aciklama != "":
+		var a := Tema.yazi(aciklama, Tema.KONTUR.lightened(0.45), 7)
+		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sag.add_child(a)
+	sira.add_child(sag)
+	kutu.add_child(sira)
 
 
-func _dili_degistir() -> void:
-	var diller := Ceviri.DILLER.keys()
-	Ses.ayarlar.dil = diller[(diller.find(Ses.ayarlar.dil) + 1) % diller.size()]
+func _dili_sec(kod: String) -> void:
+	if kod == Ses.ayarlar.dil:
+		return
+	Ses.ayarlar.dil = kod
 	Ses.uygula()
 	_dil_secili = true
 	Genel.ekrana_git(Genel.AYARLAR)
@@ -165,7 +186,7 @@ func _kaydirac(kutu: VBoxContainer, simge: String, ad: String, deger: float, deg
 	sira.add_theme_constant_override("separation", 8)
 	sira.add_child(Simge.new(simge))
 	var yazi := Tema.yazi(ad, Tema.KONTUR)
-	yazi.custom_minimum_size.x = 60
+	yazi.custom_minimum_size.x = AD_ENI
 	yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	sira.add_child(yazi)
 	var k := HSlider.new()
@@ -173,7 +194,7 @@ func _kaydirac(kutu: VBoxContainer, simge: String, ad: String, deger: float, deg
 	k.max_value = 1.0
 	k.step = 0.1
 	k.value = deger
-	k.custom_minimum_size = Vector2(120, 24 if Tema.dokunmatik() else 16)  # telefonda parmak boyunda
+	k.custom_minimum_size = Vector2(KONTROL_ENI, SATIR_BOYU if Tema.dokunmatik() else 16.0)  # telefonda parmak boyunda
 	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_kaydirac_gorunusu(k)
 	k.value_changed.connect(degisince)

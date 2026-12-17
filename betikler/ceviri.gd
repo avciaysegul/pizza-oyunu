@@ -131,6 +131,8 @@ const INGILIZCE := {
 	"Her gün yeni, kısa bir bölüm: %s": "A new short level every day: %s",
 	"Yarın yeni bir Günün Pizzası var.": "A new Pizza of the Day comes tomorrow.",
 	"Sade zemin": "Plain floor",
+	"Kırmızı malzemeler daha kolay seçilir.": "Red toppings are easier to spot.",
+	"Sarsıntı ve zıplama olmaz.": "No shaking or bouncing.",
 	"Kırmızı kareler yerine açık zemin: kırmızı malzemeler daha kolay seçilir.": "A light floor instead of red tiles: red toppings stand out more.",
 	"Az hareket": "Reduced motion",
 	"Sarsıntı, zıplayan ok ve un bulutu olmaz.": "No shaking, bouncing arrow or flour puffs.",
