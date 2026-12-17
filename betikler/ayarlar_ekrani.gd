@@ -20,6 +20,8 @@ const AD_ENI := 60.0
 const KONTROL_ENI := 120.0
 const SATIR_BOYU := 24.0
 const ANAHTAR := Vector2i(32, 16)  # aç/kapa anahtarının boyu
+const KAPALI_RENGI := Color("9c8468")  # kapalı anahtarın koyu ahşap kahvesi
+const KAYMA_SURESI := 0.12  # anahtarın topuzunun kayması, saniye
 const PIZZA := ["hamur", "ustu_sos", "ustu_peynir", "ustu_sucuk", "ustu_feslegen"]
 
 static var _dil_fareyle := false  # dil fareyle ya da parmakla seçildi: yeni ekranda odak çerçevesi olmasın
@@ -98,22 +100,41 @@ func _ready() -> void:
 	dil_yazisi.custom_minimum_size.x = AD_ENI
 	dil_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	dil_sirasi.add_child(dil_yazisi)
+	# Anahtarla aynı aileden bir hap: aynı kontur, yuvarlak uçlar; seçili yarısı anahtarın açık hâli gibi
+	# domates kırmızısı. Hapı seçicinin kendisi çizer, düğmeler yalnızca yazı ve basılacak yer.
 	var secici := HBoxContainer.new()
 	secici.add_theme_constant_override("separation", 0)
-	secici.custom_minimum_size.x = KONTROL_ENI
+	secici.custom_minimum_size = Vector2(KONTROL_ENI, SATIR_BOYU if Tema.dokunmatik() else 18.0)
+	secici.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var dil: Button
+	var bos := StyleBoxEmpty.new()
+	var odak := StyleBoxFlat.new()  # klavyeyle gelinince: yarının çevresinde kırmızı, yuvarlak bir çerçeve
+	odak.draw_center = false
+	odak.border_color = Tema.KIRMIZI
+	odak.set_border_width_all(2)
+	odak.set_corner_radius_all(int(secici.custom_minimum_size.y / 2.0) + 2)
+	odak.set_expand_margin_all(2)
 	for kod: String in Ceviri.DILLER:
 		var d := Tema.dugme(Ceviri.DILLER[kod], _dili_sec.bind(kod))
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		d.custom_minimum_size.y = SATIR_BOYU if Tema.dokunmatik() else 18.0
 		d.add_theme_font_size_override("font_size", 9)
+		for durum in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			d.add_theme_stylebox_override(durum, bos)
+		d.add_theme_stylebox_override("focus", odak)
+		var secili: bool = kod == ayarlar.dil
+		for renk in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color",
+				"font_hover_pressed_color"]:
+			d.add_theme_color_override(renk, Tema.UN_BEYAZI if secili else Tema.KONTUR)
+		d.mouse_entered.connect(secici.queue_redraw)
+		d.mouse_exited.connect(secici.queue_redraw)
 		d.gui_input.connect(func(olay: InputEvent):  # fareyle ya da parmakla seçilince odak çerçevesi olmasın
 			if olay is InputEventMouseButton and olay.pressed:
 				_dil_fareyle = true)
-		if kod == ayarlar.dil:
-			Tema.birincil_yap(d)
+		d.set_meta("secili", secili)
+		if secili:
 			dil = d
 		secici.add_child(d)
+	secici.draw.connect(_seciciyi_ciz.bind(secici))
 	dil_sirasi.add_child(secici)
 	kutu.add_child(dil_sirasi)
 	# Web sürümünde tam ekranı tarayıcı yönetir.
@@ -188,7 +209,9 @@ func _secenek(kutu: VBoxContainer, simge: String, ad: String, aciklama: String, 
 	var bos_resim := ImageTexture.create_from_image(Image.create(ANAHTAR.x, ANAHTAR.y, false, Image.FORMAT_RGBA8))
 	for ad_ in ["checked", "unchecked", "checked_disabled", "unchecked_disabled"]:
 		dugme.add_theme_icon_override(ad_, bos_resim)
+	dugme.set_meta("konum", 1.0 if acik else 0.0)
 	dugme.draw.connect(_anahtari_ciz.bind(dugme))
+	dugme.toggled.connect(_anahtari_kaydir.bind(dugme))
 	dugme.toggled.connect(degisince)
 	sag.add_child(dugme)
 	if aciklama != "":
@@ -199,18 +222,63 @@ func _secenek(kutu: VBoxContainer, simge: String, ad: String, aciklama: String, 
 	kutu.add_child(sira)
 
 
-## Aç/kapa anahtarı: kalın koyu konturlu bir hap. Kapalıyken koyu ahşap kahvesi, topuz solda; açıkken
-## fesleğen yeşili, topuz sağda. İkisi de krem kartın üstünde belirgin; beyaz topuz her zaman seçilir.
-## Fareyle üstüne gelince kontur kırmızı olur (telefonda değil).
+## Aç/kapa anahtarı: kalın koyu konturlu bir hap. Kapalıyken koyu ahşap kahvesi, topuz solda ve boş; açıkken
+## domates kırmızısı (seçili dil ve kaydırıcının dolu kısmıyla aynı renk), topuz sağda ve içinde bir ✓: durum
+## yalnızca renkle anlatılmaz. Topuz kısa bir kaymayla gider (Az hareket açıksa anında). Fareyle üstüne
+## gelince içi biraz açılır (telefonda değil); kontur hep koyu kalır ki kırmızı anahtarda kaybolmasın.
 func _anahtari_ciz(d: CheckButton) -> void:
 	var a := Rect2(Vector2(d.size.x - ANAHTAR.x, (d.size.y - ANAHTAR.y) / 2.0), Vector2(ANAHTAR))
-	var kontur := Tema.KIRMIZI if d.is_hovered() and not Tema.dokunmatik() else Tema.KONTUR
+	var t: float = d.get_meta("konum", 1.0 if d.button_pressed else 0.0)  # 0 kapalı, 1 açık
+	var kontur := Tema.KONTUR
+	var ic := KAPALI_RENGI.lerp(Tema.KIRMIZI, t)
+	if d.is_hovered() and not Tema.dokunmatik():
+		ic = ic.lightened(0.15)
 	_hap(d, a, kontur)
-	_hap(d, a.grow(-2.0), Tema.FESLEGEN_YESILI if d.button_pressed else Color("9c8468"))
+	_hap(d, a.grow(-2.0), ic)
 	var r := a.size.y / 2.0
-	var topuz := Vector2(a.end.x - r if d.button_pressed else a.position.x + r, a.get_center().y)
+	var topuz := Vector2(lerpf(a.position.x + r, a.end.x - r, t), a.get_center().y)
 	d.draw_circle(topuz, r - 1.0, kontur)
 	d.draw_circle(topuz, r - 3.0, Tema.UN_BEYAZI)
+	if t > 0.5:
+		d.draw_polyline(PackedVector2Array([topuz + Vector2(-2.5, 0), topuz + Vector2(-0.7, 2),
+				topuz + Vector2(2.6, -2.2)]), Tema.KIRMIZI, 1.6)
+
+
+## Anahtarın topuzunu yeni yerine kaydırır.
+func _anahtari_kaydir(acik: bool, d: CheckButton) -> void:
+	var hedef := 1.0 if acik else 0.0
+	if Ses.ayarlar.az_hareket:
+		d.set_meta("konum", hedef)
+		d.queue_redraw()
+		return
+	var ilerlet := func(v: float) -> void:
+		d.set_meta("konum", v)
+		d.queue_redraw()
+	var tw := d.create_tween()
+	tw.tween_method(ilerlet, d.get_meta("konum", 1.0 - hedef), hedef, KAYMA_SURESI) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Dil seçici: anahtarla aynı konturda bir hap; seçili dilin yarısı domates kırmızısı, ötekinin üstüne fareyle
+## gelince hafifçe koyulaşır; ortada ayırıcı çizgi.
+func _seciciyi_ciz(s: HBoxContainer) -> void:
+	var a := Rect2(Vector2.ZERO, s.size)
+	var orta := a.size.x / 2.0
+	_hap(s, a, Tema.KONTUR)
+	var ic := a.grow(-2.0)
+	_hap(s, ic, KART)
+	var ri := ic.size.y / 2.0
+	for i in s.get_child_count():
+		var d := s.get_child(i) as Button
+		var secili: bool = d.get_meta("secili", false)
+		var renk := Tema.KIRMIZI if secili else (Color("efe2cb") if d.is_hovered() and not Tema.dokunmatik() else KART)
+		if i == 0:
+			s.draw_circle(Vector2(ic.position.x + ri, ic.get_center().y), ri, renk)
+			s.draw_rect(Rect2(ic.position.x + ri, ic.position.y, orta - ic.position.x - ri, ic.size.y), renk)
+		else:
+			s.draw_rect(Rect2(orta, ic.position.y, ic.end.x - ri - orta, ic.size.y), renk)
+			s.draw_circle(Vector2(ic.end.x - ri, ic.get_center().y), ri, renk)
+	s.draw_rect(Rect2(orta - 1, 0, 2, a.size.y), Tema.KONTUR)
 
 
 func _hap(d: Control, a: Rect2, renk: Color) -> void:
