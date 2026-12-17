@@ -16,6 +16,7 @@ namespace TasFirin
         static readonly Color Masa = Renk.Hex("7a1020"), Kagit = Renk.Hex("fbf4e4"), Yaldiz = Renk.Hex("c9a96e"), Yesil = Renk.Hex("1f5a33"),
             Soluk = Renk.Hex("9a8c7c"), Kapak = Renk.Hex("24402e"), Muhur = Renk.Hex("a3141f");
         static readonly Rect Kart = new Rect(22, 30, 436, 222);
+        const float UstDugmeBoyu = 27f;  // telefonda üstteki düğmeler: kitabın (y 30) üstünde biter, ona binmez
         const float AltSerit = 16, SatirBoyu = 33, CevirmeSuresi = 0.38f;
         const int SayfaBasina = 5;
         static readonly Color KagitCizgisi = new Color(0.55f, 0.47f, 0.38f, 0.8f);
@@ -41,7 +42,7 @@ namespace TasFirin
             geri.Konum = new Vector2(Kart.x - 6, ustY);
             geri.OdakAlir = false;
             geri.YaziBoyu = 9;
-            Tema.ParmagaGore(geri, 11, 31);
+            Tema.ParmagaGore(geri, 11, UstDugmeBoyu);
             Ekle(geri);
             var siparisler = Tema.Dugme(Dil.Tr("Siparişler"), () => Genel.TahtayaGit(Genel.BolumSecme));
             Tema.BirincilYap(siparisler);
@@ -55,7 +56,7 @@ namespace TasFirin
             var atolye = Tema.Dugme(Dil.Tr("Mutfağını kur"), () => Genel.EkranaGit(Genel.Duzenleyici));
             atolye.Ipucu = Dil.Tr("Kendi bölümünü çiz, pişir, arkadaşına gönder");
             var dugmeler = new[] { siparisler, gunluk, atolye };
-            foreach (var d in dugmeler) { d.OdakAlir = false; d.YaziBoyu = 9; Tema.ParmagaGore(d, 11, 31); Ekle(d); }
+            foreach (var d in dugmeler) { d.OdakAlir = false; d.YaziBoyu = 9; Tema.ParmagaGore(d, 11, UstDugmeBoyu); Ekle(d); }
             float x = dugmeler.Sum(d => d.EnAzBoyut().x + 6);
             x = (480 - x + 6) / 2;
             foreach (var d in dugmeler) { d.Konum = new Vector2(x, ustY); x += d.EnAzBoyut().x + 6; }
