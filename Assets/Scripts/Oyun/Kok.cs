@@ -31,6 +31,12 @@ namespace TasFirin
         readonly Dictionary<KeyCode, float> _basili = new Dictionary<KeyCode, float>();
         const float TekrarGecikmesi = 0.45f, TekrarAraligi = 0.05f;
         Vector2 _sonFare = new Vector2(-1, -1);
+        // Telefonda ıskalanan düğmeler (Godot'daki betikler/parmak.gd): parmak bir düğmenin hemen yanındaki boş
+        // bir yere (panelin düğme olmayan bir yerine) değerse dokunuş en yakın düğmeye kaydırılır; parmak
+        // kalkana kadar aynı kayma sürer ki düğme basılı kalsın.
+        const float Yakalama = 24f;  // mantıksal piksel (480x270): bir parmak ucundan biraz fazlası
+        Vector2 _kayma;
+        bool _kaymaBasili;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Baslat()
@@ -189,6 +195,7 @@ namespace TasFirin
             foreach (var o in olaylar)
             {
                 if (Ekran.Simdiki != ekran || _gidilecek != null) break;
+                if (Tema.Dokunmatik) ParmagiKaydir(ekran, o);
                 Dagit(ekran, o);
             }
 
@@ -206,6 +213,42 @@ namespace TasFirin
             ekran.HepsiniCiz(_tuval);
             IpucunuCiz(ekran, dt);
             _tuval.Bitir();
+        }
+
+        void ParmagiKaydir(Ekran ekran, Olay o)
+        {
+            if (o.Tur == OlayTuru.FareBas)
+            {
+                _kayma = Yakala(ekran, o.Konum) - o.Konum;
+                _kaymaBasili = true;
+            }
+            if (!_kaymaBasili || o.Tur == OlayTuru.Tus) return;
+            o.Konum += _kayma;
+            if (o.Tur == OlayTuru.FareBirak) { _kaymaBasili = false; _kayma = Vector2.zero; }
+        }
+
+        /// <summary>Dokunuşun gideceği yer: bir panelin boş yerine düştüyse ve yakında bir düğme varsa o düğmenin
+        /// en yakın noktası, değilse dokunulan yerin kendisi. Düğmeye, kaydırıcıya, oyun alanına ya da kendi
+        /// dokunma işi olan bir yere düşen dokunuş olduğu gibi kalır.</summary>
+        static Vector2 Yakala(Ekran ekran, Vector2 p)
+        {
+            var alt = ekran.Bul(p);
+            if (!(alt is Panel || alt is RenkliAlan) || alt.TiklandiOlayi != null || alt.FareGirdi != null) return p;
+            Vector2 hedef = p;
+            float enYakin = Yakalama;
+            foreach (var d in Tema.Hepsi<Dugum>(ekran))
+            {
+                if (!(d is Dugme || d is Kaydirac) || !d.AgactaGorunur) continue;
+                if (d is Dugme b && b.Kapali) continue;
+                var a = d.GenelAlan;
+                if (a.width < 2 || a.height < 2) continue;
+                var n = new Vector2(Mathf.Clamp(p.x, a.xMin + 1, a.xMax - 1), Mathf.Clamp(p.y, a.yMin + 1, a.yMax - 1));
+                float u = Vector2.Distance(p, n);
+                if (u >= enYakin || ekran.Bul(n) != d) continue;  // başka bir şeyin (pencerenin) altında kalan sayılmaz
+                enYakin = u;
+                hedef = n;
+            }
+            return hedef;
         }
 
         void Dagit(Ekran ekran, Olay o)
