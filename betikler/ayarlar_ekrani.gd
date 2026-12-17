@@ -233,14 +233,12 @@ func _anahtari_ciz(d: CheckButton) -> void:
 	var ic := KAPALI_RENGI.lerp(Tema.KIRMIZI, t)
 	if d.is_hovered() and not Tema.dokunmatik():
 		ic = ic.lightened(0.15)
-	_hap(d, a, kontur)
-	_hap(d, a.grow(-2.0), ic)
+	_yuvarlak(d, a, ic, kontur, 2)
 	var r := a.size.y / 2.0
 	var topuz := Vector2(lerpf(a.position.x + r, a.end.x - r, t), a.get_center().y)
-	d.draw_circle(topuz, r - 1.0, kontur)
-	d.draw_circle(topuz, r - 3.0, Tema.UN_BEYAZI)
+	_yuvarlak(d, Rect2(topuz - Vector2(r - 1.0, r - 1.0), Vector2(2.0 * r - 2.0, 2.0 * r - 2.0)), Tema.UN_BEYAZI, kontur, 2)
 	if t > 0.5:
-		d.draw_polyline(PackedVector2Array([topuz + Vector2(-2.5, 0), topuz + Vector2(-0.7, 2),
+		_yumusak_cizgi(d, PackedVector2Array([topuz + Vector2(-2.5, 0), topuz + Vector2(-0.7, 2),
 				topuz + Vector2(2.6, -2.2)]), Tema.KIRMIZI, 1.6)
 
 
@@ -264,28 +262,56 @@ func _anahtari_kaydir(acik: bool, d: CheckButton) -> void:
 func _seciciyi_ciz(s: HBoxContainer) -> void:
 	var a := Rect2(Vector2.ZERO, s.size)
 	var orta := a.size.x / 2.0
-	_hap(s, a, Tema.KONTUR)
+	_yuvarlak(s, a, KART, Tema.KONTUR, 2)
 	var ic := a.grow(-2.0)
-	_hap(s, ic, KART)
-	var ri := ic.size.y / 2.0
 	for i in s.get_child_count():
 		var d := s.get_child(i) as Button
 		var secili: bool = d.get_meta("secili", false)
 		var renk := Tema.KIRMIZI if secili else (Color("efe2cb") if d.is_hovered() and not Tema.dokunmatik() else KART)
 		if i == 0:
-			s.draw_circle(Vector2(ic.position.x + ri, ic.get_center().y), ri, renk)
-			s.draw_rect(Rect2(ic.position.x + ri, ic.position.y, orta - ic.position.x - ri, ic.size.y), renk)
+			_yuvarlak(s, Rect2(ic.position, Vector2(orta - ic.position.x, ic.size.y)), renk, Color.TRANSPARENT, 0, true, false)
 		else:
-			s.draw_rect(Rect2(orta, ic.position.y, ic.end.x - ri - orta, ic.size.y), renk)
-			s.draw_circle(Vector2(ic.end.x - ri, ic.get_center().y), ri, renk)
+			_yuvarlak(s, Rect2(orta, ic.position.y, ic.end.x - orta, ic.size.y), renk, Color.TRANSPARENT, 0, false, true)
 	s.draw_rect(Rect2(orta - 1, 0, 2, a.size.y), Tema.KONTUR)
 
 
-func _hap(d: Control, a: Rect2, renk: Color) -> void:
-	var r := a.size.y / 2.0
-	d.draw_rect(Rect2(a.position.x + r, a.position.y, a.size.x - 2 * r, a.size.y), renk)
-	d.draw_circle(Vector2(a.position.x + r, a.get_center().y), r, renk)
-	d.draw_circle(Vector2(a.end.x - r, a.get_center().y), r, renk)
+## Yuvarlak uçlu kutu (hap ya da daire), isteğe bağlı konturlu. Kenarları tam bir ekran pikseli genişliğinde
+## yumuşatılır: oyun 480×270'te çizilip büyütüldüğü için yumuşatmasız kenar basamak basamak, tuval biriminde
+## yumuşatılan kenar da (3 kat büyütmede 3 piksel) bulanık görünürdü.
+static func _yuvarlak(d: CanvasItem, a: Rect2, ic: Color, kenar := Color.TRANSPARENT, kalinlik := 0,
+		sol := true, sag := true) -> void:
+	var s := StyleBoxFlat.new()
+	s.bg_color = ic
+	var r := int(a.size.y / 2.0)
+	s.corner_radius_top_left = r if sol else 0
+	s.corner_radius_bottom_left = r if sol else 0
+	s.corner_radius_top_right = r if sag else 0
+	s.corner_radius_bottom_right = r if sag else 0
+	s.corner_detail = 24
+	s.anti_aliasing = true
+	s.anti_aliasing_size = _piksel(d)
+	if kalinlik > 0:
+		s.border_color = kenar
+		s.set_border_width_all(kalinlik)
+	s.draw(d.get_canvas_item(), a)
+
+
+## Kenarı bir ekran pikseli genişliğinde yumuşatılmış kırık çizgi (✓ gibi).
+static func _yumusak_cizgi(d: CanvasItem, noktalar: PackedVector2Array, renk: Color, kalinlik: float) -> void:
+	# Godot yumuşatmayı yerel birimle yapar: çizimi ekran pikseline ölçekleyip öyle çizeriz.
+	var p := _piksel(d)
+	var buyuk := PackedVector2Array()
+	for n in noktalar:
+		buyuk.append(n / p)
+	d.draw_set_transform(Vector2.ZERO, 0.0, Vector2(p, p))
+	d.draw_polyline(buyuk, renk, kalinlik / p, true)
+	d.draw_set_transform(Vector2.ZERO)
+
+
+## Bir ekran pikselinin bu düğümün çizim birimindeki boyu.
+static func _piksel(d: CanvasItem) -> float:
+	var olcek := (d.get_viewport().get_final_transform() * d.get_global_transform_with_canvas()).get_scale().x
+	return 1.0 / maxf(olcek, 0.01)
 
 
 func _dili_sec(kod: String) -> void:
