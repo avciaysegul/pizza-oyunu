@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TasFirin.Arayuz;
 using TasFirin.Cekirdek;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ namespace TasFirin
         const float OrtamDuzeyi = 0.2f;  // -14 dB
         static readonly string[] Efektler = { "adim", "bicak", "bitti", "bozuldu", "carpma", "cop", "firin", "firin_citirti",
             "geri", "hamur", "itme", "kayma", "miyav", "rende", "soyacak", "tava", "tik", "yumurta" };
+        // Telefonda dokunuşu parmakta da hissettiren titreşimler (milisaniye), Godot'daki gibi.
+        static readonly Dictionary<string, int> Titresimler = new Dictionary<string, int> { { "tik", 8 }, { "carpma", 35 } };
         static readonly HashSet<string> PerdesiDegisen = new HashSet<string> { "adim", "itme", "kayma", "tik" };
 
         readonly Dictionary<string, AudioClip> _sesler = new Dictionary<string, AudioClip>();
@@ -26,6 +29,9 @@ namespace TasFirin
         void Awake()
         {
             Ornek = this;
+            // Unity sesleri ancak sahnede bir dinleyici (AudioListener) varsa duyurur; sahnede yok: yoksa
+            // eklenir, yoksa bütün sesler (kedinin miyavı da) çalar ama hiç duyulmaz.
+            if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             for (int i = 0; i < AyniAnda; i++) _calarlar.Add(gameObject.AddComponent<AudioSource>());
             _muzik = gameObject.AddComponent<AudioSource>();
             _muzik.loop = true;
@@ -60,6 +66,7 @@ namespace TasFirin
         public static void Cal(string ad, float perde = 0f)
         {
             if (Ornek == null) return;
+            if (Tema.Dokunmatik && Titresimler.TryGetValue(ad, out var ms)) Titret(ms);
             var c = Ornek.Akis(ad);
             if (c == null) return;
             var calar = Ornek._calarlar[Ornek._sira];
@@ -81,6 +88,26 @@ namespace TasFirin
             Ornek._ortam.volume = Ayarlar.Efekt * OrtamDuzeyi;
             Ornek._ortam.Play();
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void Titret(int ms);
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        static AndroidJavaObject _titresim;
+        static void Titret(int ms)
+        {
+            try
+            {
+                if (_titresim == null)
+                    using (var oyuncu = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                    using (var etkinlik = oyuncu.GetStatic<AndroidJavaObject>("currentActivity"))
+                        _titresim = etkinlik.Call<AndroidJavaObject>("getSystemService", "vibrator");
+                _titresim?.Call("vibrate", (long)ms);
+            }
+            catch (System.Exception) { }
+        }
+#else
+        static void Titret(int ms) { }
+#endif
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         // Tarayıcıda müzik sayfanın kendi ses oynatıcısıyla çalar (Plugins/WebGL/Muzik.jslib): Unity'nin web ses
