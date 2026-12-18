@@ -15,10 +15,11 @@
 | --- | --- | --- |
 | Projedeki görevi | Oyun kuralları ve bölüm tasarımı | Ekranlar, görsel tasarım, ses ve efektler |
 | Ürettikleri | `Cekirdek/` klasörü: `Bolum.cs` (itme, hamur, fırın, istasyonlar, kedi, geri alma), `Izgara.cs`, `Bolumler.cs` (yıldız hesabı), `Siparisler.cs` (müşteriler, sabır, bahşiş, dükkân), `Ilerleme.cs`, `Gunluk.cs` (Günün Pizzası); `Oyun/Kok.cs` (açılış ve ana döngü); 100 bölümün haritaları (`bolumler.json`); kuralların testleri (`araclar/unity/CekirdekTest`) | `Ekranlar/` klasörü: `AnaMenu.cs`, `BolumSecme.cs`, `OyunEkrani.cs` (duraklatma ve bölüm sonu menüleri), `AyarlarEkrani.cs`, `SiparisTahtasi.cs`, `DukkanEkrani.cs`, `Duzenleyici.cs`; `Arayuz/` klasörü (`Tuval.cs`, `Dugme.cs`, `Tema.cs`); çizimler; `Oyun/Ses.cs` (sesler ve müzik); `Efektler/` (`Instantiate` ve `Destroy` ile un bulutu, kıvılcım, süzülen yazı) |
-| Videoda anlattığı bölümler | 3. Mekanikler, 5. Seviye ve görev tasarımı, 6a-b ve 6f'nin ilk iki maddesi | 2. Tasarım süreci, 4. Kısa oynanış, 6c-e ve 6f'nin son maddesi |
+| Videoda anlattığı | Her başlıkta bir kısım: ilham ve GDD, temel mekanikler, ilk bölümün oynanışı ve menüler, bölümlerin fikirleri, `Kok.cs`, `Bolum.cs`, `Bolumler.cs`, `Siparisler.cs` | Her başlıkta bir kısım: Unity'ye geçiş ve oyuncu odaklı tasarım, ileri mekanikler, istasyonlar, sipariş tahtası, ayarlar ve sesler, bölüm verisi ve görevler, `OyunEkrani.cs`, `Efektler.cs`, `Ses.cs`, `Tuval.cs` |
 
-GDD'yi (Kısa Sınav 1) ikiniz birlikte yazdınız; giriş ve kapanışı da birlikte yaparsınız. İkinizin anlattığı
-süreler yaklaşık eşit: Ayşegül 6-7 dakika, Aylin 6-7 dakika.
+Hocanın videoda istediği **her başlıkta ikiniz de konuşuyorsunuz**: önce biri, sonra öbürü. Böylece her
+konuda ikinizin de payı görünür. GDD'yi (Kısa Sınav 1) ikiniz birlikte yazdınız. İkinizin anlattığı süreler
+yaklaşık eşit: kişi başı 6-7 dakika.
 
 Öğrenci numaraları bu metinde ve GitHub'da yok. Bilgisayardaki `belgeler/ogrenci-numaralari.md`
 dosyasında duruyorlar; o dosya Git'e eklenmez. Videonun açılışında oradan söyleyin ve ilk karede yazılı
@@ -29,7 +30,8 @@ anlatabilecek kadar tanıyın; sunumdan önce birlikte bir kez üstünden geçin
 
 ## Metin hakkında
 
-- **Okuma şekli:** metni okumak yerine kendi cümlelerinizle söylemeniz daha doğal olur.
+- **Okuma şekli:** metin sunumdaki gibi konuşma dilinde yazıldı. Ezberlemenize gerek yok; birkaç kez okuyup
+  kendi sözlerinizle söylemeniz daha doğal olur.
 - **Süre:** toplam 12-15 dakika yeterli.
 
 **Kayıt için ipuçları:**
@@ -42,193 +44,248 @@ anlatabilecek kadar tanıyın; sunumdan önce birlikte bir kez üstünden geçin
 
 ---
 
-## 1. Giriş ve kısa özet (yaklaşık 1 dakika) — ikiniz birlikte
+# Konuşma metni
 
-**Ekranda:** oyunun ana menüsü (dükkânın önü).
+Aşağıdaki her şey, videoda sırayla söyleyeceğiniz cümleler. Köşeli ve eğik yazılar *(Ekranda: ...)*
+söylenmez; o sırada ekranda ne olacağını gösterir. Her başlıkta ikiniz de konuşuyorsunuz.
 
-**Ekranın ilk karesinde yazılı:** oyunun adı, ikinizin adı ve öğrenci numaranız (`belgeler/ogrenci-numaralari.md`).
+## 1. Giriş ve kısa özet (yaklaşık 1 dakika)
 
-> **Ayşegül:** Merhaba, ben Ayşegül Avcı, öğrenci numaram [numaran].
->
-> **Aylin:** Ben de Aylin Öztürk, öğrenci numaram [numaran]. Oyun Programlama dersi için
-> **Taş Fırın Pizzacısı**'nı yaptık.
->
-> **Ayşegül:**
->
-> Taş Fırın Pizzacısı bir itme bulmacası. Küçük bir aşçıyı mutfakta kare kare yürütüyoruz. Malzemeleri
-> hamura itiyoruz, tarif tamamlanınca hamuru taş fırına götürüyoruz. Malzemeleri yalnızca itebiliyoruz,
-> çekemiyoruz. Bu yüzden her hamleyi düşünerek yapmak gerekiyor. Oyun Unity 6 ile, C# dilinde yazıldı,
-> 2D ve tarayıcıda oynanıyor.
+*(Ekranda: ilk karede oyunun adı, ikinizin adı ve öğrenci numaranız yazılı. Sonra oyunun ana menüsü,
+dükkânın önü.)*
 
-> **Ayşegül:** Projede ben oyunun kurallarını ve bölümleri yaptım: aşçının yürümesi ve itmesi, hamur,
-> fırın, istasyonlar, kedi, geri alma, yıldız hesabı, sipariş tahtasının kuralları ve 100 bölümün
-> haritaları. Oyunun açılışını ve ana döngüsünü de ben yazdım.
->
-> **Aylin:** Ben de oyunun ekranlarını ve görünüşünü yaptım: ana menü, bölüm kitabı, oyun ekranı,
-> duraklatma ve bölüm sonu menüleri, ayarlar, dükkân ve düzenleyici. Çizimler, sesler, müzik ve
-> efektler de bendeydi.
+**Ayşegül:** Merhaba hocam, ben Ayşegül Avcı, öğrenci numaram [numaran].
 
-## 2. Tasarım süreci (yaklaşık 2 dakika) — Aylin
+**Aylin:** Ben de Aylin Öztürk, öğrenci numaram [numaran]. Bugün size Oyun Programlama dersi için
+yaptığımız oyunu, Taş Fırın Pizzacısı'nı anlatacağız.
 
-**Ekranda:** `belgeler/TASARIM.md` (GDD), sonra bölüm kitabı.
+**Ayşegül:** Taş Fırın Pizzacısı bir itme bulmacası. Ekranda gördüğünüz küçük aşçıyı mutfakta kare kare
+yürütüyoruz. Amacımız malzemeleri hamurun üstüne itmek, tarif tamamlanınca da hamuru taş fırına
+götürmek. Ama malzemeleri yalnızca itebiliyoruz, çekemiyoruz. O yüzden her hamleyi düşünerek yapmak
+gerekiyor.
 
-> Kısa Sınav 1'de bir oyun tasarım belgesi yazdık. Üç oyundan ilham aldık:
->
-> - **Sokoban:** yalnızca itebilme kuralı.
-> - **Baba Is You:** tek ekranlık bölümler ve geri alma.
-> - **Overcooked:** mutfak teması ve malzemeyi değiştiren istasyonlar.
->
-> Bizim farkımız şu: itilen şeyler soyut kutular değil, malzemeler. Peyniri rendeye itince rendelenmiş
-> peynire dönüşüyor. Yani bir bölümü çözmek pizzayı adım adım yapmak demek.
->
-> GDD'de 3 mutfakta 15 bölüm planlamıştık. İlk sürümü GDD'de yazdığımız gibi Godot ile yaptık. Ödev Unity
-> istediği için oyunun kurallarını, verilerini ve çizimlerini Unity'ye, C#'a taşıdık. GDD'deki temel fikre
-> sadık kaldık: tarif kartı, itme, rende, bıçak, çöp kutusu, yağlı zemin, kedi ve 1-3 yıldız. Sonra oyunu
-> büyüttük: 14 mutfakta 100 bölüm oldu, sipariş tahtası ve dükkân eklendi.
->
-> Tasarlarken oyuncuyu düşündük:
->
-> - Süre baskısı yok.
-> - Her hamle geri alınabiliyor.
-> - Takılan oyuncu ipucu alabiliyor.
-> - Telefonda da parmakla oynanıyor.
-> - "Az hareket" ve "Sade zemin" gibi erişilebilirlik ayarları var.
+**Aylin:** Oyunu Unity 6 ile, C# dilinde yazdık. 2D bir oyun ve tarayıcıda oynanıyor, itch.io'da da
+yayında. Klavyeyle, fareyle ve telefonda parmakla oynanabiliyor.
 
-## 3. Mekanikler (yaklaşık 2 dakika) — Ayşegül
+**Ayşegül:** Görev dağılımımızdan kısaca bahsedeyim. Ben oyunun kurallarını ve bölümleri yaptım: aşçının
+yürümesi ve itmesi, hamur, fırın, istasyonlar, kedi, geri alma, yıldız hesabı, sipariş tahtasının
+kuralları ve 100 bölümün haritaları. Oyunun açılışını ve ana döngüsünü de ben yazdım.
 
-**Ekranda:** her mekaniği gösteren birer bölüm ya da mutfak tanıtım kartları.
+**Aylin:** Ben de oyunun ekranlarını ve görünüşünü yaptım: ana menü, bölüm kitabı, oyun ekranı,
+duraklatma ve bölüm sonu menüleri, ayarlar, dükkân ve bölüm düzenleyici. Çizimler, sesler, müzik ve
+efektler de bendeydi.
 
-> Oyunda tek bir mekanik yok; mutfaklar ilerledikçe yenileri ekleniyor:
->
-> - **Yürüme ve itme:** aşçı malzemeye yürüyünce onu bir kare iter, çekemez.
-> - **Hamur ve tarif:** tarifteki malzemeler hamura itilir. Tarifte olmayan ya da ikinci kez gelen malzeme
->   pizzayı bozar.
-> - **Fırın:** yalnızca tarifi tamamlanmış hamur fırına girer; girince bölüm biter.
-> - **İstasyonlar:** rende, bıçak, soyacak, tava, ızgara ve havan uygun malzemeyi işler. Örneğin peynir
->   rendelenir, mantar dilimlenir.
-> - **Çöp kutusu:** yanlış malzeme buraya itilip yok edilir.
-> - **Yağlı zemin:** üstüne itilen malzeme bir şeye çarpana kadar kayar.
-> - **Kedi:** yolunda gidip gelir, aşçının ve malzemelerin önünü keser.
->
-> Bunların yanında Günün Pizzası, sipariş tahtası, dükkân ve kendi mutfağını kurma bölümü var.
+## 2. Tasarım süreci (yaklaşık 2 dakika)
 
-## 4. Kısa oynanış (yaklaşık 2-3 dakika) — Aylin
+*(Ekranda: `belgeler/TASARIM.md`, yani GDD.)*
 
-**Ekranda:** canlı oyun. Ödevin istediği menüleri ve sesleri sırayla gösterin.
+**Ayşegül:** Tasarım sürecimiz Kısa Sınav 1'de yazdığımız oyun tasarım belgesiyle başladı. Üç oyundan
+ilham aldık. Sokoban'dan yalnızca itebilme kuralını aldık. Baba Is You'dan tek ekranlık bölümleri ve her
+hamlenin geri alınabilmesini aldık. Overcooked'tan da mutfak temasını ve malzemeyi değiştiren
+istasyonları aldık.
 
-1. **Oyun başlamadan önceki menü:** ana menü (dükkânın önü). Kapıya gelince **Oyuna başla**, **Siparişler**
-   ve **Ayarlar** düğmeleri çıkar.
-2. **Oyuna başla** → bölüm kitabı → bölüm 1. Tarif kartını gösterip oyunun amacını söyleyin: "Tariftekileri
-   hamura it, hamuru fırına götür."
-3. Birkaç hamle yapın. **Z** ile geri alın; **H** ile ipucu alın.
-4. **Esc** ile **duraklatma menüsünü** açın ve kapatın (oyun durdurulduğunda açılan menü).
-5. Bölümü bitirin. **Bölüm sonu menüsünde** pişen pizza, yıldızlar ve hamle sayısı görünür (oyun bitince
-   açılan menü). Puanlamayı anlatın: "En kısa çözüm kadar hamle 3 yıldız; biraz fazlası 2, daha fazlası
-   1 yıldız."
-6. Kısaca: rende ya da bıçaklı bir bölüm, sipariş tahtası (müşterilerin sabrı ve bahşiş), Ayarlar
-   (müzik ve efekt düzeyi).
-7. Sesleri gösterin: adım, itme, hamura düşme, fırın sesi, arka plandaki müzik, kediye tıklayınca miyav.
+**Ayşegül:** Bizim oyunu farklı yapan şey şu: itilen şeyler soyut kutular değil, gerçek malzemeler.
+Mesela peyniri rendeye itince rendelenmiş peynire dönüşüyor. Yani bir bölümü çözmek aslında bir pizzayı
+adım adım yapmak demek. GDD'de başlangıçta üç mutfakta 15 bölüm planlamıştık.
 
-> Oyun 100 bölüm sürdüğü için ödevdeki en az 10 dakikalık oynanış şartını rahatça karşılıyor. 100. bölüm
-> çözülünce "Bütün bölümler bitti!" yazısıyla oyun tamamlanıyor.
+*(Ekranda: oyunun bölüm kitabı.)*
 
-## 5. Seviye ve görev tasarımı (yaklaşık 2 dakika) — Ayşegül
+**Aylin:** İlk sürümü GDD'de yazdığımız gibi Godot ile yaptık. Ödev Unity istediği için oyunun
+kurallarını, verilerini ve çizimlerini Unity'ye, C#'a taşıdık. Taşırken GDD'deki temel fikre sadık
+kaldık: tarif kartı, itme, rende, bıçak, çöp kutusu, yağlı zemin, kedi ve 1-3 yıldız hepsi duruyor. Sonra
+oyunu büyüttük: 14 mutfakta 100 bölüm oldu, sipariş tahtası ve dükkân eklendi.
 
-**Ekranda:** `belgeler/TASARIM.md`'deki mutfak tablosu ve "Bölümlerin Fikirleri" tablosu, sonra
-`Assets/Resources/Veri/bolumler.json`.
+**Aylin:** Tasarlarken hep oyuncuyu düşündük. Süre baskısı yok, oyuncu istediği kadar düşünebiliyor.
+Her hamle geri alınabiliyor, takılan oyuncu ipucu alabiliyor. Telefonda da parmakla rahatça oynanıyor.
+Ayarlarda "Az hareket" ve "Sade zemin" gibi erişilebilirlik seçenekleri de koyduk.
 
-> Her bölüm tek bir fikri öğretiyor ya da sınıyor. Örnekler:
->
-> - **Bölüm 1:** sırayla dört malzemeyi itmeyi öğretir.
-> - **Bölüm 2:** bir şeyi başka yöne itmek için etrafından dolaşmayı öğretir.
-> - **Bölüm 4:** dar koridorda hamuru erken itersen arkasına geçemeyeceğini öğretir.
->
-> Her yeni mutfak bir tanıtım kartıyla yeni mekaniği gösteriyor. Sonraki bölümler o mekaniği öncekilerle
-> birleştiriyor. 100. bölüme kadar en kısa çözüm yavaş yavaş uzuyor, yani zorluk artıyor.
->
-> Bölümler kodun içinde değil, `bolumler.json` dosyasında. Her bölüm harfli bir harita olarak yazılı: duvar,
-> aşçı, hamur, fırın, malzemeler ve istasyonlar. Bölümün adı, tarifi ve en kısa çözümü de orada.
->
-> Görevler:
->
-> - **Yıldız:** bölümü en az hamleyle bitirmek.
-> - **Sipariş tahtası:** müşterinin istediği pizzayı hamle sınırını aşmadan teslim etmek.
-> - **Günün Pizzası:** her gün herkese aynı bölüm.
-> - **Başarımlar:** 13 başarım.
+## 3. Mekanikler (yaklaşık 2 dakika)
 
-## 6. Scriptler (yaklaşık 4 dakika) — a, b: Ayşegül; c, d, e: Aylin
+*(Ekranda: ilk mutfaktan bir bölüm.)*
 
-**Bu bölüm notun yarısını etkiliyor.** Her dosyayı açıp ilgili satırı gösterin ve oyunda nerede çalıştığını
-söyleyin. Oyunda 39 C# dosyası var. Ödev en az 3 farklı script istiyor; aşağıdakiler en önemlileri.
+**Ayşegül:** Oyunumuzda tek bir mekanik yok, mutfaklar ilerledikçe yenileri ekleniyor. Önce temel
+kurallardan bahsedeyim. Aşçı bir malzemeye doğru yürüyünce onu bir kare ileri itiyor, ama geri
+çekemiyor. Tarifteki malzemeler hamura itiliyor. Tarifte olmayan ya da ikinci kez gelen bir malzeme
+hamura düşerse pizza bozuluyor. Fırına da yalnızca tarifi tamamlanmış hamur girebiliyor; hamur fırına
+girince bölüm bitiyor.
 
-### a) `Assets/Scripts/Oyun/Kok.cs`: oyunun açılışı ve ana döngüsü — Ayşegül
+*(Ekranda: mutfak tanıtım kartları ya da istasyonlu bir bölüm.)*
 
-- **`Baslat()`:** sahnede elle konmuş nesne yok. Bu fonksiyon `RuntimeInitializeOnLoadMethod` ile oyun
-  açılınca kendiliğinden çalışır ve kamerayı, tuvali ve sesi kurar.
-- **`Update()`:** her karede girdiyi (klavye, fare, dokunma) o anki ekrana dağıtır, ekranı ilerletir ve
-  çizer.
-- **`EkranaGit()`:** ana menü, bölüm kitabı, oyun ve ayarlar arasında geçişi yapar.
+**Aylin:** Sonraki mutfaklarda bunlara yeni mekanikler ekleniyor. Rende, bıçak, soyacak, tava, ızgara ve
+havan gibi istasyonlar uygun malzemeyi işliyor; mesela peynir rendeleniyor, mantar dilimleniyor. Çöp
+kutusuna yanlış malzemeyi itip yok edebiliyoruz. Yağlı zemine itilen malzeme bir şeye çarpana kadar
+kayıyor. Bir de kedimiz var: kendi yolunda gidip geliyor ve aşçının önünü kesiyor.
 
-> "Oyun açılınca ilk çalışan kod bu. Ekranlar arası bütün geçişler buradan geçiyor."
+**Aylin:** Bunların yanında oyunda her gün herkese aynı bölümü veren Günün Pizzası, sipariş tahtası,
+dükkân ve kendi mutfağını kurabildiğin bir bölüm düzenleyici de var.
 
-### b) `Assets/Scripts/Cekirdek/Bolum.cs`: oyunun kuralları — Ayşegül
+## 4. Kısa oynanış (yaklaşık 3 dakika)
 
-- Dosyanın başındaki yorumda bütün kurallar yazılı; bunu gösterin.
-- **`HamleYap(yon)`:** bir hamleyi işler ve sonucu döndürür: yürüdü, malzeme itti, hamura ekledi, pizza
-  bozuldu, işlendi, çöpe atıldı, kaydı ya da pişti.
-- **`GeriAl()`:** son hamleyi geri alır.
-- Bu dosya Unity'ye bağlı değil. Bu yüzden kuralları Unity açmadan test edebiliyoruz:
-  `dotnet run --project araclar/unity/CekirdekTest`.
+*(Ekranda: canlı oyun. Önce Ayşegül oynar ve anlatır.)*
 
-> "Ok tuşuna basınca kuralları bu fonksiyon işliyor."
+**Ayşegül:** Şimdi oyunu oynayarak gösterelim. Oyun açılınca ilk bu ekran karşımıza çıkıyor, dükkânın
+önü. Bu bizim oyun başlamadan önceki menümüz. Kapıya gelince Oyuna başla, Siparişler ve Ayarlar
+düğmeleri çıkıyor.
 
-### c) `Assets/Scripts/Ekranlar/OyunEkrani.cs`: oyun ekranı ve menüleri — Aylin
+*(Ekranda: Oyuna başla → bölüm kitabı → bölüm 1.)*
 
-- **`HamleYap(Kare yon)`** (yaklaşık 270. satır): `Bolum.HamleYap`'ın sonucuna göre ses çalar ve efekt
-  çıkarır. `switch (sonuc)` bloğunu gösterin: `Sonuc.HamuraEkledi`'de `Ses.Cal("hamur")` ve
-  `Efektler.UnBulutu(...)`, `Sonuc.Pisti`'de fırın sesi ve kıvılcım.
-- **`Duraklat()` ve `Devam()`:** Esc'ye basınca açılan duraklatma menüsü.
-- **Bölüm sonu penceresi** (yaklaşık 536. satır): yıldızlar, hamle sayısı, "Sonraki bölüm" ve "Tekrar oyna";
-  son bölümde "Bütün bölümler bitti!".
+**Ayşegül:** Oyuna başla'ya basınca bölüm kitabı açılıyor. Birinci bölümü açıyorum. Ekrandaki tarif
+kartını görüyorsunuz; bu bölümde sos, peynir, zeytin ve mısır gerekiyor. Oyuncunun amacı bu
+malzemeleri hamura itip hamuru fırına götürmek.
 
-### d) `Assets/Scripts/Efektler/Efektler.cs` ve `UnBulutu.cs`: obje yaratma ve yok etme — Aylin
+*(Ekranda: birkaç hamle, Z ile geri alma, H ile ipucu.)*
 
-Ödevin istediği obje yaratma ve yok etme burada.
+**Ayşegül:** Ok tuşlarıyla yürüyorum ve malzemeyi itiyorum. Yanlış bir hamle yaparsam Z ile geri
+alabiliyorum. Takılırsam H tuşu bana sıradaki hamleyi gösteriyor.
 
-- **`Efektler.Yarat()`:** `Resources/Efektler`'deki kalıptan (prefab) **`Object.Instantiate`** ile yeni bir
-  nesne yaratır.
-- **`UnBulutu.Update()`:** süre dolunca nesne kendini **`Destroy(gameObject)`** ile yok eder. Kıvılcım
-  (`Kivilcim.cs`) ve süzülen yazı (`YuzenYazi.cs`) da aynı şekilde çalışır.
-- **`Efektler.HepsiniYokEt()`:** ekran değişince kalan efektleri yok eder.
+*(Ekranda: Esc ile duraklatma menüsü.)*
 
-> "Malzeme hamura düşünce un bulutu yaratılıyor, yarım saniyeden kısa bir süre sonra yok ediliyor."
+**Ayşegül:** Esc'ye basınca oyun duruyor ve duraklatma menüsü açılıyor. Buradan devam edebiliyor, bölümü
+baştan başlatabiliyor, en kısa çözümü izleyebiliyor ya da bölüm kitabına dönebiliyoruz.
 
-Bunu oyunda bir malzemeyi hamura iterek gösterin. Oyunun kurallarında da yok etme var: çöp kutusuna itilen
-malzeme bölümden silinir.
+*(Ekranda: bölüm bitirilir, bölüm sonu menüsü.)*
 
-### e) `Assets/Scripts/Oyun/Ses.cs`: ses efektleri ve müzik — Aylin
+**Ayşegül:** Bölümü bitirince pizza pişiyor ve bölüm sonu menüsü açılıyor. Burada puanlamayı
+görüyorsunuz: hamle sayısına göre 1'den 3'e kadar yıldız veriliyor. En kısa çözüm kadar hamleyle
+bitirirsek 3 yıldız, biraz fazlasıyla 2 yıldız, daha fazlasıyla 1 yıldız alıyoruz. Buradan sonraki
+bölüme geçebiliyor ya da bölümü tekrar oynayabiliyoruz.
 
-- **`Cal(ad)`:** `Resources/Sesler`'deki efekt sesini çalar.
-- **`MuzigiBaslat()`:** arka plan müziğini başlatır. Tarayıcıda müzik küçük bir JavaScript eklentisiyle
-  (`Assets/Plugins/WebGL`) çalınır.
-- **`Ortam()`:** mutfaktaki fırın çıtırtısını açar ya da kapatır.
-- Ses düzeyleri Ayarlar ekranındaki kaydırıcılardan gelir.
+*(Ekranda: rende ya da bıçaklı bir bölüm. Artık Aylin oynar ve anlatır.)*
 
-### f) İsteğe bağlı, zaman kalırsa
+**Aylin:** Ben de ileriki bölümlerden birini göstereyim. Burada bir rende var. Peyniri rendeye itince
+rendelenmiş peynire dönüşüyor, sonra onu hamura itiyorum.
 
-- **`Assets/Scripts/Cekirdek/Siparisler.cs`** (Ayşegül): müşterilerin sabrı ve bahşiş hesabı.
-- **`Assets/Scripts/Cekirdek/Bolumler.cs`** (Ayşegül): **`Yildiz()`** puanlamayı hesaplar.
-- **`Assets/Scripts/Arayuz/Tuval.cs`** (Aylin): ekranlar koddan çiziliyor. Daire, dikdörtgen ve kenarı
-  yumuşatılmış şekiller burada.
+*(Ekranda: sipariş tahtası, sonra Ayarlar.)*
 
-## 7. Kapanış (yaklaşık 30 saniye) — ikiniz
+**Aylin:** Bu ekran sipariş tahtası. Kapıya müşteriler geliyor ve her biri bir hamle sınırıyla pizza
+istiyor. Sınırı aşmadan teslim edersek bahşiş bırakıyorlar, beklerlerse sabırları azalıyor. Ayarlar
+ekranında da müzik ve efekt seslerini ayrı ayrı ayarlayabiliyor, dili Türkçe ya da İngilizce
+seçebiliyoruz.
 
-> **Aylin:** Oyun itch.io'da ve tarayıcıda oynanabiliyor. Hazır kaynak olarak yalnızca CC0 lisanslı sesler ve müzik ile
-> açık lisanslı iki yazı tipi kullandık. Kaynakları itch.io sayfasında yazdık.
->
-> **Ayşegül:** Çizimler, bölümler ve kodların hepsi bizim. İzlediğiniz için teşekkürler.
+*(Ekranda: hamleler ve kediye tıklama.)*
+
+**Aylin:** Oyunda ses efektleri ve müzik de var. Arkada müzik çalıyor. Her adımda, itmede, malzeme
+hamura düştüğünde ve pizza fırına girdiğinde ayrı bir ses duyuyorsunuz. Kediye tıklayınca da miyavlıyor.
+
+**Aylin:** Oyunda 100 bölüm olduğu için ödevdeki en az 10 dakikalık oynanış şartını rahatça
+karşılıyoruz. 100. bölüm çözülünce de "Bütün bölümler bitti!" yazısıyla oyun tamamlanıyor.
+
+## 5. Seviye ve görev tasarımı (yaklaşık 2 dakika)
+
+*(Ekranda: `belgeler/TASARIM.md`'deki mutfak tablosu ve "Bölümlerin Fikirleri" tablosu.)*
+
+**Ayşegül:** Seviye tasarımında her bölümün tek bir fikri öğretmesini ya da sınamasını istedik. Mesela
+birinci bölüm sırayla dört malzemeyi itmeyi öğretiyor. İkinci bölüm bir şeyi başka yöne itmek için
+etrafından dolaşmayı öğretiyor. Dördüncü bölümde dar bir koridor var: hamuru erken itersen arkasına
+geçemiyorsun, yani önce malzemeleri, sonra hamuru düşünmek gerekiyor.
+
+**Ayşegül:** Her yeni mutfak bir tanıtım kartıyla yeni mekaniği gösteriyor, sonraki bölümler o mekaniği
+öncekilerle birleştiriyor. 100. bölüme kadar en kısa çözüm yavaş yavaş uzuyor; böylece zorluk adım adım
+artıyor.
+
+*(Ekranda: `Assets/Resources/Veri/bolumler.json`, birinci bölümün kaydı.)*
+
+**Aylin:** Bölümleri kodun içine yazmadık, `bolumler.json` adlı bir veri dosyasında tutuyoruz. Ekranda
+birinci bölümü görüyorsunuz. Her bölüm harflerden oluşan bir harita olarak yazılı: diyez işareti duvar,
+@ işareti aşçı, D hamur, F fırın, diğer harfler de malzemeler. Bölümün adı, tarifi ve en kısa çözümü de
+burada duruyor.
+
+**Aylin:** Oyunda oyuncuya verdiğimiz görevler de şunlar: bölümü en az hamleyle bitirip üç yıldız almak,
+sipariş tahtasında müşterinin istediği pizzayı hamle sınırını aşmadan teslim etmek, her gün Günün
+Pizzası'nı çözmek ve 13 başarımı toplamak.
+
+## 6. Scriptler (yaklaşık 4 dakika)
+
+*(Ekranda: kod düzenleyicisi. Dosyalar sırayla açılır, yazı büyük.)*
+
+**Ayşegül:** Şimdi scriptlerimize geçelim. Projede 39 C# dosyası var; en önemlilerini göstereceğiz.
+
+*(Ekranda: `Assets/Scripts/Oyun/Kok.cs`, `Baslat()` fonksiyonu.)*
+
+**Ayşegül:** İlk dosyamız `Kok.cs`. Oyun açılınca ilk çalışan kod bu. Sahneye elle hiçbir nesne
+koymadık; bu `Baslat` fonksiyonu, üstündeki `RuntimeInitializeOnLoadMethod` sayesinde oyun açılınca
+kendiliğinden çalışıyor ve kamerayı, ekranı ve sesi kuruyor.
+
+*(Ekranda: aynı dosyada `Update()`.)*
+
+**Ayşegül:** `Update` fonksiyonu her karede çalışıyor. Klavyeden, fareden ya da dokunmadan gelen girdiyi
+o anki ekrana iletiyor, ekranı ilerletiyor ve çiziyor. `EkranaGit` fonksiyonu da ana menü, bölüm
+kitabı, oyun ve ayarlar arasında geçişi yapıyor.
+
+*(Ekranda: `Assets/Scripts/Cekirdek/Bolum.cs`, dosyanın başındaki kurallar yorumu, sonra `HamleYap`.)*
+
+**Ayşegül:** İkinci dosyamız `Bolum.cs`, oyunun bütün kuralları burada. Dosyanın başında kuralları
+yorum olarak yazdık. Ok tuşuna basınca `HamleYap` fonksiyonu çalışıyor: aşçının gideceği kareye bakıyor;
+orada duvar varsa hamle geçersiz, malzeme varsa onu itiyor, hamura düşüyorsa tarife bakıyor. Sonuç
+olarak "yürüdü", "malzeme itti", "hamura ekledi", "pizza bozuldu" ya da "pişti" gibi bir değer
+döndürüyor. `GeriAl` fonksiyonu da son hamleyi geri alıyor. Bu dosya Unity'den bağımsız olduğu için
+kuralları Unity açmadan test edebiliyoruz.
+
+*(Ekranda: `Assets/Scripts/Cekirdek/Bolumler.cs`, `Yildiz()`.)*
+
+**Ayşegül:** Puanlamayı da `Bolumler.cs` içindeki `Yildiz` fonksiyonu yapıyor. Oyuncunun hamle sayısını
+bölümün en kısa çözümüyle karşılaştırıp 1, 2 ya da 3 yıldız veriyor.
+
+*(Ekranda: `Assets/Scripts/Cekirdek/Siparisler.cs`.)*
+
+**Ayşegül:** `Siparisler.cs` de sipariş tahtasını yönetiyor: hangi müşterinin geleceğini, sabrının ne
+kadar süreceğini ve ne kadar bahşiş bırakacağını hesaplıyor.
+
+*(Ekranda: `Assets/Scripts/Ekranlar/OyunEkrani.cs`, yaklaşık 270. satırdaki `HamleYap` ve
+`switch (sonuc)` bloğu.)*
+
+**Aylin:** Ben de ekran tarafındaki kodları anlatayım. `OyunEkrani.cs` oyunu oynadığımız ekran. Buradaki
+`HamleYap` fonksiyonu, Ayşegül'ün anlattığı kurallardan gelen sonuca göre ne olacağına karar veriyor.
+Mesela sonuç "hamura ekledi" ise hamur sesini çalıyor ve un bulutu efekti çıkarıyor; "pişti" ise fırın
+sesini çalıyor ve kıvılcım çıkarıyor.
+
+*(Ekranda: aynı dosyada `Duraklat()` ve bölüm sonu penceresi, yaklaşık 536. satır.)*
+
+**Aylin:** Ödevde istenen menüler de bu dosyada. `Duraklat` fonksiyonu Esc'ye basınca duraklatma
+menüsünü açıyor, `Devam` onu kapatıyor. Bölüm bitince açılan pencerede de yıldızları, hamle sayısını,
+"Sonraki bölüm" ve "Tekrar oyna" düğmelerini gösteriyoruz; son bölümde "Bütün bölümler bitti!" yazıyor.
+
+*(Ekranda: `Assets/Scripts/Efektler/Efektler.cs`, `Yarat()` fonksiyonu.)*
+
+**Aylin:** Ödevde istenen obje yaratma ve yok etmeyi efektlerde kullandık. `Efektler.cs` içindeki
+`Yarat` fonksiyonu, hazırladığımız kalıplardan yani prefab'lardan `Instantiate` ile yeni bir nesne
+yaratıyor.
+
+*(Ekranda: `Assets/Scripts/Efektler/UnBulutu.cs`, `Destroy(gameObject)` satırı. Sonra oyunda bir
+malzemeyi hamura iterek un bulutunu göstermek.)*
+
+**Aylin:** Yaratılan un bulutu, `UnBulutu.cs` içinde her karede biraz büyüyüp soluyor; süresi dolunca
+da kendini `Destroy` ile yok ediyor. Oyunda görüyorsunuz: malzeme hamura düşünce un bulutu çıkıyor ve
+kısa bir süre sonra kayboluyor. Fırın kıvılcımı ve dükkânda harcanan bahşişin süzülen yazısı da aynı
+şekilde çalışıyor. Oyunun kurallarında da yok etme var: çöp kutusuna itilen malzeme bölümden siliniyor.
+
+*(Ekranda: `Assets/Scripts/Oyun/Ses.cs`, `Cal()` ve `MuzigiBaslat()`.)*
+
+**Aylin:** Sesleri `Ses.cs` yönetiyor. `Cal` fonksiyonu adı verilen efekt sesini çalıyor; az önce
+gördüğümüz hamur ve fırın sesleri buradan geliyor. `MuzigiBaslat` arka plan müziğini başlatıyor.
+`Ortam` fonksiyonu da mutfaktaki fırın çıtırtısını açıp kapatıyor. Ses düzeylerini Ayarlar'daki
+kaydırıcılardan alıyor.
+
+*(Ekranda: `Assets/Scripts/Arayuz/Tuval.cs`.)*
+
+**Aylin:** Son olarak `Tuval.cs`. Oyunun ekranlarını koddan çiziyoruz; daireler, dikdörtgenler ve
+düğmeler bu dosyadaki fonksiyonlarla çiziliyor.
+
+## 7. Kapanış (yaklaşık 30 saniye)
+
+*(Ekranda: oyunun ana menüsü ya da itch.io sayfası.)*
+
+**Aylin:** Oyunumuz itch.io'da yayında ve tarayıcıdan oynanabiliyor. Hazır kaynak olarak yalnızca CC0
+lisanslı sesler, müzik ve açık lisanslı iki yazı tipi kullandık; hepsini itch.io sayfamızdaki
+Kaynaklar bölümüne yazdık.
+
+**Ayşegül:** Oyunun tasarımını, bölümlerini ve mekaniklerini biz tasarladık. Bizi dinlediğiniz için
+teşekkür ederiz.
+
+**Aylin:** Teşekkürler.
 
 ---
+
 
 ## Teslimden önce son kontrol
 
