@@ -21,5 +21,5 @@ if errorlevel 1 (
 )
 
 start "Tas Firin sunucu" /min python -m http.server 8765 --bind 127.0.0.1
-timeout /t 2 /nobreak >nul
+ping -n 3 127.0.0.1 >nul
 start "" "http://localhost:8765/"
