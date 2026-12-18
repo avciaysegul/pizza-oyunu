@@ -442,9 +442,12 @@ func _arkayi_ciz() -> void:
 	a.draw_rect(Rect2(Vector2.ZERO, ekran), FAYANS)
 	var satir := 0
 	for y in range(0, int(RAF_Y) + 40, 12):
-		a.draw_line(Vector2(0, y), Vector2(ekran.x, y), DERZ, 1.0)
+		# Ekranın kenarına (x = 0, y = 0) derz çizilmez: oraya düşen çizgi yarısı görünen, kesik kesik
+		# bir şerit olarak kalıyordu (çift satırlardaki x = 0 dikey derzleri sol kenarda alt alta diziliyordu).
+		if y > 0:
+			a.draw_line(Vector2(0, y), Vector2(ekran.x, y), DERZ, 1.0)
 		var kay := 12 if satir % 2 == 1 else 0
-		for x in range(-kay, int(ekran.x), 24):
+		for x in range(24 - kay, int(ekran.x), 24):
 			a.draw_line(Vector2(x, y), Vector2(x, y + 12), DERZ, 1.0)
 		satir += 1
 	a.draw_rect(Rect2(0, 228, ekran.x, 6), Tema.KIRMIZI)
