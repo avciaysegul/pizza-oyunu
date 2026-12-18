@@ -214,9 +214,11 @@ namespace TasFirin
             int satir = 0;
             for (int y = 0; y < (int)RafY + 40; y += 12)
             {
-                a.Cizgi(new Vector2(0, y), new Vector2(ekran.x, y), Derz, 1);
+                // Ekranın kenarına (x = 0, y = 0) derz çizilmez: oraya düşen çizgi yarısı görünen, kesik kesik
+                // bir şerit olarak kalıyordu (çift satırlardaki x = 0 dikey derzleri sol kenarda alt alta diziliyordu).
+                if (y > 0) a.Cizgi(new Vector2(0, y), new Vector2(ekran.x, y), Derz, 1);
                 int kay = satir % 2 == 1 ? 12 : 0;
-                for (int x = -kay; x < (int)ekran.x; x += 24) a.Cizgi(new Vector2(x, y), new Vector2(x, y + 12), Derz, 1);
+                for (int x = 24 - kay; x < (int)ekran.x; x += 24) a.Cizgi(new Vector2(x, y), new Vector2(x, y + 12), Derz, 1);
                 satir++;
             }
             a.Dikdortgen(new Rect(0, 228, ekran.x, 6), Renk.Kirmizi);
