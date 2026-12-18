@@ -100,7 +100,8 @@ Derlenen oyunu bilgisayarda denemek için klasörü küçük bir sunucuyla açı
 python -m http.server 8765 --directory Derleme/WebGL
 ```
 
-sonra tarayıcıda `http://localhost:8765/`. itch.io'ya yüklemek için `Derleme/WebGL` klasörünün
+sonra tarayıcıda `http://localhost:8765/`. Kısa yolu: proje klasöründeki `oyunu-baslat.bat`'a çift tıklamak; sunucuyu
+kendisi başlatır ve oyunu tarayıcıda açar. itch.io'ya yüklemek için `Derleme/WebGL` klasörünün
 içindekileri zipleyip **HTML** oyunu olarak yükleyin (`index.html` zip'in kökünde olmalı). Ders jam'ine teslimin
 bütün adımları ve sayfa metni `belgeler/ITCH.md`'de, sunum videosunun konuşma metni `belgeler/SUNUM.md`'de.
 
